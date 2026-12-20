@@ -90,7 +90,7 @@ export class OpenAIProvider implements LlmProvider {
 
   async complete(req: LlmRequest): Promise<string> {
     const { default: OpenAI } = await import('openai');
-    const client = new OpenAI({ apiKey: this.apiKey, baseURL: this.baseURL || undefined, dangerouslyAllowBrowser: true });
+    const client = new OpenAI({ apiKey: this.apiKey, baseURL: this.baseURL || 'https://api.openai.com/v1', dangerouslyAllowBrowser: true });
     const res = await client.chat.completions.create(
       {
         model: this.model,
@@ -124,7 +124,12 @@ export class AnthropicProvider implements LlmProvider {
 
   async complete(req: LlmRequest): Promise<string> {
     const { default: Anthropic } = await import('@anthropic-ai/sdk');
-    const client = new Anthropic({ apiKey: this.apiKey, baseURL: this.baseURL || undefined, dangerouslyAllowBrowser: true });
+    const client = new Anthropic({
+      apiKey: this.apiKey,
+      authToken: null,
+      baseURL: this.baseURL || 'https://api.anthropic.com',
+      dangerouslyAllowBrowser: true,
+    });
     // Server-side fallbacks keep a game moving if a request is declined by a safety classifier.
     const supportsFallbacks = /^claude-(opus-5|sonnet-5-5|fable-5)/.test(this.model);
     const res = await client.beta.messages.create(
