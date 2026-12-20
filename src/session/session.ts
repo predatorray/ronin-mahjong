@@ -15,6 +15,7 @@ import { Decider } from './decider';
 import { HumanDecider } from './human';
 import { Settings } from './settings';
 import type { TileId } from '../engine/tiles';
+import { ScriptDecider } from '../test-support/rig';
 
 export interface Bubble {
   id: number;
@@ -26,6 +27,8 @@ export interface Bubble {
 export interface TestHooks {
   /** rigged decks by hand sequence number (tile id at each deck position) */
   rig?: Record<number, TileId[]>;
+  /** 'tsumogiri': bots always discard the drawn tile and never call (deterministic scenarios) */
+  bots?: 'tsumogiri';
 }
 
 let bubbleId = 0;
@@ -44,6 +47,7 @@ export class GameSession {
   private aiProviders = new Map<string, LlmProvider>();
   private seatedOnce = false;
   private closed = false;
+  private readonly test?: TestHooks;
 
   private constructor(
     private settings: Settings,
@@ -53,6 +57,7 @@ export class GameSession {
     this.room = opts.room;
     this.isHost = opts.isHost;
     this.bus = opts.bus;
+    this.test = opts.test;
     const rig = opts.test?.rig;
     this.client = new GameClient({
       bus: this.bus,
@@ -264,6 +269,7 @@ export class GameSession {
         error: (s, e) => this.reportError(`AI seat ${Number(s) + 1}: ${e instanceof Error ? e.message : String(e)}`),
       });
     }
+    if (this.test?.bots === 'tsumogiri') return new ScriptDecider();
     return new BotDecider((info.botLevel ?? 'normal') as BotLevel, undefined, this.settings.botDelayMs);
   }
 

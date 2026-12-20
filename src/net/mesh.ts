@@ -17,6 +17,8 @@ export interface NetworkSettings {
   turnUrl?: string;
   turnUsername?: string;
   turnCredential?: string;
+  /** use the public Google STUN server (default true) */
+  stun?: boolean;
 }
 
 export interface MeshBusOptions {
@@ -49,7 +51,7 @@ export function randomRoomCode(): string {
 }
 
 function peerOptions(n: NetworkSettings | undefined) {
-  const iceServers: RTCIceServer[] = [{ urls: 'stun:stun.l.google.com:19302' }];
+  const iceServers: RTCIceServer[] = n?.stun === false ? [] : [{ urls: 'stun:stun.l.google.com:19302' }];
   if (n?.turnUrl) iceServers.push({ urls: n.turnUrl, username: n.turnUsername, credential: n.turnCredential });
   const opts: Record<string, unknown> = { config: { iceServers }, debug: 1 };
   if (n?.peerHost) {

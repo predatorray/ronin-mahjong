@@ -63,10 +63,10 @@ export function ResultDialog({ session, result }: { session: GameSession; result
   return (
     <Dialog open maxWidth="md" fullWidth data-testid="result-dialog">
       <DialogTitle>
-        <Typography variant="overline" color="text.secondary">
+        <Typography component="div" variant="overline" color="text.secondary">
           {WIND[result.roundWind]} {result.kyoku} · {result.honba} honba
         </Typography>
-        <Typography variant="h5" data-testid="result-title">
+        <Typography component="div" variant="h5" data-testid="result-title">
           {title}
         </Typography>
       </DialogTitle>

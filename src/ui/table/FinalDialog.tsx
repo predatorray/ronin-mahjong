@@ -10,8 +10,8 @@ export function FinalDialog({ session, onLeave }: { session: GameSession; onLeav
   return (
     <Dialog open maxWidth="sm" fullWidth data-testid="final-dialog">
       <DialogTitle>
-        <Typography variant="h5">Game over</Typography>
-        <Typography color="secondary">“{characterById(winner.avatar).lines.win}” — {winner.name}</Typography>
+        <Typography component="div" variant="h5">Game over</Typography>
+        <Typography component="div" color="secondary">“{characterById(winner.avatar).lines.win}” — {winner.name}</Typography>
       </DialogTitle>
       <DialogContent dividers>
         <Stack spacing={1.5}>

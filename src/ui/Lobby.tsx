@@ -218,7 +218,7 @@ export function Lobby({
             Rules
           </Typography>
           <Stack sx={{ alignItems: "center", flexWrap: "wrap", gap: 2 }} direction="row">
-            <FormControl size="small" sx={{ minWidth: 170 }} disabled={!host}>
+            <FormControl size="small" sx={{ minWidth: 170 }} disabled={!host} data-testid="rule-length-control">
               <InputLabel>Length</InputLabel>
               <Select label="Length" value={rules.length} onChange={(e) => void setRule('length', e.target.value as RuleConfig['length'])} inputProps={{ 'data-testid': 'rule-length' }}>
                 <MenuItem value="east">East only (tonpuusen)</MenuItem>

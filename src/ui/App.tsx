@@ -13,13 +13,17 @@ declare global {
     __ronin?: GameSession;
     __roninRig?: TestHooks['rig'];
     __roninSettings?: Partial<Settings>;
+    __roninTestBots?: TestHooks['bots'];
   }
 }
 
 function effectiveSettings(s: Settings): Settings {
   const p = hashParams();
   let out = s;
-  if (window.__roninSettings) out = { ...out, ...window.__roninSettings, rules: { ...out.rules, ...window.__roninSettings.rules } };
+  if (window.__roninSettings) {
+    const t = window.__roninSettings;
+    out = { ...out, ...t, rules: { ...out.rules, ...t.rules }, network: { ...out.network, ...t.network }, ai: { ...out.ai, ...t.ai } };
+  }
   if (p.has('botDelay')) out = { ...out, botDelayMs: Number(p.get('botDelay')) };
   return out;
 }
@@ -37,7 +41,7 @@ export function App() {
       setSession(null);
       return;
     }
-    const test = hashParams().has('test') ? { rig: window.__roninRig } : undefined;
+    const test = hashParams().has('test') ? { rig: window.__roninRig, bots: window.__roninTestBots } : undefined;
     const s = effectiveSettings(settings);
     const created =
       kind === 'local' ? GameSession.local(s, test) : GameSession.online(s, code!, kind === 'host', test);

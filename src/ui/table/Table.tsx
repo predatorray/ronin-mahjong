@@ -203,7 +203,7 @@ function PlayerArea({
             <Tile key={i} {...tileProps(i)} />
           ))}
           {drawn !== null && (
-            <Box sx={{ ml: `${hw * 0.35}px` }}>
+            <Box sx={{ ml: `${hw * 0.35}px` }} data-drawn="true">
               <Tile {...tileProps(drawn)} />
             </Box>
           )}
