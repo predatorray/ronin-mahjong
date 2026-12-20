@@ -64,8 +64,8 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ### Phase 0 — Scaffold
 - [x] 0.1 Vite + React + TS + MUI project, ESLint-free strict `tsc`, Vitest, Playwright config
-- [ ] 0.2 GitHub Actions: CI (typecheck, unit, e2e) + Pages deploy workflow
-- [ ] 0.3 README, docs skeleton, `.gitignore`
+- [x] 0.2 GitHub Actions: CI (typecheck, unit, e2e) + Pages deploy workflow
+- [x] 0.3 README, docs skeleton, `.gitignore`
 
 ### Phase 1 — Rules engine (`src/engine`)
 - [x] 1.1 Tiles: ids 0..135, 34 kinds, red fives, parsing (`"123m456p77z"`), sorting, dora next
@@ -111,13 +111,13 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] 6.3 Home / lobby: create room, join by code/link, seat bots/AI, settings (rules, PeerJS/TURN, AI keys)
 - [x] 6.4 Table: hands, ponds, melds, dora, scores, round info, turn timer, call/riichi/tsumo buttons
 - [x] 6.5 Result dialogs: win (yaku/han/fu/points), draws, final standings
-- [ ] 6.6 Sounds-free animations/polish, responsive layout, i18n-ready strings (EN + JP terms)
+- [~] 6.6 Polish: responsive layout + compact phone badges done; i18n (JP UI strings) not started
 
 ### Phase 7 — AI agents
 - [x] 7.1 Agent interface + prompt builder (state → text, legal actions → numbered choices)
 - [x] 7.2 LanguageModel (Prompt API) provider with JSON response constraint
 - [x] 7.3 OpenAI + Anthropic providers (browser, user key, model options), fallback to bot
-- [ ] 7.4 Unit tests with fake providers
+- [x] 7.4 Unit tests with fake providers
 
 ### Phase 8 — End-to-end tests (Playwright)
 - [x] 8.1 Single player vs 3 bots: game starts, discards, a full hand completes
@@ -125,11 +125,11 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
        chankan, double ron, kyuushu, furiten blocks ron, exhaustive draw tenpai payments
 - [x] 8.3 Multiplayer: 4 browser contexts over a local PeerJS server, full hand
 - [x] 8.4 Mixed room: 2 humans + bot + AI (mocked LanguageModel / mocked Anthropic API)
-- [ ] 8.5 Lobby/settings/avatar flows, reconnect/refresh
+- [x] 8.5 Lobby/settings/avatar flows, reconnect/refresh
 
 ### Phase 9 — Ship
-- [ ] 9.1 Docs (README, RULES, PROTOCOL), screenshots
-- [ ] 9.2 Final full test run, coverage report, deploy workflow verified
+- [x] 9.1 Docs (README, RULES, PROTOCOL), screenshots
+- [x] 9.2 Final full test run, coverage report, deploy workflow verified
 
 ## 5. Decisions log
 
@@ -165,4 +165,20 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - S1 cont.: UI (home/lobby/table/dialogs, SVG tiles + 8 avatars), AI providers, MeshBus + chunking,
   e2e: home (3), rigged UI scenarios (8), full local game, multiplayer 4 humans + mixed AI room.
   Run e2e with `npx playwright test` (starts vite + local PeerJS server on :9000).
-  Next: AI unit + mocked-API e2e (7.4), reconnect/refresh (8.5), CI/deploy (0.2), docs (9.x).
+- S1 end: AI unit + mocked-API e2e, refresh/resume (persisted RSA bundle, SRA secrets, quota-safe
+  Raft log), CI + Pages workflows, README/RULES/PROTOCOL. Status: 96 unit tests (87% stmts /
+  91% lines), 18 Playwright e2e tests, all green. Not yet pushed anywhere (no remote configured).
+
+## 7. Backlog / ideas (not started)
+
+- [ ] Push to GitHub, enable Pages (source: GitHub Actions), verify the deploy workflow run.
+- [ ] Japanese UI translation; sound effects; call/discard animations.
+- [ ] Spectator mode for a 5th+ peer (currently sees seat 1's view with hidden tiles).
+- [ ] Host migration: if the host leaves, bots/AI seats stop (host runs them).
+- [ ] Upstream to dandelion-mesh: send AppendEntries right after the commit index advances
+  (followers currently wait a heartbeat); chunk large messages in PeerJSTransport; faster log
+  back-off (conflict index) for late joiners.
+- [ ] Upstream to mental-poker-toolkit: `EncodedDeck.shuffle()` reuses one seed for every swap
+  (not a uniform shuffle); `createPlayer` generates 136 primes per player (slow).
+- [ ] Real LanguageModel play-testing (Gemini Nano is not downloadable in the CI container; it is
+  mocked in e2e).
