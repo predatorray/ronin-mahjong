@@ -53,7 +53,7 @@ export interface ClientOptions {
   /** resend pending work if nothing happened for this long (ms); 0 disables */
   stallMs?: number;
   /** test hook: replaces the shuffle of a given seat (returns permuted deck) */
-  shuffleOverride?: (seat: Seat, deck: bigint[]) => bigint[] | null;
+  shuffleOverride?: (seat: Seat, deck: bigint[], handSeq: number) => bigint[] | null;
   onError?: (e: unknown) => void;
 }
 
@@ -341,7 +341,7 @@ export class GameClient {
           d.secrets = newSeatSecrets(primes);
           this.secretStore.save(this.secretKey(seq, seat), d.secrets);
         }
-        const override = this.opts.shuffleOverride?.(seat, h.protoDeck);
+        const override = this.opts.shuffleOverride?.(seat, h.protoDeck, seq);
         const deck = override ?? encryptAndShuffle(h.protoDeck, mainKeyOf(primes, d.secrets));
         const encrypted = override ? override.map((c) => mainKeyOf(primes, d.secrets!).encrypt(c)) : deck;
         return ev({ t: 'shuffle', h: seq, seat, deck: encrypted.map(toHex) });

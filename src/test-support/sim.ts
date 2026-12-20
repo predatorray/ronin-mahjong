@@ -14,6 +14,8 @@ export interface SimOptions {
   deciders?: (seat: Seat) => Decider | undefined;
   shuffleOverride?: ClientOptions['shuffleOverride'];
   onError?: (e: unknown) => void;
+  /** seat kind; 'human' seats do not auto-ready after a hand (keeps the result on screen) */
+  seatKind?: 'bot' | 'human';
 }
 
 export interface Sim {
@@ -49,7 +51,7 @@ export function createSim(opts: SimOptions = {}): Sim {
     controller: multi ? `p${s}` : 'p0',
     name: `Bot ${s + 1}`,
     avatar: 'sakura',
-    kind: 'bot',
+    kind: opts.seatKind ?? 'bot',
     botLevel: opts.levels?.[s] ?? 'normal',
   }));
   return {

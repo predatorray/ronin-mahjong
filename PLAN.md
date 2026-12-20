@@ -63,46 +63,46 @@ by the host peer (the host therefore could see bot tiles — documented trade-of
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ### Phase 0 — Scaffold
-- [ ] 0.1 Vite + React + TS + MUI project, ESLint-free strict `tsc`, Vitest, Playwright config
+- [x] 0.1 Vite + React + TS + MUI project, ESLint-free strict `tsc`, Vitest, Playwright config
 - [ ] 0.2 GitHub Actions: CI (typecheck, unit, e2e) + Pages deploy workflow
 - [ ] 0.3 README, docs skeleton, `.gitignore`
 
 ### Phase 1 — Rules engine (`src/engine`)
-- [ ] 1.1 Tiles: ids 0..135, 34 kinds, red fives, parsing (`"123m456p77z"`), sorting, dora next
-- [ ] 1.2 Hand decomposition (standard / chiitoitsu / kokushi), agari check
-- [ ] 1.3 Shanten (standard, chiitoi, kokushi) + ukeire, tenpai waits
-- [ ] 1.4 Yaku (all regular + yakuman, double yakuman options) with tests per yaku
-- [ ] 1.5 Fu calculation (pinfu, open-pinfu 30, chiitoi 25, waits, melds, rounding)
-- [ ] 1.6 Score: han/fu → base points, limits (mangan…kazoe), dealer/non-dealer, tsumo/ron splits, honba
-- [ ] 1.7 Best interpretation selection (max score), dora / aka / ura counting
-- [ ] 1.8 Furiten helpers, call option generation (chi/pon/kan), kuikae forbidden set
+- [x] 1.1 Tiles: ids 0..135, 34 kinds, red fives, parsing (`"123m456p77z"`), sorting, dora next
+- [x] 1.2 Hand decomposition (standard / chiitoitsu / kokushi), agari check
+- [x] 1.3 Shanten (standard, chiitoi, kokushi) + ukeire, tenpai waits
+- [x] 1.4 Yaku (all regular + yakuman, double yakuman options) with tests per yaku
+- [x] 1.5 Fu calculation (pinfu, open-pinfu 30, chiitoi 25, waits, melds, rounding)
+- [x] 1.6 Score: han/fu → base points, limits (mangan…kazoe), dealer/non-dealer, tsumo/ron splits, honba
+- [x] 1.7 Best interpretation selection (max score), dora / aka / ura counting
+- [x] 1.8 Furiten helpers, call option generation (chi/pon/kan), kuikae forbidden set
 
 ### Phase 2 — Match state machine (`src/game`)
-- [ ] 2.1 Event & state types; lobby → start; seat/turn/round bookkeeping
-- [ ] 2.2 Deck protocol events (keygen, shuffle, lock) integrated into the reducer
-- [ ] 2.3 Draw / discard / riichi / tsumo / kyuushu / ankan / kakan
-- [ ] 2.4 Call window: responses, priority (ron > pon/kan > chi), double ron, triple ron abort
-- [ ] 2.5 Melds after calls; rinshan; kan dora timing; chankan window; 4-kan abort
-- [ ] 2.6 Exhaustive draw: tenpai declarations, noten payments, nagashi mangan
-- [ ] 2.7 Abortive draws: kyuushu, suufon renda, suucha riichi, suukaikan, sanchahou
-- [ ] 2.8 Hand end: audit reveal, ura dora, settlement, pao, riichi sticks, honba
-- [ ] 2.9 Round progression: renchan, dealer rotation, South/West, bust, agari-yame, final ranking + uma
-- [ ] 2.10 Legal-action generator per seat from public state + private faces
+- [x] 2.1 Event & state types; lobby → start; seat/turn/round bookkeeping
+- [x] 2.2 Deck protocol events (keygen, shuffle, lock) integrated into the reducer
+- [x] 2.3 Draw / discard / riichi / tsumo / kyuushu / ankan / kakan
+- [x] 2.4 Call window: responses, priority (ron > pon/kan > chi), double ron, triple ron abort
+- [x] 2.5 Melds after calls; rinshan; kan dora timing; chankan window; 4-kan abort
+- [x] 2.6 Exhaustive draw: tenpai declarations, noten payments, nagashi mangan
+- [x] 2.7 Abortive draws: kyuushu, suufon renda, suucha riichi, suukaikan, sanchahou
+- [x] 2.8 Hand end: audit reveal, ura dora, settlement, pao, riichi sticks, honba
+- [x] 2.9 Round progression: renchan, dealer rotation, South/West, bust, agari-yame, final ranking + uma
+- [x] 2.10 Legal-action generator per seat from public state + private faces
 
 ### Phase 3 — Fair-deal protocol (`src/protocol`)
-- [ ] 3.1 SRA encoding with quadratic-residue tile encoding (no Legendre leak), crypto-random shuffle
-- [ ] 3.2 Shuffle / lock steps, SHA-256 key commitments, key-share verify, decrypt
-- [ ] 3.3 Key store per client; private key shares for draws; public reveals
-- [ ] 3.4 Unit tests: 4 parties deal, wrong key rejected, substitution detected by audit
+- [x] 3.1 SRA encoding with quadratic-residue tile encoding (no Legendre leak), crypto-random shuffle
+- [x] 3.2 Shuffle / lock steps, SHA-256 key commitments, key-share verify, decrypt
+- [x] 3.3 Key store per client; private key shares for draws; public reveals
+- [x] 3.4 Unit tests: 4 parties deal, wrong key rejected, substitution detected by audit
 
 ### Phase 4 — Bus + session runtime
-- [ ] 4.1 `GameBus` interface; `LocalBus`
+- [x] 4.1 `GameBus` interface; `LocalBus`
 - [ ] 4.2 `MeshBus` on dandelion-mesh (room ids, host bootstrap, retries/idempotency)
-- [ ] 4.3 Seat runtime: reacts to state (protocol steps, key shares, reveals, actions, timers)
-- [ ] 4.4 Headless full-match simulation test (4 bots on LocalBus) + invariants soak test
+- [x] 4.3 Seat runtime: reacts to state (protocol steps, key shares, reveals, actions, timers)
+- [x] 4.4 Headless full-match simulation test (4 bots on LocalBus) + invariants soak test
 
 ### Phase 5 — Bots
-- [ ] 5.1 Efficiency bot (shanten/ukeire), yakuhai/tanyao calls, riichi, defense (genbutsu/suji)
+- [x] 5.1 Efficiency bot (shanten/ukeire), yakuhai/tanyao calls, riichi, defense (genbutsu/suji)
 - [ ] 5.2 Difficulty levels; tests for legality and basic sanity
 
 ### Phase 6 — UI
@@ -148,4 +148,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## 6. Session log
 
-- S1 (2026-12-20): studied both libraries, wrote this plan.
+- S1 (2026-12-20): studied both libraries, wrote this plan. Built engine (+oracle-tested fast
+  shanten), protocol, reducer, settlement, client runtime, bot, LocalBus; 75 unit/scenario/soak tests
+  green (`npx vitest run`). Scenario harness: `src/test-support/rig.ts` (rigged walls through the real
+  protocol) + `src/test-support/sim.ts`. Next: MeshBus (4.2), UI (phase 6), AI (phase 7), e2e (phase 8).
