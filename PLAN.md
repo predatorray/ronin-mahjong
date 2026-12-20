@@ -97,34 +97,34 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ### Phase 4 — Bus + session runtime
 - [x] 4.1 `GameBus` interface; `LocalBus`
-- [ ] 4.2 `MeshBus` on dandelion-mesh (room ids, host bootstrap, retries/idempotency)
+- [x] 4.2 `MeshBus` on dandelion-mesh (room ids, host bootstrap, retries/idempotency)
 - [x] 4.3 Seat runtime: reacts to state (protocol steps, key shares, reveals, actions, timers)
 - [x] 4.4 Headless full-match simulation test (4 bots on LocalBus) + invariants soak test
 
 ### Phase 5 — Bots
 - [x] 5.1 Efficiency bot (shanten/ukeire), yakuhai/tanyao calls, riichi, defense (genbutsu/suji)
-- [ ] 5.2 Difficulty levels; tests for legality and basic sanity
+- [x] 5.2 Difficulty levels; tests for legality and basic sanity
 
 ### Phase 6 — UI
-- [ ] 6.1 SVG tile faces (34 + red fives + back), tile components
-- [ ] 6.2 SVG anime avatars (8 characters, expressions), avatar picker
-- [ ] 6.3 Home / lobby: create room, join by code/link, seat bots/AI, settings (rules, PeerJS/TURN, AI keys)
-- [ ] 6.4 Table: hands, ponds, melds, dora, scores, round info, turn timer, call/riichi/tsumo buttons
-- [ ] 6.5 Result dialogs: win (yaku/han/fu/points), draws, final standings
+- [x] 6.1 SVG tile faces (34 + red fives + back), tile components
+- [x] 6.2 SVG anime avatars (8 characters, expressions), avatar picker
+- [x] 6.3 Home / lobby: create room, join by code/link, seat bots/AI, settings (rules, PeerJS/TURN, AI keys)
+- [x] 6.4 Table: hands, ponds, melds, dora, scores, round info, turn timer, call/riichi/tsumo buttons
+- [x] 6.5 Result dialogs: win (yaku/han/fu/points), draws, final standings
 - [ ] 6.6 Sounds-free animations/polish, responsive layout, i18n-ready strings (EN + JP terms)
 
 ### Phase 7 — AI agents
-- [ ] 7.1 Agent interface + prompt builder (state → text, legal actions → numbered choices)
-- [ ] 7.2 LanguageModel (Prompt API) provider with JSON response constraint
-- [ ] 7.3 OpenAI + Anthropic providers (browser, user key, model options), fallback to bot
+- [x] 7.1 Agent interface + prompt builder (state → text, legal actions → numbered choices)
+- [x] 7.2 LanguageModel (Prompt API) provider with JSON response constraint
+- [x] 7.3 OpenAI + Anthropic providers (browser, user key, model options), fallback to bot
 - [ ] 7.4 Unit tests with fake providers
 
 ### Phase 8 — End-to-end tests (Playwright)
-- [ ] 8.1 Single player vs 3 bots: game starts, discards, a full hand completes
-- [ ] 8.2 Rigged-wall scenarios: tsumo, ron, riichi + ippatsu/ura, pon, chi, ankan/kakan/daiminkan,
+- [x] 8.1 Single player vs 3 bots: game starts, discards, a full hand completes
+- [x] 8.2 Rigged-wall scenarios: tsumo, ron, riichi + ippatsu/ura, pon, chi, ankan/kakan/daiminkan,
        chankan, double ron, kyuushu, furiten blocks ron, exhaustive draw tenpai payments
-- [ ] 8.3 Multiplayer: 4 browser contexts over a local PeerJS server, full hand
-- [ ] 8.4 Mixed room: 2 humans + bot + AI (mocked LanguageModel / mocked Anthropic API)
+- [x] 8.3 Multiplayer: 4 browser contexts over a local PeerJS server, full hand
+- [x] 8.4 Mixed room: 2 humans + bot + AI (mocked LanguageModel / mocked Anthropic API)
 - [ ] 8.5 Lobby/settings/avatar flows, reconnect/refresh
 
 ### Phase 9 — Ship
@@ -145,10 +145,24 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - D5: Hands end with a full key audit (all keys published): proves the deck was a permutation of
   136 tiles, reveals ura dora and everyone's hand for the result screen.
 - D6: Local games use the same protocol on `LocalBus` → one code path for every mode.
+- D7: Per-card SRA exponents are random odd numbers coprime to φ (not primes): `createPlayer` spent
+  ~4.5 s generating 136 primes; ours is near-instant. Shared primes p, q are still primes.
+- D8: PeerJS JSON channels reject messages > ~16 KB and dandelion's Raft batches all missing entries
+  into one AppendEntries, so `ChunkingTransport` (src/net/chunking.ts) splits/reassembles messages.
+  Without it a lagging follower never catches up (observed: game stalls).
+- D9: dandelion followers learn commits only on the next heartbeat → heartbeat 100 ms,
+  election timeout 2.5–5 s (tolerates background-tab timer throttling).
+- D10: No React StrictMode (double-mounted effects would register the host's fixed PeerJS id twice).
+- D11: AI decisions are multiple choice over legal actions with a rule-bot suggestion; any failure
+  falls back to the hard bot; ron is always taken without asking the model.
 
 ## 6. Session log
 
 - S1 (2026-12-20): studied both libraries, wrote this plan. Built engine (+oracle-tested fast
   shanten), protocol, reducer, settlement, client runtime, bot, LocalBus; 75 unit/scenario/soak tests
   green (`npx vitest run`). Scenario harness: `src/test-support/rig.ts` (rigged walls through the real
-  protocol) + `src/test-support/sim.ts`. Next: MeshBus (4.2), UI (phase 6), AI (phase 7), e2e (phase 8).
+  protocol) + `src/test-support/sim.ts`.
+- S1 cont.: UI (home/lobby/table/dialogs, SVG tiles + 8 avatars), AI providers, MeshBus + chunking,
+  e2e: home (3), rigged UI scenarios (8), full local game, multiplayer 4 humans + mixed AI room.
+  Run e2e with `npx playwright test` (starts vite + local PeerJS server on :9000).
+  Next: AI unit + mocked-API e2e (7.4), reconnect/refresh (8.5), CI/deploy (0.2), docs (9.x).
