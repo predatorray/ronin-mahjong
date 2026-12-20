@@ -351,7 +351,8 @@ function SeatBadge({ session, seat, rel, S }: { session: GameSession; seat: Seat
   const st = session.state;
   const info = st.seats[seat];
   const h = st.hand!;
-  const size = Math.max(48, S * 0.085);
+  const compact = S < 560;
+  const size = compact ? Math.max(36, S * 0.1) : Math.max(48, S * 0.085);
   const pos = [
     { left: 8, bottom: 8 + S * 0.1 },
     { right: 8, bottom: 8 + S * 0.1 },
@@ -369,7 +370,7 @@ function SeatBadge({ session, seat, rel, S }: { session: GameSession; seat: Seat
       <Box sx={{ width: size, height: size, borderRadius: '50%', overflow: 'hidden', border: wind === 0 ? '3px solid #ff7a7a' : '2px solid rgba(255,255,255,.4)', flexShrink: 0 }}>
         <Avatar id={info.avatar} size={size} expression={expr} />
       </Box>
-      <Box sx={{ textAlign: rel === 1 || rel === 2 ? 'right' : 'left' }}>
+      <Box sx={{ textAlign: rel === 1 || rel === 2 ? 'right' : 'left', display: compact && !(disconnected && session.isHost) ? 'none' : 'block' }}>
         <Typography sx={{ fontWeight: 700, fontSize: Math.max(11, S * 0.018), lineHeight: 1.1 }} noWrap>
           {info.name}
         </Typography>

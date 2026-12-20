@@ -122,7 +122,7 @@ export function ActionBar({
       sx={{
         position: 'absolute',
         left: '50%',
-        bottom: Math.min(S * 0.054, 58) * 1.33 + 24,
+        bottom: Math.min(S * 0.054, 58) * 1.33 + (S < 560 ? 40 : 24),
         transform: 'translateX(-50%)',
         display: 'flex',
         flexDirection: 'column',
