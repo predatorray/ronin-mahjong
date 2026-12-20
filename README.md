@@ -1,0 +1,82 @@
+# Ronin Mahjong 浪人麻雀
+
+Serverless, fair, peer-to-peer Japanese Riichi Mahjong in the browser.
+
+* **No game server.** Players talk to each other directly over WebRTC through
+  [dandelion-mesh](https://github.com/predatorray/dandelion-mesh) (PeerJS transport, Raft total
+  order, encrypted private messages). The only servers involved are a PeerJS signalling server and an
+  optional TURN server.
+* **Nobody deals.** The wall is shuffled and dealt with
+  [mental-poker-toolkit](https://github.com/predatorray/mental-poker-toolkit) SRA encryption, key
+  commitments and an end-of-hand audit, so nobody (the host included) sees or picks tiles they
+  shouldn't. See [docs/PROTOCOL.md](docs/PROTOCOL.md).
+* **Common online rules** (Tenhou / Mahjong Soul style): red fives, open tanyao, double ron, kan
+  dora, ura dora, abortive draws, nagashi mangan, pao, furiten, West round and more. See
+  [docs/RULES.md](docs/RULES.md).
+* **Play with anyone:** four humans, or any mix of humans, rule-based bots (easy / normal / hard) and
+  AI agents. AI agents use the browser's built-in `LanguageModel` (Chrome Prompt API, free and on
+  device) or OpenAI / Anthropic with your own API key.
+* **Eight original anime-style characters** to play as, drawn in SVG with changing expressions.
+
+## Play
+
+* **Play vs bots:** opens a local table right away.
+* **Host a room:** creates a room code and an invite link. Friends join with the link or the code.
+  The host can fill empty seats with bots or AI agents.
+* **Settings** (gear icon):
+  * tile labels and bot speed;
+  * your own PeerJS server and a TURN server;
+  * AI API keys and models.
+
+  Keys stay in your browser and are only used when *your* AI seats call the provider.
+
+## Develop
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm test
+```
+
+```bash
+npx playwright test
+```
+
+`npm test` runs the unit, scenario and simulation tests (Vitest). `npx playwright test` runs the
+end-to-end tests; it starts Vite and a local PeerJS server on port 9000 by itself. For other local
+multiplayer testing, start the signalling server with:
+
+```bash
+npm run peer-server
+```
+
+Then set the PeerJS host to `localhost`, port `9000`, TLS off in Settings → Network.
+
+| Path | What |
+|------|------|
+| `src/engine` | Pure rules: tiles, shanten, decomposition, yaku, fu, points |
+| `src/game` | Deterministic match reducer, legal actions, settlement |
+| `src/protocol` | SRA fair-deal primitives |
+| `src/net` | `GameBus`: in-process `LocalHub`, WebRTC `MeshBus`, chunking transport |
+| `src/session` | `GameClient` (per-peer runtime), deciders, `GameSession` used by the UI |
+| `src/bots`, `src/ai` | Rule-based bot; LLM agents and providers |
+| `src/ui` | React + MUI screens, SVG tiles and avatars |
+| `src/test-support` | Rigged walls, scripted deciders, headless simulations |
+| `e2e` | Playwright specs (rigged-wall scenarios, 4-browser multiplayer, AI, refresh) |
+
+## Deploy
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `dist/` to
+GitHub Pages. Enable Pages with source **GitHub Actions** in the repository settings. The build uses
+hash routing and relative asset paths, so it works under any sub-path. CI (`ci.yml`) runs type
+checks, unit tests with coverage and the Playwright suite.
+
+## License
+
+MIT

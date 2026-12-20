@@ -3,7 +3,8 @@
  * messages. The host peer has a well-known id derived from the room code; everyone else bootstraps
  * to it.
  */
-import { CryptoKeyBundle, DandelionMesh, InMemoryRaftLog, PeerJSTransport, SessionStorageRaftLog, generateKeyBundle } from 'dandelion-mesh';
+import { CryptoKeyBundle, DandelionMesh, InMemoryRaftLog, PeerJSTransport, generateKeyBundle } from 'dandelion-mesh';
+import { BestEffortStorageRaftLog } from './raftlog';
 import type { GameEvent } from '../game/types';
 import type { BusHandlers, GameBus, PrivateMsg } from './bus';
 import { ChunkingTransport } from './chunking';
@@ -133,7 +134,7 @@ export class MeshBus implements GameBus {
       bootstrapPeers: opts.isHost ? [] : [hostPeerId(room)],
       modulusLength: opts.modulusLength ?? 2048,
       cryptoKeyBundle: loadOrCreateKeyBundle(opts.persist ? `ronin-rsa-${room}-${peerId}` : null, opts.modulusLength ?? 2048),
-      raftLog: opts.persist ? new SessionStorageRaftLog(`ronin-raft-${room}-${peerId}`) : new InMemoryRaftLog(),
+      raftLog: opts.persist ? new BestEffortStorageRaftLog(`ronin-raft-${room}-${peerId}`) : new InMemoryRaftLog(),
       // Followers learn about commits on the next heartbeat, so keep it short for snappy play;
       // generous election timeouts tolerate background-tab timer throttling.
       raft: { electionTimeoutMin: 2500, electionTimeoutMax: 5000, heartbeatInterval: 100 },
