@@ -38,91 +38,131 @@ export function meldKind(m: Meld): TileKind {
 // Shanten
 // ---------------------------------------------------------------------------
 
-/**
- * Standard-form shanten (4 sets + pair). `counts` are the concealed tiles; `meldCount` the number of
- * declared melds. Returns -1 for a complete hand.
- */
-export function standardShanten(counts: readonly number[], meldCount = 0): number {
-  const c = counts.slice();
-  let best = 8;
+type Pts = [number, number][];
 
-  const evaluate = (m: number, t: number, p: number) => {
-    const mm = m + meldCount;
-    const tt = Math.min(t, 4 - mm);
-    const sh = 8 - 2 * mm - tt - p;
-    if (sh < best) best = sh;
-  };
+interface PartInfo {
+  /** Pareto-optimal (mentsu, taatsu) counts without a pair */
+  noPair: Pts;
+  /** Pareto-optimal (mentsu, taatsu) counts with a pair taken from this part */
+  withPair: Pts;
+}
 
-  const cutTaatsu = (start: number, m: number, t: number, p: number) => {
+const partMemo = new Map<string, PartInfo>();
+
+function pareto(points: Pts): Pts {
+  const out: Pts = [];
+  for (const p of points) {
+    if (points.some((q) => q !== p && q[0] >= p[0] && q[1] >= p[1] && (q[0] > p[0] || q[1] > p[1]))) continue;
+    if (!out.some((q) => q[0] === p[0] && q[1] === p[1])) out.push(p);
+  }
+  return out;
+}
+
+function partPoints(c: number[], suited: boolean): Pts {
+  const out: Pts = [];
+  const len = c.length;
+  const rec = (start: number, m: number, t: number) => {
     let i = start;
-    while (i < NUM_KINDS && c[i] === 0) i++;
-    if (i >= NUM_KINDS) {
-      evaluate(m, t, p);
-      return;
-    }
-    if (m + t + meldCount < 4) {
-      if (c[i] >= 2) {
-        c[i] -= 2;
-        cutTaatsu(i, m, t + 1, p);
-        c[i] += 2;
-      }
-      if (i < 27) {
-        const pos = i % 9;
-        if (pos <= 7 && c[i + 1] > 0) {
-          c[i]--;
-          c[i + 1]--;
-          cutTaatsu(i, m, t + 1, p);
-          c[i]++;
-          c[i + 1]++;
-        }
-        if (pos <= 6 && c[i + 2] > 0) {
-          c[i]--;
-          c[i + 2]--;
-          cutTaatsu(i, m, t + 1, p);
-          c[i]++;
-          c[i + 2]++;
-        }
-      }
-    }
-    // treat one copy as isolated
-    c[i]--;
-    cutTaatsu(i, m, t, p);
-    c[i]++;
-  };
-
-  const cutMentsu = (start: number, m: number, p: number) => {
-    let i = start;
-    while (i < NUM_KINDS && c[i] === 0) i++;
-    if (i >= NUM_KINDS) {
-      cutTaatsu(0, m, 0, p);
+    while (i < len && c[i] === 0) i++;
+    if (i >= len) {
+      out.push([m, t]);
       return;
     }
     if (c[i] >= 3) {
       c[i] -= 3;
-      cutMentsu(i, m + 1, p);
+      rec(i, m + 1, t);
       c[i] += 3;
     }
-    if (i < 27 && i % 9 <= 6 && c[i + 1] > 0 && c[i + 2] > 0) {
+    if (suited && i <= len - 3 && c[i + 1] > 0 && c[i + 2] > 0) {
       c[i]--;
       c[i + 1]--;
       c[i + 2]--;
-      cutMentsu(i, m + 1, p);
+      rec(i, m + 1, t);
       c[i]++;
       c[i + 1]++;
       c[i + 2]++;
     }
-    cutMentsu(i + 1, m, p);
-  };
-
-  // without a designated pair
-  cutMentsu(0, 0, 0);
-  // with each possible pair
-  for (let k = 0; k < NUM_KINDS; k++) {
-    if (c[k] >= 2) {
-      c[k] -= 2;
-      cutMentsu(0, 0, 1);
-      c[k] += 2;
+    if (c[i] >= 2) {
+      c[i] -= 2;
+      rec(i, m, t + 1);
+      c[i] += 2;
     }
+    if (suited && i <= len - 2 && c[i + 1] > 0) {
+      c[i]--;
+      c[i + 1]--;
+      rec(i, m, t + 1);
+      c[i]++;
+      c[i + 1]++;
+    }
+    if (suited && i <= len - 3 && c[i + 2] > 0) {
+      c[i]--;
+      c[i + 2]--;
+      rec(i, m, t + 1);
+      c[i]++;
+      c[i + 2]++;
+    }
+    c[i]--;
+    rec(i, m, t);
+    c[i]++;
+  };
+  rec(0, 0, 0);
+  return pareto(out);
+}
+
+function partInfo(c: number[], suited: boolean): PartInfo {
+  const key = (suited ? 's' : 'h') + c.join('');
+  let info = partMemo.get(key);
+  if (info) return info;
+  const noPair = partPoints(c.slice(), suited);
+  const withPair: Pts = [];
+  for (let i = 0; i < c.length; i++) {
+    if (c[i] >= 2) {
+      const d = c.slice();
+      d[i] -= 2;
+      withPair.push(...partPoints(d, suited));
+    }
+  }
+  info = { noPair, withPair: pareto(withPair) };
+  if (partMemo.size > 200_000) partMemo.clear();
+  partMemo.set(key, info);
+  return info;
+}
+
+function combine(a: Pts, b: Pts): Pts {
+  const out: Pts = [];
+  for (const x of a) for (const y of b) out.push([x[0] + y[0], x[1] + y[1]]);
+  return pareto(out);
+}
+
+/**
+ * Standard-form shanten (4 sets + pair). `counts` are the concealed tiles; `meldCount` the number of
+ * declared melds. Returns -1 for a complete hand. Suits are analysed independently (memoized) and
+ * their Pareto-optimal (sets, partial sets) counts combined.
+ */
+export function standardShanten(counts: readonly number[], meldCount = 0): number {
+  const parts: PartInfo[] = [
+    partInfo(counts.slice(0, 9), true),
+    partInfo(counts.slice(9, 18), true),
+    partInfo(counts.slice(18, 27), true),
+    partInfo(counts.slice(27, 34), false),
+  ];
+  let best = 8;
+  const evaluate = (pts: Pts, p: number) => {
+    for (const [m, t] of pts) {
+      const mm = Math.min(m + meldCount, 4);
+      const tt = Math.min(t, 4 - mm);
+      const sh = 8 - 2 * mm - tt - p;
+      if (sh < best) best = sh;
+    }
+  };
+  // no pair
+  evaluate(parts.reduce<Pts>((acc, p) => combine(acc, p.noPair), [[0, 0]]), 0);
+  // pair from part k
+  for (let k = 0; k < 4; k++) {
+    if (parts[k].withPair.length === 0) continue;
+    let acc: Pts = [[0, 0]];
+    for (let j = 0; j < 4; j++) acc = combine(acc, j === k ? parts[j].withPair : parts[j].noPair);
+    evaluate(acc, 1);
   }
   return best;
 }

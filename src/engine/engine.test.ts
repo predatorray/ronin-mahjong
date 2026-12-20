@@ -28,6 +28,7 @@ import {
 } from './tiles';
 import { computeFu, computePayment, evaluateWin, limitFor } from './yaku';
 import { winCtx } from '../test-support/hands';
+import { slowStandardShanten } from '../test-support/slowShanten';
 
 const counts = (s: string) => toCounts(parseKinds(s));
 
@@ -112,6 +113,27 @@ describe('shanten', () => {
       // drawing a tile can improve shanten by at most 1
       const c14 = toCounts(deck.slice(0, 14).map(kindOf));
       expect(shanten(c14)).toBeGreaterThanOrEqual(s - 1);
+    }
+  });
+
+  it('fast standard shanten matches the exhaustive oracle', () => {
+    let seed = 11;
+    const rand = () => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    };
+    for (let n = 0; n < 400; n++) {
+      const deck = Array.from({ length: 136 }, (_, i) => i);
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      // biased hands: draw from a single suit sometimes to get complex shapes
+      const size = [13, 14, 10, 11, 7, 8, 4, 5][n % 8];
+      const melds = (14 - size - (size % 3 === 1 ? 1 : 0)) / 3;
+      const src = n % 3 === 0 ? deck.filter((t) => t < 36) : deck;
+      const c = toCounts(src.slice(0, size).map(kindOf));
+      expect(standardShanten(c, melds)).toBe(slowStandardShanten(c, melds));
     }
   });
 
