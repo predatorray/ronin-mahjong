@@ -1,0 +1,81 @@
+import { BotDecider } from '../bots/bot';
+import type { CallAction, CallOptions, TurnAction, TurnOptions } from '../game/actions';
+import { Decider, DecisionContext, hasCallChoice } from '../session/decider';
+import { buildCallPrompt, buildTurnPrompt, parseDecision } from './prompt';
+import type { LlmProvider } from './providers';
+
+export interface AiEvents {
+  /** an in-character comment from the model */
+  comment?: (seat: number, text: string) => void;
+  /** the provider failed; the bot fallback was used */
+  error?: (seat: number, err: unknown) => void;
+}
+
+/**
+ * Decider backed by a language model. Every decision is a numbered multiple choice over legal actions;
+ * invalid replies, timeouts and provider errors fall back to the rule-based bot.
+ */
+export class AiDecider implements Decider {
+  private readonly fallback: BotDecider;
+  private controller: AbortController | null = null;
+  stats = { calls: 0, failures: 0 };
+
+  constructor(
+    private readonly provider: LlmProvider,
+    private readonly persona: string,
+    private readonly events: AiEvents = {},
+    private readonly timeoutMs = 25_000,
+  ) {
+    this.fallback = new BotDecider('hard');
+  }
+
+  cancel() {
+    this.controller?.abort();
+  }
+
+  private async ask(system: string, user: string, count: number) {
+    this.controller = new AbortController();
+    const timer = setTimeout(() => this.controller?.abort(), this.timeoutMs);
+    this.stats.calls++;
+    try {
+      const text = await this.provider.complete({ system, user, signal: this.controller.signal });
+      const parsed = parseDecision(text, count);
+      if (!parsed) throw new Error(`Unparseable reply: ${text.slice(0, 120)}`);
+      return parsed;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async decideTurn(ctx: DecisionContext, o: TurnOptions): Promise<TurnAction> {
+    // trivial decisions do not need the model
+    if (o.discards.length === 1 && !o.tsumo && o.ankan.length === 0 && o.riichi.length === 0) {
+      return { type: 'discard', index: o.discards[0] };
+    }
+    const p = buildTurnPrompt(ctx.state, ctx.seat, o, this.persona);
+    try {
+      const { index, comment } = await this.ask(p.system, p.user, p.choices.length);
+      if (comment) this.events.comment?.(ctx.seat, comment);
+      return p.choices[index].action;
+    } catch (e) {
+      this.stats.failures++;
+      this.events.error?.(ctx.seat, e);
+      return this.fallback.chooseTurn(ctx, o);
+    }
+  }
+
+  async decideCall(ctx: DecisionContext, o: CallOptions): Promise<CallAction> {
+    if (!hasCallChoice(o)) return { type: 'pass' };
+    if (o.ron) return { type: 'ron' }; // never miss a win
+    const p = buildCallPrompt(ctx.state, ctx.seat, o, this.persona);
+    try {
+      const { index, comment } = await this.ask(p.system, p.user, p.choices.length);
+      if (comment) this.events.comment?.(ctx.seat, comment);
+      return p.choices[index].action;
+    } catch (e) {
+      this.stats.failures++;
+      this.events.error?.(ctx.seat, e);
+      return this.fallback.chooseCall(ctx, o);
+    }
+  }
+}

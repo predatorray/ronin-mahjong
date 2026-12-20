@@ -55,6 +55,8 @@ export interface ClientOptions {
   /** test hook: replaces the shuffle of a given seat (returns permuted deck) */
   shuffleOverride?: (seat: Seat, deck: bigint[], handSeq: number) => bigint[] | null;
   onError?: (e: unknown) => void;
+  /** called after each applied public event (for UI effects such as speech bubbles) */
+  onApplied?: (ev: GameEvent, sender: string, state: MatchState) => void;
 }
 
 interface SeatData {
@@ -164,6 +166,11 @@ export class GameClient {
     this.state = { ...this.state };
     if (this.state.hand?.seq !== prevSeq) this.onNewHand();
     this.syncDeciders();
+    try {
+      this.opts.onApplied?.(ev, sender, this.state);
+    } catch (e) {
+      this.opts.onError?.(e);
+    }
     this.notify();
     this.scheduleTick();
   }

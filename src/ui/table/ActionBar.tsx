@@ -1,0 +1,148 @@
+import { Box, Button, LinearProgress, Stack, Typography } from '@mui/material';
+import { GameSession } from '../../session/session';
+import { HumanPrompt } from '../../session/human';
+import { Seat } from '../../game/types';
+import { TileId } from '../../engine/tiles';
+import { useNow } from '../hooks';
+import { Tile } from './Tile';
+import { tileLabel } from '../tiles/TileFace';
+
+function TileRow({ tiles, w }: { tiles: TileId[]; w: number }) {
+  return (
+    <Box sx={{ display: 'inline-flex', gap: '1px', ml: 0.5, verticalAlign: 'middle' }}>
+      {tiles.map((t, i) => (
+        <Tile key={i} tile={t} w={w} />
+      ))}
+    </Box>
+  );
+}
+
+export function ActionBar({
+  session,
+  seat,
+  prompt,
+  riichiMode,
+  setRiichiMode,
+  S,
+}: {
+  session: GameSession;
+  seat: Seat;
+  prompt: HumanPrompt | null;
+  riichiMode: boolean;
+  setRiichiMode: (b: boolean) => void;
+  S: number;
+}) {
+  const now = useNow(!!prompt?.deadline);
+  if (!prompt) return null;
+  const h = session.state.hand!;
+  const faces = session.client.facesFor(seat);
+  const tw = Math.max(16, S * 0.026);
+  const tileOf = (i: number) => (h.faces[i] ?? faces(i)) as TileId;
+  const total = prompt.deadline ? (prompt.kind === 'turn' ? session.state.rules.turnSeconds : session.state.rules.callSeconds) * 1000 : 0;
+  const left = prompt.deadline ? Math.max(0, prompt.deadline - now) : 0;
+
+  const buttons: React.ReactNode[] = [];
+  let hint = '';
+  if (prompt.kind === 'turn') {
+    const o = prompt.options;
+    hint = riichiMode ? 'Choose the tile to discard for riichi' : 'Your turn — click a tile to discard';
+    if (o.tsumo)
+      buttons.push(
+        <Button key="tsumo" color="success" variant="contained" onClick={() => prompt.resolve({ type: 'tsumo' })} data-testid="action-tsumo">
+          Tsumo!
+        </Button>,
+      );
+    if (o.riichi.length > 0)
+      buttons.push(
+        <Button key="riichi" color="secondary" variant={riichiMode ? 'outlined' : 'contained'} onClick={() => setRiichiMode(!riichiMode)} data-testid="action-riichi">
+          {riichiMode ? 'Cancel riichi' : 'Riichi'}
+        </Button>,
+      );
+    o.ankan.forEach((g, i) =>
+      buttons.push(
+        <Button key={`ankan${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'ankan', indices: g })} data-testid={`action-ankan-${i}`}>
+          Kan <TileRow tiles={[tileOf(g[0])]} w={tw} />
+        </Button>,
+      ),
+    );
+    o.kakan.forEach((idx, i) =>
+      buttons.push(
+        <Button key={`kakan${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'kakan', index: idx })} data-testid={`action-kakan-${i}`}>
+          Kan <TileRow tiles={[tileOf(idx)]} w={tw} />
+        </Button>,
+      ),
+    );
+    if (o.kyuushu)
+      buttons.push(
+        <Button key="kyuushu" variant="outlined" color="warning" onClick={() => prompt.resolve({ type: 'kyuushu' })} data-testid="action-kyuushu">
+          Abort hand (9 terminals)
+        </Button>,
+      );
+  } else {
+    const o = prompt.options;
+    hint = `Call ${tileLabel(o.tile)}?`;
+    if (o.ron)
+      buttons.push(
+        <Button key="ron" color="success" variant="contained" onClick={() => prompt.resolve({ type: 'ron' })} data-testid="action-ron">
+          Ron!
+        </Button>,
+      );
+    o.pon.forEach((p, i) =>
+      buttons.push(
+        <Button key={`pon${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'pon', indices: p })} data-testid={`action-pon-${i}`}>
+          Pon <TileRow tiles={p.map(tileOf)} w={tw} />
+        </Button>,
+      ),
+    );
+    o.kan.forEach((k, i) =>
+      buttons.push(
+        <Button key={`kan${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'kan', indices: k })} data-testid={`action-kan-${i}`}>
+          Kan <TileRow tiles={k.map(tileOf)} w={tw} />
+        </Button>,
+      ),
+    );
+    o.chi.forEach((c, i) =>
+      buttons.push(
+        <Button key={`chi${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'chi', indices: c })} data-testid={`action-chi-${i}`}>
+          Chi <TileRow tiles={c.map(tileOf)} w={tw} />
+        </Button>,
+      ),
+    );
+    buttons.push(
+      <Button key="pass" variant="outlined" onClick={() => prompt.resolve({ type: 'pass' })} data-testid="action-pass" sx={{ bgcolor: 'rgba(0,0,0,.35)' }}>
+        Pass
+      </Button>,
+    );
+  }
+
+  return (
+    <Box
+      data-testid="action-bar"
+      data-kind={prompt.kind}
+      sx={{
+        position: 'absolute',
+        left: '50%',
+        bottom: Math.min(S * 0.054, 58) * 1.33 + 24,
+        transform: 'translateX(-50%)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 0.75,
+        zIndex: 5,
+        maxWidth: S * 0.9,
+      }}
+    >
+      <Typography sx={{ fontSize: Math.max(12, S * 0.017), bgcolor: 'rgba(0,0,0,.5)', px: 1, borderRadius: 1 }} data-testid="action-hint">
+        {hint}
+      </Typography>
+      {buttons.length > 0 && (
+        <Stack sx={{ justifyContent: "center", flexWrap: "wrap" }} direction="row" spacing={1} useFlexGap>
+          {buttons}
+        </Stack>
+      )}
+      {prompt.deadline && (
+        <LinearProgress variant="determinate" value={Math.min(100, Math.max(0, (left / total) * 100))} color={left < 3000 ? 'error' : 'secondary'} sx={{ width: 180, height: 5, borderRadius: 3 }} />
+      )}
+    </Box>
+  );
+}
