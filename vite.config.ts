@@ -14,7 +14,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/engine/**', 'src/game/**', 'src/protocol/**', 'src/net/**', 'src/session/**', 'src/bots/**', 'src/ai/**'],
-      exclude: ['**/*.test.ts'],
+      // mesh.ts needs real WebRTC and is covered by the Playwright multiplayer tests
+      exclude: ['**/*.test.ts', 'src/net/mesh.ts'],
       reporter: ['text-summary', 'html'],
     },
   },
