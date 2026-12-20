@@ -1,0 +1,151 @@
+# Ronin-Mahjong — Implementation Plan & Progress Tracker
+
+> **Resuming an interrupted session?** Read this file top to bottom, then `docs/RULES.md` and
+> `docs/PROTOCOL.md`. Find the first unchecked task in "Progress" and continue. Update the
+> checkboxes and the "Session log" at the end as you go. Commit after every finished task.
+
+## 1. Goal
+
+A serverless, single-page Japanese Riichi Mahjong game:
+
+- **Stack:** TypeScript, React 19, MUI, Vite. Hosted on GitHub Pages via a GitHub Actions workflow.
+- **Networking:** WebRTC through [`dandelion-mesh`](https://github.com/predatorray/dandelion-mesh)
+  (PeerJS transport + Raft total-order log + RSA-encrypted private messages). The only servers are
+  the PeerJS signalling server and an optional TURN server.
+- **Fairness:** the tile wall is shuffled and dealt with
+  [`mental-poker-toolkit`](https://github.com/predatorray/mental-poker-toolkit) (SRA commutative
+  encryption); no peer, including the host, knows any tile it should not know.
+- **Players:** 4 humans, or any mix of humans, rule-based bots and AI agents. AI agents use the
+  browser's built-in `LanguageModel` (Chrome Prompt API) by default, or OpenAI / Anthropic with a
+  user-provided API key and a model picker.
+- **Look:** built-in anime-style girl avatars (original SVG art) that players pick from.
+- **Quality:** unit tests (Vitest) with high coverage of the rules engine and protocol; Playwright
+  end-to-end tests for single-player, scripted rule scenarios, 4-browser multiplayer and AI agents.
+
+## 2. Rules baseline (summary — full list in `docs/RULES.md`)
+
+Default ruleset follows the common online ruleset (Tenhou / Mahjong Soul ranked style):
+4 players, hanchan (East+South), 136 tiles with 3 red fives, 25,000 start / 30,000 return,
+uma +15/+5/−5/−15, open tanyao (kuitan) on, atozuke on, kuikae forbidden, double ron on,
+triple ron = abortive draw, all 5 abortive draws, nagashi mangan, kan dora (closed kan: flip
+immediately; open/added kan: flip after the discard), ura/kan-ura dora, kazoe yakuman (13+ han),
+double yakuman for kokushi 13-wait / suuankou tanki / junsei chuuren / daisuushii, pao for
+daisangen & daisuushii, bust (tobi) ends the game, auto agari-yame for the oorasu dealer in first
+place, West round (sudden death) if nobody reaches 30,000. Most of these are toggles in `RuleConfig`.
+
+## 3. Architecture
+
+```
+src/
+  engine/        Pure rules: tiles, hand decomposition, shanten, waits, yaku, fu, scoring, furiten
+  game/          Deterministic match state machine (reducer over a totally ordered event log)
+  protocol/      Mental-poker deck protocol (SRA encode/shuffle/lock, key commitments, reveal)
+  net/           GameBus interface: LocalBus (in-process) and MeshBus (dandelion-mesh)
+  session/       Seat controllers: client runtime that reacts to state (keys, auto actions, bots, AI)
+  bots/          Rule-based bot strategies
+  ai/            LLM agents: LanguageModel (Prompt API), OpenAI, Anthropic; prompt + parsing
+  ui/            React + MUI: lobby, table, tiles (SVG), avatars (SVG), dialogs, settings
+  test-support/  Wall rigging + helpers shared by unit and e2e tests
+e2e/             Playwright specs (+ local PeerJS server fixture)
+docs/            RULES.md, PROTOCOL.md, ARCHITECTURE.md
+```
+
+**Key idea:** every peer runs the same pure reducer over the same Raft-ordered public log.
+Tile faces enter the public state only through verifiable reveals (4 SRA keys checked against
+hash commitments). Private draws are delivered as per-index key shares via encrypted private
+messages. Local single-player games use the exact same code path on an in-process `LocalBus`.
+
+Seat control: a seat is controlled by one peer (`controller`). Bots and AI agents are controlled
+by the host peer (the host therefore could see bot tiles — documented trade-off).
+
+## 4. Progress
+
+Legend: `[ ]` todo · `[~]` in progress · `[x]` done
+
+### Phase 0 — Scaffold
+- [ ] 0.1 Vite + React + TS + MUI project, ESLint-free strict `tsc`, Vitest, Playwright config
+- [ ] 0.2 GitHub Actions: CI (typecheck, unit, e2e) + Pages deploy workflow
+- [ ] 0.3 README, docs skeleton, `.gitignore`
+
+### Phase 1 — Rules engine (`src/engine`)
+- [ ] 1.1 Tiles: ids 0..135, 34 kinds, red fives, parsing (`"123m456p77z"`), sorting, dora next
+- [ ] 1.2 Hand decomposition (standard / chiitoitsu / kokushi), agari check
+- [ ] 1.3 Shanten (standard, chiitoi, kokushi) + ukeire, tenpai waits
+- [ ] 1.4 Yaku (all regular + yakuman, double yakuman options) with tests per yaku
+- [ ] 1.5 Fu calculation (pinfu, open-pinfu 30, chiitoi 25, waits, melds, rounding)
+- [ ] 1.6 Score: han/fu → base points, limits (mangan…kazoe), dealer/non-dealer, tsumo/ron splits, honba
+- [ ] 1.7 Best interpretation selection (max score), dora / aka / ura counting
+- [ ] 1.8 Furiten helpers, call option generation (chi/pon/kan), kuikae forbidden set
+
+### Phase 2 — Match state machine (`src/game`)
+- [ ] 2.1 Event & state types; lobby → start; seat/turn/round bookkeeping
+- [ ] 2.2 Deck protocol events (keygen, shuffle, lock) integrated into the reducer
+- [ ] 2.3 Draw / discard / riichi / tsumo / kyuushu / ankan / kakan
+- [ ] 2.4 Call window: responses, priority (ron > pon/kan > chi), double ron, triple ron abort
+- [ ] 2.5 Melds after calls; rinshan; kan dora timing; chankan window; 4-kan abort
+- [ ] 2.6 Exhaustive draw: tenpai declarations, noten payments, nagashi mangan
+- [ ] 2.7 Abortive draws: kyuushu, suufon renda, suucha riichi, suukaikan, sanchahou
+- [ ] 2.8 Hand end: audit reveal, ura dora, settlement, pao, riichi sticks, honba
+- [ ] 2.9 Round progression: renchan, dealer rotation, South/West, bust, agari-yame, final ranking + uma
+- [ ] 2.10 Legal-action generator per seat from public state + private faces
+
+### Phase 3 — Fair-deal protocol (`src/protocol`)
+- [ ] 3.1 SRA encoding with quadratic-residue tile encoding (no Legendre leak), crypto-random shuffle
+- [ ] 3.2 Shuffle / lock steps, SHA-256 key commitments, key-share verify, decrypt
+- [ ] 3.3 Key store per client; private key shares for draws; public reveals
+- [ ] 3.4 Unit tests: 4 parties deal, wrong key rejected, substitution detected by audit
+
+### Phase 4 — Bus + session runtime
+- [ ] 4.1 `GameBus` interface; `LocalBus`
+- [ ] 4.2 `MeshBus` on dandelion-mesh (room ids, host bootstrap, retries/idempotency)
+- [ ] 4.3 Seat runtime: reacts to state (protocol steps, key shares, reveals, actions, timers)
+- [ ] 4.4 Headless full-match simulation test (4 bots on LocalBus) + invariants soak test
+
+### Phase 5 — Bots
+- [ ] 5.1 Efficiency bot (shanten/ukeire), yakuhai/tanyao calls, riichi, defense (genbutsu/suji)
+- [ ] 5.2 Difficulty levels; tests for legality and basic sanity
+
+### Phase 6 — UI
+- [ ] 6.1 SVG tile faces (34 + red fives + back), tile components
+- [ ] 6.2 SVG anime avatars (8 characters, expressions), avatar picker
+- [ ] 6.3 Home / lobby: create room, join by code/link, seat bots/AI, settings (rules, PeerJS/TURN, AI keys)
+- [ ] 6.4 Table: hands, ponds, melds, dora, scores, round info, turn timer, call/riichi/tsumo buttons
+- [ ] 6.5 Result dialogs: win (yaku/han/fu/points), draws, final standings
+- [ ] 6.6 Sounds-free animations/polish, responsive layout, i18n-ready strings (EN + JP terms)
+
+### Phase 7 — AI agents
+- [ ] 7.1 Agent interface + prompt builder (state → text, legal actions → numbered choices)
+- [ ] 7.2 LanguageModel (Prompt API) provider with JSON response constraint
+- [ ] 7.3 OpenAI + Anthropic providers (browser, user key, model options), fallback to bot
+- [ ] 7.4 Unit tests with fake providers
+
+### Phase 8 — End-to-end tests (Playwright)
+- [ ] 8.1 Single player vs 3 bots: game starts, discards, a full hand completes
+- [ ] 8.2 Rigged-wall scenarios: tsumo, ron, riichi + ippatsu/ura, pon, chi, ankan/kakan/daiminkan,
+       chankan, double ron, kyuushu, furiten blocks ron, exhaustive draw tenpai payments
+- [ ] 8.3 Multiplayer: 4 browser contexts over a local PeerJS server, full hand
+- [ ] 8.4 Mixed room: 2 humans + bot + AI (mocked LanguageModel / mocked Anthropic API)
+- [ ] 8.5 Lobby/settings/avatar flows, reconnect/refresh
+
+### Phase 9 — Ship
+- [ ] 9.1 Docs (README, RULES, PROTOCOL), screenshots
+- [ ] 9.2 Final full test run, coverage report, deploy workflow verified
+
+## 5. Decisions log
+
+- D1: Use the toolkit's SRA keys/`EncodedDeck` encrypt/decrypt, but **not** `EncodedDeck.shuffle()`:
+  it reuses one random seed for every swap, which is not a uniform shuffle. We shuffle with
+  `crypto.getRandomValues` Fisher–Yates instead.
+- D2: Tiles are encoded as quadratic residues mod both SRA primes so encryption does not leak the
+  Legendre symbol (classic SRA weakness).
+- D3: Each player commits to SHA-256(d‖salt‖index) for every individual key at lock time, so a
+  player cannot forge a key that decrypts to a tile of their choice.
+- D4: Every discard gets a response (pass/claim) from all three other seats so the public log does
+  not reveal who *could* call.
+- D5: Hands end with a full key audit (all keys published): proves the deck was a permutation of
+  136 tiles, reveals ura dora and everyone's hand for the result screen.
+- D6: Local games use the same protocol on `LocalBus` → one code path for every mode.
+
+## 6. Session log
+
+- S1 (2026-12-20): studied both libraries, wrote this plan.
