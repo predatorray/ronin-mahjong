@@ -10,7 +10,7 @@ import type { GameBus } from '../net/bus';
 import { LocalHub } from '../net/local';
 import { MeshBus, MeshStatus, normalizeRoom } from '../net/mesh';
 import { CHARACTERS, characterById } from '../ui/avatars/characters';
-import { GameClient } from './client';
+import { GameClient, SessionSecretStore } from './client';
 import { Decider } from './decider';
 import { HumanDecider } from './human';
 import { Settings } from './settings';
@@ -64,6 +64,7 @@ export class GameSession {
       bus: this.bus,
       host: this.mode === 'local' ? this.bus.localPeer : `ronin-${opts.room}-host`,
       room: opts.room ?? 'local',
+      secretStore: opts.mode === 'online' ? new SessionSecretStore() : undefined,
       autoReadyMs: settings.botDelayMs,
       stallMs: this.mode === 'online' ? 6000 : 0,
       deciderFor: (seat, info) => this.makeDecider(seat, info),

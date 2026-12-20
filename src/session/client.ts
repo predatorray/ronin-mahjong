@@ -40,6 +40,33 @@ export class MemorySecretStore implements SecretStore {
   }
 }
 
+/** Per-tab secret storage so a refreshed page can keep playing the current hand. */
+export class SessionSecretStore implements SecretStore {
+  load(key: string): SeatSecrets | null {
+    try {
+      const raw = sessionStorage.getItem(`ronin-secrets-${key}`);
+      return raw ? (JSON.parse(raw) as SeatSecrets) : null;
+    } catch {
+      return null;
+    }
+  }
+  save(key: string, s: SeatSecrets): void {
+    try {
+      // keep only the most recent hands to stay within storage limits
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k?.startsWith('ronin-secrets-') && k !== `ronin-secrets-${key}`) {
+          const seq = Number(k.split(':')[1]);
+          if (seq < Number(key.split(':')[1]) - 1) sessionStorage.removeItem(k);
+        }
+      }
+      sessionStorage.setItem(`ronin-secrets-${key}`, JSON.stringify(s));
+    } catch {
+      // storage full or unavailable: the hand can still be played without refresh support
+    }
+  }
+}
+
 export interface ClientOptions {
   bus: GameBus;
   host: string;

@@ -3,7 +3,7 @@
  * messages. The host peer has a well-known id derived from the room code; everyone else bootstraps
  * to it.
  */
-import { DandelionMesh, InMemoryRaftLog, PeerJSTransport, SessionStorageRaftLog } from 'dandelion-mesh';
+import { CryptoKeyBundle, DandelionMesh, InMemoryRaftLog, PeerJSTransport, SessionStorageRaftLog, generateKeyBundle } from 'dandelion-mesh';
 import type { GameEvent } from '../game/types';
 import type { BusHandlers, GameBus, PrivateMsg } from './bus';
 import { ChunkingTransport } from './chunking';
@@ -64,6 +64,37 @@ function peerOptions(n: NetworkSettings | undefined) {
   return opts;
 }
 
+/**
+ * The RSA key pair used for private messages. Persisted per tab (sessionStorage) so that after a
+ * page refresh this peer can still decrypt the private messages in the replayed Raft log, and other
+ * peers (which cache public keys by peer id) keep encrypting to a key we hold.
+ */
+async function loadOrCreateKeyBundle(storageKey: string | null, modulusLength: number): Promise<CryptoKeyBundle> {
+  const subtle = globalThis.crypto.subtle;
+  const algo = { name: 'RSA-OAEP', hash: 'SHA-256' };
+  if (storageKey) {
+    const raw = sessionStorage.getItem(storageKey);
+    if (raw) {
+      try {
+        const { pub, priv } = JSON.parse(raw) as { pub: JsonWebKey; priv: JsonWebKey };
+        return {
+          publicKey: await subtle.importKey('jwk', pub, algo, true, ['encrypt']),
+          privateKey: await subtle.importKey('jwk', priv, algo, true, ['decrypt']),
+          publicKeyJwk: pub,
+        };
+      } catch {
+        sessionStorage.removeItem(storageKey);
+      }
+    }
+  }
+  const bundle = await generateKeyBundle(modulusLength);
+  if (storageKey) {
+    const priv = await subtle.exportKey('jwk', bundle.privateKey);
+    sessionStorage.setItem(storageKey, JSON.stringify({ pub: bundle.publicKeyJwk, priv }));
+  }
+  return bundle;
+}
+
 export interface MeshStatus {
   ready: boolean;
   peerId: string | null;
@@ -101,6 +132,7 @@ export class MeshBus implements GameBus {
     this.mesh = new DandelionMesh<Wire>(transport, {
       bootstrapPeers: opts.isHost ? [] : [hostPeerId(room)],
       modulusLength: opts.modulusLength ?? 2048,
+      cryptoKeyBundle: loadOrCreateKeyBundle(opts.persist ? `ronin-rsa-${room}-${peerId}` : null, opts.modulusLength ?? 2048),
       raftLog: opts.persist ? new SessionStorageRaftLog(`ronin-raft-${room}-${peerId}`) : new InMemoryRaftLog(),
       // Followers learn about commits on the next heartbeat, so keep it short for snappy play;
       // generous election timeouts tolerate background-tab timer throttling.

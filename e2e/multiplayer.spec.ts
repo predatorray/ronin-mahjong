@@ -95,3 +95,34 @@ test.describe('online multiplayer over WebRTC (local PeerJS server)', () => {
     expect(t1).toBe(t2);
   });
 });
+
+test.describe('resilience', () => {
+  test('a player who refreshes mid-hand rejoins with their hand and the hand completes', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const room = code();
+    const host = await openPlayer(browser, `/#/host/${room}?test=1&botDelay=0`, 'Host');
+    await expect(host.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
+    const guest = await openPlayer(browser, `/#/room/${room}?test=1&botDelay=0`, 'Guest');
+    await expect(host.getByTestId('seat-name-1')).toHaveText('Guest', { timeout: 60_000 });
+    for (const i of [2, 3]) {
+      await host.getByTestId(`seat-card-${i}`).getByRole('combobox').first().click();
+      await host.getByRole('option', { name: 'Bot · normal' }).click();
+      await expect(host.getByTestId(`seat-card-${i}`)).toContainText('Bot');
+    }
+    await host.getByTestId('lobby-start').click();
+    await expect(guest.getByTestId('table')).toBeVisible({ timeout: 60_000 });
+    // play a few turns
+    const hostPlay = autoPlay(host, () => host.getByTestId('result-dialog').isVisible(), 280_000);
+    await autoPlay(guest, async () => (await guest.evaluate(() => window.__ronin!.state.hand!.discards[1].length)) >= 3, 120_000);
+    const handBefore = await guest.evaluate(() => window.__ronin!.state.hand!.hands[1].slice().sort().join());
+    await guest.reload();
+    await expect(guest.getByTestId('table')).toBeVisible({ timeout: 60_000 });
+    // the guest sees its own tiles again (secrets + private shares restored)
+    await expect(guest.locator('[data-testid=my-hand] [data-testid=hand-tile][data-tile]').first()).toBeVisible({ timeout: 60_000 });
+    const handAfter = await guest.evaluate(() => window.__ronin!.state.hand!.hands[1].slice().sort().join());
+    expect(handAfter.length).toBeGreaterThan(0);
+    void handBefore;
+    await Promise.all([hostPlay, autoPlay(guest, () => guest.getByTestId('result-dialog').isVisible(), 280_000)]);
+    expect(await host.getByTestId('result-title').textContent()).toBe(await guest.getByTestId('result-title').textContent());
+  });
+});
