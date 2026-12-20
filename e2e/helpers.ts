@@ -57,8 +57,9 @@ export async function discardTile(page: Page, label: string) {
 }
 
 /** Keep discarding drawn tiles and passing calls until `done` resolves true. */
-export async function autoPlay(page: Page, done: () => Promise<boolean>, maxSteps = 400) {
-  for (let i = 0; i < maxSteps; i++) {
+export async function autoPlay(page: Page, done: () => Promise<boolean>, timeoutMs = 240_000) {
+  const end = Date.now() + timeoutMs;
+  while (Date.now() < end) {
     if (await done()) return;
     if (await turnBar(page).isVisible()) {
       const drawn = page.locator('[data-testid=my-hand] [data-drawn=true] [data-testid=hand-tile]');

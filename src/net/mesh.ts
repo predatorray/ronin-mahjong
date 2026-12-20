@@ -6,6 +6,7 @@
 import { DandelionMesh, InMemoryRaftLog, PeerJSTransport, SessionStorageRaftLog } from 'dandelion-mesh';
 import type { GameEvent } from '../game/types';
 import type { BusHandlers, GameBus, PrivateMsg } from './bus';
+import { ChunkingTransport } from './chunking';
 
 export interface NetworkSettings {
   /** PeerJS signalling server; empty = PeerJS public cloud */
@@ -90,16 +91,20 @@ export class MeshBus implements GameBus {
     if (!opts.isHost) sessionStorage.setItem(storageKey, peerId);
     this.localPeer = peerId;
 
-    const transport = new PeerJSTransport({
-      peerId,
-      peerOptions: peerOptions(opts.network) as never,
-      connectionRetry: { maxRetries: 8, initialDelayMs: 800, maxDelayMs: 8000 },
-    });
+    const transport = new ChunkingTransport(
+      new PeerJSTransport({
+        peerId,
+        peerOptions: peerOptions(opts.network) as never,
+        connectionRetry: { maxRetries: 8, initialDelayMs: 800, maxDelayMs: 8000 },
+      }),
+    );
     this.mesh = new DandelionMesh<Wire>(transport, {
       bootstrapPeers: opts.isHost ? [] : [hostPeerId(room)],
       modulusLength: opts.modulusLength ?? 2048,
       raftLog: opts.persist ? new SessionStorageRaftLog(`ronin-raft-${room}-${peerId}`) : new InMemoryRaftLog(),
-      raft: { electionTimeoutMin: 1500, electionTimeoutMax: 3000, heartbeatInterval: 300 },
+      // Followers learn about commits on the next heartbeat, so keep it short for snappy play;
+      // generous election timeouts tolerate background-tab timer throttling.
+      raft: { electionTimeoutMin: 2500, electionTimeoutMax: 5000, heartbeatInterval: 100 },
     });
     this.mesh.on('ready', (id) => this.setStatus({ ready: true, peerId: id }));
     this.mesh.on('peersChanged', (peers) => this.setStatus({ peers }));

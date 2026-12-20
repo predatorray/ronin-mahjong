@@ -13,7 +13,7 @@ test.describe('single player vs real bots', () => {
         if (await ok.isVisible()) await ok.click().catch(() => {});
         return false;
       },
-      20_000,
+      400_000,
     );
     await expect(page.getByTestId('final-rank-1')).toBeVisible();
     const sum = await page.evaluate(() => window.__ronin!.state.final!.reduce((a, f) => a + f.points, 0));

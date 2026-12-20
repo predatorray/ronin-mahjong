@@ -46,6 +46,7 @@ export class GameSession {
   private listeners = new Set<() => void>();
   private aiProviders = new Map<string, LlmProvider>();
   private seatedOnce = false;
+  private seatsInFlight: { json: string; at: number } | null = null;
   private closed = false;
   private readonly test?: TestHooks;
 
@@ -218,17 +219,25 @@ export class GameSession {
     if (!this.isHost || this.mode !== 'online' || this.state.phase !== 'lobby' || this.closed) return;
     const st = this.state;
     if (!st.peers[this.peer]) return; // wait for own join
+    // one seat assignment at a time: wait until the last one is applied (or times out)
+    const current = JSON.stringify(st.lobbySeats);
+    if (this.seatsInFlight) {
+      if (current === this.seatsInFlight.json || Date.now() - this.seatsInFlight.at > 8000) this.seatsInFlight = null;
+      else return;
+    }
     const seats = st.lobbySeats.slice();
     let changed = false;
     if (!this.seatedOnce && !seats.some((s) => s?.controller === this.peer)) {
-      seats[0] = this.humanSeat(this.peer);
+      const free = seats[0] === null ? 0 : seats.findIndex((s) => s === null);
+      if (free >= 0) seats[free] = this.humanSeat(this.peer);
       changed = true;
     }
     this.seatedOnce = true;
     for (const [peer, info] of Object.entries(st.peers)) {
+      if (peer === this.peer) continue;
       const seatIdx = seats.findIndex((s) => s?.kind === 'human' && s.controller === peer);
       if (!info.present) {
-        if (seatIdx >= 0 && peer !== this.peer) {
+        if (seatIdx >= 0) {
           seats[seatIdx] = null;
           changed = true;
         }
@@ -245,7 +254,10 @@ export class GameSession {
         changed = true;
       }
     }
-    if (changed) void this.setSeats(seats);
+    if (changed) {
+      this.seatsInFlight = { json: JSON.stringify(seats), at: Date.now() };
+      void this.setSeats(seats);
+    }
   }
 
   // --- deciders --------------------------------------------------------------
