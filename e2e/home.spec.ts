@@ -43,6 +43,6 @@ test.describe('home, profile and settings', () => {
     await expect.poll(() => page.evaluate(() => window.__ronin!.state.rules.length)).toBe('east');
     await page.getByTestId('lobby-start').click();
     await expect(page.getByTestId('table')).toBeVisible();
-    await expect(page.getByTestId('round-label')).toContainText('東 1');
+    await expect(page.getByTestId('round-label')).toHaveText('East 1');
   });
 });

@@ -20,6 +20,3 @@ export const theme = createTheme({
     MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
   },
 });
-
-/** Felt colour of the table */
-export const FELT = 'radial-gradient(circle at 50% 45%, #1f6b52 0%, #145240 55%, #0d3a2e 100%)';

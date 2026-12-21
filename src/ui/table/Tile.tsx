@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Box } from '@mui/material';
 import { TileId } from '../../engine/tiles';
-import { TileFace, tileLabel } from '../tiles/TileFace';
+import { TileFace, tileLabel, useTileStyle } from '../tiles/TileFace';
 
 export interface TileProps {
   tile?: TileId;
@@ -18,18 +18,27 @@ export interface TileProps {
   index?: number;
 }
 
+const RING: Record<NonNullable<TileProps['highlight']>, string> = {
+  riichi: '0 0 0 2px #ffd34d, 0 0 10px #ffd34d',
+  win: '0 0 0 2px #3fbf7f, 0 0 12px #3fbf7f',
+  select: '0 0 0 2px #e0475a',
+  danger: '0 0 0 2px #ff5a3c',
+};
+
+/**
+ * A tile with physical thickness: the face plus a visible lower edge (ivory body, then the
+ * coloured back), like tiles lying on the table seen from the player's side.
+ */
 export const Tile = memo(function Tile({ tile, w, back, sideways, dim, raised, highlight, label, onClick, testId, index }: TileProps) {
+  const style = useTileStyle();
   const h = (w * 4) / 3;
-  const glow =
-    highlight === 'riichi'
-      ? '0 0 0 2px #ffd34d, 0 0 10px #ffd34d'
-      : highlight === 'win'
-        ? '0 0 0 2px #3fbf7f, 0 0 12px #3fbf7f'
-        : highlight === 'select'
-          ? '0 0 0 2px #e0475a'
-          : '0 2px 0 rgba(0,0,0,.35)';
+  const edge = Math.max(2, w * 0.13);
+  const body = style === 'black' ? '#3a3a3a' : '#e9dfcb';
+  const depth = `0 ${edge * 0.5}px 0 ${body}, 0 ${edge}px 0 #d63a4f, 0 ${edge + 1}px ${edge * 1.2}px rgba(40,10,20,.4)`;
+  const shadow = highlight ? `${RING[highlight]}, ${depth}` : depth;
+  const radius = `${w * 0.13}px`;
   const face = (
-    <Box sx={{ width: w, height: h, boxShadow: glow, borderRadius: `${w * 0.12}px`, overflow: 'hidden' }}>
+    <Box sx={{ width: w, height: h, borderRadius: radius, overflow: 'hidden' }}>
       <TileFace tile={tile} back={back || tile === undefined} showLabel={label} />
     </Box>
   );
@@ -47,12 +56,15 @@ export const Tile = memo(function Tile({ tile, w, back, sideways, dim, raised, h
         flexShrink: 0,
         width: sideways ? h : w,
         height: sideways ? w : h,
+        mb: `${edge}px`,
         position: 'relative',
+        borderRadius: radius,
+        boxShadow: shadow,
         cursor: onClick ? 'pointer' : 'default',
-        opacity: dim ? 0.45 : 1,
+        filter: dim ? 'brightness(.6) saturate(.6)' : undefined,
         transform: raised ? `translateY(-${w * 0.22}px)` : undefined,
         transition: 'transform .12s',
-        '&:hover': onClick ? { transform: `translateY(-${w * 0.18}px)` } : undefined,
+        '&:hover': onClick ? { transform: `translateY(-${w * 0.2}px)` } : undefined,
         '&:focus-visible': { outline: '2px solid #ffd34d' },
       }}
     >

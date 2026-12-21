@@ -99,6 +99,12 @@ export const ja: Messages = {
   'rule.bust': 'トビ終了',
 
   'app.connecting': 'ルーム {code} に接続中…',
+  'table.round': '{wind}{n}局',
+  'table.tilesLeft': '残り',
+  'table.rulesEast': '四人東風戦',
+  'table.rulesHanchan': '四人半荘戦',
+  'table.riichiSticks': '供託リーチ棒',
+  'table.honba': '本場',
   'table.leave': '対局を退出',
   'table.log': '対局ログ',
   'table.shuffling': '公平にシャッフル中…（{step} {n}/4）',

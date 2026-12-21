@@ -25,6 +25,7 @@ export function ActionBar({
   riichiMode,
   setRiichiMode,
   S,
+  bottom,
 }: {
   session: GameSession;
   seat: Seat;
@@ -32,6 +33,8 @@ export function ActionBar({
   riichiMode: boolean;
   setRiichiMode: (b: boolean) => void;
   S: number;
+  /** distance from the bottom of the screen (px) */
+  bottom?: number;
 }) {
   const now = useNow(!!prompt?.deadline);
   const { t } = useT();
@@ -124,7 +127,7 @@ export function ActionBar({
       sx={{
         position: 'absolute',
         left: '50%',
-        bottom: Math.min(S * 0.054, 58) * 1.33 + (S < 560 ? 40 : 24),
+        bottom: bottom ?? Math.min(S * 0.054, 58) * 1.33 + (S < 560 ? 40 : 24),
         transform: 'translateX(-50%)',
         display: 'flex',
         flexDirection: 'column',
@@ -134,11 +137,38 @@ export function ActionBar({
         maxWidth: S * 0.9,
       }}
     >
-      <Typography sx={{ fontSize: Math.max(12, S * 0.017), bgcolor: 'rgba(0,0,0,.5)', px: 1, borderRadius: 1 }} data-testid="action-hint">
+      <Typography
+        sx={{ fontSize: Math.max(12, S * 0.017), color: '#fbe9c8', background: 'linear-gradient(#3b3440, #211d26)', border: '1px solid #8c7350', px: 1.5, py: 0.25, borderRadius: 999 }}
+        data-testid="action-hint"
+      >
         {hint}
       </Typography>
       {buttons.length > 0 && (
-        <Stack sx={{ justifyContent: "center", flexWrap: "wrap" }} direction="row" spacing={1} useFlexGap>
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          sx={{
+            justifyContent: 'center',
+            flexWrap: 'wrap',
+            '& .MuiButton-root': {
+              borderRadius: 999,
+              px: 2.2,
+              py: 0.7,
+              minWidth: 72,
+              fontWeight: 900,
+              fontSize: Math.max(14, S * 0.02),
+              color: '#fff',
+              border: '2px solid #f6d58a',
+              boxShadow: '0 4px 10px rgba(80,20,40,.35)',
+              textShadow: '0 1px 0 rgba(0,0,0,.35)',
+            },
+            '& .MuiButton-containedPrimary': { background: 'linear-gradient(#ff7b98, #d6284f)' },
+            '& .MuiButton-containedSecondary': { background: 'linear-gradient(#ffd56b, #e08a1c)' },
+            '& .MuiButton-containedSuccess': { background: 'linear-gradient(#ffa04d, #e0382c)', fontSize: Math.max(16, S * 0.024), px: 3 },
+            '& .MuiButton-outlined': { background: 'linear-gradient(#4a4150, #211d26)', color: '#f3e3c3', borderColor: '#8c7350' },
+          }}
+        >
           {buttons}
         </Stack>
       )}

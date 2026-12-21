@@ -102,6 +102,12 @@ export const en = {
 
   // table
   'app.connecting': 'Connecting to room {code}…',
+  'table.round': '{wind} {n}',
+  'table.tilesLeft': 'Tiles left',
+  'table.rulesEast': '4-player · East only',
+  'table.rulesHanchan': '4-player · Hanchan',
+  'table.riichiSticks': 'Riichi sticks on the table',
+  'table.honba': 'Honba (repeat counters)',
   'table.leave': 'Leave game',
   'table.log': 'Game log',
   'table.shuffling': 'Shuffling fairly… ({step} {n}/4)',

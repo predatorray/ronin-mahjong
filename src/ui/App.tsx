@@ -103,7 +103,7 @@ function GameScreen({ session, settings, onOpenSettings }: { session: GameSessio
   } else if (st.phase === 'lobby') {
     body = <Lobby session={session} settings={settings} onLeave={() => navigate('/')} onOpenSettings={onOpenSettings} />;
   } else {
-    body = <Table session={session} settings={settings} onLeave={() => navigate('/')} />;
+    body = <Table session={session} settings={settings} onLeave={() => navigate('/')} onOpenSettings={onOpenSettings} />;
   }
   return (
     <>

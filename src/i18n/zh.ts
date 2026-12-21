@@ -96,6 +96,12 @@ export const zh: Messages = {
   'rule.bust': '击飞结束',
 
   'app.connecting': '正在连接房间 {code}…',
+  'table.round': '{wind}{n}局',
+  'table.tilesLeft': '残牌',
+  'table.rulesEast': '四人东风场',
+  'table.rulesHanchan': '四人半庄场',
+  'table.riichiSticks': '场上立直棒',
+  'table.honba': '本场数',
   'table.leave': '离开对局',
   'table.log': '对局记录',
   'table.shuffling': '正在公平洗牌…（{step} {n}/4）',

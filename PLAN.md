@@ -198,4 +198,10 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - S4 (2026-12-21): replaced the hand-drawn tiles with FluffyStuff/riichi-mahjong-tiles (CC0; chosen
   over CC BY / CC BY-SA / GPL / font-based alternatives), with a Classic/Black tile style setting.
   Hidden tiles always use the red back (the black set's dark back looks like a blank Haku).
+- S5 (2026-12-21): table restyled after a reference screenshot (out-of-scope extras such as auto
+  toggles and emotes skipped): sakura cloth in 3D perspective (`computeLayout` in
+  `src/ui/table/Table.tsx`; the perspective origin must stay at the cloth's near edge), flat own
+  hand, thick tiles (depth edge in `Tile.tsx`), dark centre panel (winds, dealer red, turn blue),
+  info box (dora, riichi/honba sticks), hexagon player plates, icon buttons, restyled call buttons.
+  Portrait phones stack the plates above the table. 100 unit + 24 e2e green.
 

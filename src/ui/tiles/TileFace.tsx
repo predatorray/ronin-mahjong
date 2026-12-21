@@ -23,6 +23,11 @@ const TileStyleContext = createContext<TileStyle>('regular');
 /** Selects the tile artwork variant for everything below it */
 export const TileStyleProvider = TileStyleContext.Provider;
 
+/** The tile artwork variant in effect */
+export function useTileStyle(): TileStyle {
+  return useContext(TileStyleContext);
+}
+
 const HONOR_FILES = ['Ton', 'Nan', 'Shaa', 'Pei', 'Haku', 'Hatsu', 'Chun'];
 const SUIT_FILES: Record<string, string> = { m: 'Man', p: 'Pin', s: 'Sou' };
 

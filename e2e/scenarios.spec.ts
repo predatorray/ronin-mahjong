@@ -95,6 +95,6 @@ test.describe('rule scenarios through the UI (rigged wall, real protocol)', () =
     await expect(page.getByTestId('score-changes')).toContainText('+3,000');
     await page.getByTestId('result-ok').click();
     await expect(page.getByTestId('table')).toHaveAttribute('data-hand', '2');
-    await expect(page.getByTestId('counters')).toContainText('本 1');
+    await expect(page.getByTestId('honba')).toHaveText('1');
   });
 });
