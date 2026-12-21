@@ -10,6 +10,7 @@ import { SettingsDialog } from './SettingsDialog';
 import { LangProvider, useT } from './i18n';
 import { TileStyleProvider } from './tiles/TileFace';
 import { resolveLang } from '../i18n';
+import { configureVoice } from './voice';
 
 declare global {
   interface Window {
@@ -58,6 +59,8 @@ export function App() {
   useEffect(() => {
     session?.updateSettings(effectiveSettings(settings));
   }, [session, settings]);
+
+  useEffect(() => configureVoice({ enabled: settings.voice, volume: settings.voiceVolume }), [settings.voice, settings.voiceVolume]);
 
   return (
     <LangProvider lang={resolveLang(effectiveSettings(settings).language)}>

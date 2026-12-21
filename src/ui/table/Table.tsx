@@ -16,6 +16,8 @@ import { TileId, compareTiles } from '../../engine/tiles';
 import { useSession } from '../hooks';
 import { Avatar } from '../avatars/Avatar';
 import { Expression } from '../avatars/characters';
+import { preloadVoices, speak } from '../voice';
+import { CallCutIn } from './CallCutIn';
 import { Tile } from './Tile';
 import { useT } from '../i18n';
 import { ActionBar } from './ActionBar';
@@ -143,6 +145,8 @@ export function Table({
   useEffect(() => {
     if (!prompt || prompt.kind !== 'turn') setRiichiMode(false);
   }, [prompt]);
+  const avatars = st.seats.map((x) => x?.avatar ?? '').join(',');
+  useEffect(() => preloadVoices(avatars.split(',').filter(Boolean)), [avatars]);
 
   if (!h) return null;
   const order: Seat[] = [0, 1, 2, 3].map((r) => ((me + r) % 4) as Seat);
@@ -188,6 +192,7 @@ export function Table({
         <PlayerPlate key={seat} session={session} seat={seat} rel={r} L={L} />
       ))}
       <InfoBox st={st} h={h} L={L} />
+      <CallCutIn bubbles={session.bubbles} order={order} S={Math.min(W, H)} />
 
       <Box sx={{ position: 'absolute', top: 10, right: 12, display: 'flex', gap: 1, zIndex: 6 }}>
         <Tooltip title={t('table.log')}>
@@ -663,6 +668,22 @@ function PlayerPlate({ session, seat, rel, L }: { session: GameSession; seat: Se
   const disconnected =
     session.mode === 'online' && info?.kind === 'human' && session.meshStatus && !session.meshStatus.peers.includes(info.controller);
   const expr = useMemo(() => expressionFor(session, seat), [session, seat, st.version, session.bubbles]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [talking, setTalking] = useState(false);
+  useEffect(() => {
+    if (!bubble?.line || !bubble.avatar) return;
+    let off: ReturnType<typeof setTimeout> | undefined;
+    let live = true;
+    void speak(bubble.avatar, bubble.line, bubble.id).then((ms) => {
+      if (!live || ms <= 0) return;
+      setTalking(true);
+      off = setTimeout(() => setTalking(false), ms);
+    });
+    return () => {
+      live = false;
+      clearTimeout(off);
+      setTalking(false);
+    };
+  }, [bubble?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!info) return null;
   const wind = (seat - h.dealer + 4) % 4;
   const isMe = info.controller === session.peer && info.kind === 'human';
@@ -694,7 +715,7 @@ function PlayerPlate({ session, seat, rel, L }: { session: GameSession; seat: Se
     >
       <Box sx={{ position: 'relative', width: size, height: size, clipPath: HEX, background: wind === 0 ? 'linear-gradient(#ff8a7a,#d8242f)' : 'linear-gradient(#f6c650,#b0813a)' }}>
         <Box sx={{ position: 'absolute', inset: size * 0.05, clipPath: HEX, overflow: 'hidden', background: '#fff' }}>
-          <Avatar id={info.avatar} size={size * 0.9} expression={expr} />
+          <Avatar id={info.avatar} size={size * 0.9} expression={expr} talking={talking} idle square />
         </Box>
       </Box>
       <Box sx={pill('linear-gradient(#4a4152, #2a2430)')}>

@@ -1,0 +1,138 @@
+{
+ "sakura": {
+  "frames": {
+   "neutral": "raw2/sakura_seed33.png",
+   "half": "frames/sakura/half_s1.png",
+   "happy": "frames/sakura/open_s2.png",
+   "surprised": "frames/sakura/surprised_s1.png",
+   "smug": "frames/sakura/smug_s1.png",
+   "sad": "frames/sakura/sad_s1.png",
+   "blink": "frames/sakura/blink_s1.png",
+   "wink": "frames/sakura/blink_s1.png"
+  },
+  "face": [
+   456,
+   605,
+   620
+  ]
+ },
+ "yuki": {
+  "frames": {
+   "neutral": "raw2/yuki_seed33.png",
+   "half": "frames/yuki/half_s1.png",
+   "happy": "frames/yuki/open_s1.png",
+   "surprised": "frames/yuki/surprised_s1.png",
+   "smug": "frames/yuki/smug_s1.png",
+   "sad": "frames/yuki/sad_s2.png",
+   "blink": "frames/yuki/blink_s2.png",
+   "wink": "frames/yuki/blink_s2.png"
+  },
+  "face": [
+   441,
+   464,
+   572
+  ]
+ },
+ "rin": {
+  "frames": {
+   "neutral": "raw2/rin_seed33.png",
+   "half": "frames/rin/half_s1.png",
+   "happy": "frames/rin/open_s1.png",
+   "surprised": "frames/rin/surprised_s1.png",
+   "smug": "frames/rin/smug_s1.png",
+   "sad": "frames/rin/sad_s2.png",
+   "blink": "raw2/rin_seed33.png",
+   "wink": "frames/rin/open_s1.png"
+  },
+  "face": [
+   400,
+   514,
+   488
+  ]
+ },
+ "akane": {
+  "frames": {
+   "neutral": "raw2/akane_seed33.png",
+   "half": "frames/akane/half_s1.png",
+   "happy": "frames/akane/open_s1.png",
+   "surprised": "frames/akane/surprised_s1.png",
+   "smug": "frames/akane/smug_s1.png",
+   "sad": "frames/akane/sad_s1.png",
+   "blink": "raw2/akane_seed33.png",
+   "wink": "frames/akane/open_s1.png"
+  },
+  "face": [
+   448,
+   516,
+   519
+  ]
+ },
+ "mei": {
+  "frames": {
+   "neutral": "raw2/mei_seed33.png",
+   "half": "frames/mei/half_s1.png",
+   "happy": "frames/mei/open_s1.png",
+   "surprised": "frames/mei/surprised_s1.png",
+   "smug": "frames/mei/smug_s1.png",
+   "sad": "frames/mei/sadm_s2.png",
+   "blink": "raw2/mei_seed33.png",
+   "wink": "frames/mei/open_s1.png"
+  },
+  "face": [
+   459,
+   385,
+   680
+  ]
+ },
+ "hana": {
+  "frames": {
+   "neutral": "raw2/hana_seed33.png",
+   "half": "frames/hana/half_s1.png",
+   "happy": "frames/hana/open_s1.png",
+   "surprised": "frames/hana/surprised_s1.png",
+   "smug": "frames/hana/smug_s1.png",
+   "sad": "frames/hana/sad_s1.png",
+   "blink": "raw2/hana_seed33.png",
+   "wink": "frames/hana/blink_s1.png"
+  },
+  "face": [
+   441,
+   521,
+   510
+  ]
+ },
+ "kaede": {
+  "frames": {
+   "neutral": "raw2/kaede_seed33.png",
+   "half": "frames/kaede/half_s1.png",
+   "happy": "frames/kaede/open_s1.png",
+   "surprised": "frames/kaede/surprised_s1.png",
+   "smug": "frames/kaede/smug_s1.png",
+   "sad": "frames/kaede/sad_s1.png",
+   "blink": "frames/kaede/blink_s3.png",
+   "wink": "frames/kaede/blink_s3.png"
+  },
+  "face": [
+   460,
+   470,
+   720
+  ]
+ },
+ "aoi": {
+  "frames": {
+   "neutral": "raw2/aoi_seed33.png",
+   "half": "frames/aoi/half_s1.png",
+   "happy": "frames/aoi/open2_s3.png",
+   "surprised": "frames/aoi/surprised_s1.png",
+   "smug": "frames/aoi/smug_s1.png",
+   "sad": "frames/aoi/sad_s1.png",
+   "blink": "raw2/aoi_seed33.png",
+   "wink": "frames/aoi/open2_s3.png"
+  },
+  "face": [
+   486,
+   247,
+   680
+  ]
+ }
+}

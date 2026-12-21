@@ -9,7 +9,7 @@ import { GameEvent, MatchState, SEATS, Seat, SeatInfo } from '../game/types';
 import type { GameBus } from '../net/bus';
 import { LocalHub } from '../net/local';
 import { MeshBus, MeshStatus, normalizeRoom } from '../net/mesh';
-import { CHARACTERS, characterById } from '../ui/avatars/characters';
+import { CHARACTERS, LineKey, characterById } from '../ui/avatars/characters';
 import { Lang, character, languageName, resolveLang } from '../i18n';
 import { GameClient, SessionSecretStore } from './client';
 import { Decider } from './decider';
@@ -23,6 +23,9 @@ export interface Bubble {
   seat: Seat;
   text: string;
   at: number;
+  /** set for character call lines (the UI voices these) */
+  line?: LineKey;
+  avatar?: string;
 }
 
 export interface TestHooks {
@@ -315,8 +318,12 @@ export class GameSession {
   // --- UI effects --------------------------------------------------------------
 
   private onApplied(ev: GameEvent, st: MatchState) {
-    const line = (seat: Seat, k: keyof ReturnType<typeof characterById>['lines']) =>
-      this.addBubble(seat, character(this.lang, st.seats[seat]?.avatar).lines[k]);
+    const line = (seat: Seat, k: LineKey) => {
+      const avatar = st.seats[seat]?.avatar;
+      // In Japanese, show exactly what the voice clip says.
+      const text = this.lang === 'ja' ? characterById(avatar).voice[k] : character(this.lang, avatar).lines[k];
+      this.addBubble(seat, text, { line: k, avatar });
+    };
     switch (ev.t) {
       case 'discard':
         if (ev.riichi) line(ev.seat, 'riichi');
@@ -337,8 +344,8 @@ export class GameSession {
     }
   }
 
-  addBubble(seat: Seat, text: string) {
-    const b = { id: ++bubbleId, seat, text, at: Date.now() };
+  addBubble(seat: Seat, text: string, voice?: { line: LineKey; avatar?: string }) {
+    const b: Bubble = { id: ++bubbleId, seat, text, at: Date.now(), ...voice };
     this.bubbles = [...this.bubbles.filter((x) => x.seat !== seat), b];
     this.notify();
     setTimeout(() => {

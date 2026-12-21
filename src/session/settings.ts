@@ -27,6 +27,10 @@ export interface Settings {
   /** delay before bots act (ms) */
   botDelayMs: number;
   autoRiichiDiscard: boolean;
+  /** character voice lines on calls */
+  voice: boolean;
+  /** 0..1 */
+  voiceVolume: number;
 }
 
 const KEY = 'ronin-settings-v1';
@@ -49,6 +53,8 @@ export const DEFAULT_SETTINGS: Settings = {
   tileStyle: 'regular',
   botDelayMs: 700,
   autoRiichiDiscard: true,
+  voice: true,
+  voiceVolume: 0.8,
 };
 
 function storage(): Storage | null {

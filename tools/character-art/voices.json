@@ -1,0 +1,114 @@
+{
+ "sakura": {
+  "instruct": "A cheerful young woman's anime voice, bright, sweet and bubbly, warm and friendly, medium-high pitch, lively.",
+  "ref": "こんにちは、さくらです！今日は一緒に麻雀を楽しもうね。きれいな役で、ぱーっと咲かせちゃうよ！",
+  "lines": {
+   "riichi": "リーチ！いっくよー！",
+   "ron": "ロン！ありがとー！",
+   "tsumo": "ツモ！満開だよ！",
+   "pon": "ポン！",
+   "chi": "チー！",
+   "kan": "カン！",
+   "win": "やったー！勝っちゃった！",
+   "lose": "うぅ…次は負けないもん！"
+  }
+ },
+ "yuki": {
+  "instruct": "A calm, cool young woman's voice, clear, composed and elegant, slightly cold and aloof, medium pitch, quiet and precise.",
+  "ref": "ユキよ。麻雀は計算と忍耐のゲーム。あなたの捨て牌は、全部見えているわ。",
+  "lines": {
+   "riichi": "リーチ。",
+   "ron": "ロン。計算通りね。",
+   "tsumo": "ツモ。",
+   "pon": "ポン。",
+   "chi": "チー。",
+   "kan": "カン。",
+   "win": "当然の結果よ。",
+   "lose": "…ふん。覚えておくわ。"
+  }
+ },
+ "rin": {
+  "instruct": "A bold, confident young woman's voice, low and strong, sharp and decisive like a samurai, powerful and direct.",
+  "ref": "私は凛。流れの剣士だ。どの局も真剣勝負。さあ、かかってこい！",
+  "lines": {
+   "riichi": "リーチ！いざ、勝負！",
+   "ron": "ロン！一刀両断！",
+   "tsumo": "ツモ！この手で掴んだ！",
+   "pon": "ポン！",
+   "chi": "ちー！",
+   "kan": "カン！",
+   "win": "この勝負、私の勝ちだ。",
+   "lose": "くっ…修行が足りぬか。"
+  }
+ },
+ "akane": {
+  "instruct": "An energetic idol girl's anime voice, very high-pitched, sparkling, loud and excited like a stage performer.",
+  "ref": "みんなー！あかねだよー！今日も麻雀ステージ、全力で輝いちゃうからね！",
+  "lines": {
+   "riichi": "リーチ！キラッと見ててね！",
+   "ron": "ロン！アンコール！",
+   "tsumo": "ツモ！やったね！",
+   "pon": "ポンポン！",
+   "chi": "チー！",
+   "kan": "カン！",
+   "win": "みんな、ありがとー！",
+   "lose": "ショーはまだまだ続くよ！"
+  }
+ },
+ "mei": {
+  "instruct": "A sly, intelligent young woman's voice, smooth and slightly low, teasing and confident, measured unhurried pace.",
+  "ref": "メイよ。あなたの癖も、迷いも、もう全部読んでいるの。さて、どこで罠にかかるかしら？",
+  "lines": {
+   "riichi": "リーチ。読めるかしら？",
+   "ron": "ロン。引っかかったわね。",
+   "tsumo": "ツモ。証明終了。",
+   "pon": "ポン。",
+   "chi": "チー。",
+   "kan": "カン。",
+   "win": "すべて計画通り。",
+   "lose": "…興味深いデータね。"
+  }
+ },
+ "hana": {
+  "instruct": "A sweet, playful and flirty young woman's voice, soft and airy, cute and affectionate, medium-high pitch, gentle.",
+  "ref": "いらっしゃいませ、ハナです！今日はかわいい手で、さくっと上がっちゃおうかな？よろしくね！",
+  "lines": {
+   "riichi": "リーチ！応援してね！",
+   "ron": "ロン！ごめんね？",
+   "tsumo": "ツモ！やったぁ！",
+   "pon": "ポン！",
+   "chi": "チー！",
+   "kan": "カン！",
+   "win": "今日は私のおごりね！",
+   "lose": "あーん、惜しかったぁ！"
+  }
+ },
+ "kaede": {
+  "instruct": "A mischievous fox spirit girl's anime voice, lively and teasing, giggly, playful sing-song tone, medium-high pitch.",
+  "ref": "ふふっ、カエデだよ。お稲荷さまの神社から遊びに来たの。びっくりする役で、化かしちゃうからね！",
+  "lines": {
+   "riichi": "リーチ。ふふっ。",
+   "ron": "ロン！化かされたね！",
+   "tsumo": "ツモ！神様が微笑んだよ！",
+   "pon": "ぽんっ！",
+   "chi": "チー！",
+   "kan": "カン！",
+   "win": "おそなえもの、いただきまーす！",
+   "lose": "こーん…ついてないなぁ。"
+  }
+ },
+ "aoi": {
+  "instruct": "A relaxed, laid-back young woman's voice, soft and easygoing, a little sleepy, medium-low pitch, unhurried and casual.",
+  "ref": "あおいです。麻雀は、のんびり、まったり。焦らず、波に乗っていけば、なんとかなるよ。",
+  "lines": {
+   "riichi": "リーチ…かな。",
+   "ron": "ロン。いいね。",
+   "tsumo": "ツモ。のんびりいこ。",
+   "pon": "ポン。",
+   "chi": "チー。",
+   "kan": "カン。",
+   "win": "順風満帆、だね。",
+   "lose": "ま、いっか。"
+  }
+ }
+}

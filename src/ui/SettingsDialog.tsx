@@ -97,6 +97,21 @@ export function SettingsDialog({
               }
               label={t('settings.autoRiichi')}
             />
+            <FormControlLabel
+              control={<Switch checked={draft.voice} onChange={(e) => setDraft({ ...draft, voice: e.target.checked })} data-testid="voice-switch" />}
+              label="Character voices on calls (Japanese)"
+            />
+            <Box>
+              <Typography gutterBottom>Voice volume: {Math.round(draft.voiceVolume * 100)}%</Typography>
+              <Slider
+                min={0}
+                max={1}
+                step={0.05}
+                disabled={!draft.voice}
+                value={draft.voiceVolume}
+                onChange={(_, v) => setDraft({ ...draft, voiceVolume: v as number })}
+              />
+            </Box>
             <Box>
               <Typography gutterBottom>{t('settings.botDelay', { ms: draft.botDelayMs })}</Typography>
               <Slider min={0} max={2000} step={100} value={draft.botDelayMs} onChange={(_, v) => setDraft({ ...draft, botDelayMs: v as number })} />

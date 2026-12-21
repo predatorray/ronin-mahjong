@@ -1,0 +1,10 @@
+{
+ "sakura": {"base": "raw2/sakura_seed33.png", "mouth": [468, 711, 62, 38], "brows": [230, 510, 660, 630]},
+ "yuki":   {"base": "raw2/yuki_seed33.png",   "mouth": [428, 562, 52, 32], "brows": [280, 385, 630, 480]},
+ "rin":    {"base": "raw2/rin_seed33.png",    "mouth": [435, 598, 58, 34], "brows": [225, 440, 505, 535]},
+ "akane":  {"base": "raw2/akane_seed33.png",  "mouth": [455, 605, 55, 34], "brows": [285, 435, 600, 540]},
+ "mei":    {"base": "raw2/mei_seed33.png",    "mouth": [468, 537, 66, 34], "brows": [260, 290, 640, 380]},
+ "hana":   {"base": "raw2/hana_seed33.png",   "mouth": [445, 608, 48, 32], "brows": [275, 440, 600, 545]},
+ "kaede":  {"base": "raw2/kaede_seed33.png",  "mouth": [433, 641, 50, 32], "brows": [275, 430, 620, 590]},
+ "aoi":    {"base": "raw2/aoi_seed33.png",    "mouth": [458, 403, 64, 36], "brows": [330, 150, 700, 240]}
+}

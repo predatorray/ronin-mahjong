@@ -33,7 +33,7 @@ describe('i18n dictionaries', () => {
         expect(t, c.id).toBeDefined();
         expect(Object.keys(t.lines).sort()).toEqual(Object.keys(c.lines).sort());
         expect(character(lang, c.id).name).toBe(t.name);
-        expect(character(lang, c.id).hair).toBe(c.hair);
+        expect(character(lang, c.id).accent).toBe(c.accent);
       }
     });
   }
