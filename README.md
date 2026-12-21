@@ -16,6 +16,8 @@ Serverless, fair, peer-to-peer Japanese Riichi Mahjong in the browser.
 * **Play with anyone:** four humans, or any mix of humans, rule-based bots (easy / normal / hard) and
   AI agents. AI agents use the browser's built-in `LanguageModel` (Chrome Prompt API, free and on
   device) or OpenAI / Anthropic with your own API key.
+* **Classic riichi tile artwork** from [FluffyStuff/riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles)
+  (public domain), in ivory or black (Settings → Gameplay).
 * **Eight original anime-style characters** to play as, drawn in SVG with changing expressions.
 * **English, 中文 and 日本語.** The language follows your browser and can be changed on the home screen
   or in Settings. Yaku, limits, character names and speech lines are translated, and AI agents comment
@@ -69,7 +71,8 @@ Then set the PeerJS host to `localhost`, port `9000`, TLS off in Settings → Ne
 | `src/net` | `GameBus`: in-process `LocalHub`, WebRTC `MeshBus`, chunking transport |
 | `src/session` | `GameClient` (per-peer runtime), deciders, `GameSession` used by the UI |
 | `src/bots`, `src/ai` | Rule-based bot; LLM agents and providers |
-| `src/ui` | React + MUI screens, SVG tiles and avatars |
+| `src/ui` | React + MUI screens, tile rendering, SVG avatars |
+| `src/assets/tiles` | Tile artwork from [FluffyStuff/riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles) (public domain, CC0) |
 | `src/test-support` | Rigged walls, scripted deciders, headless simulations |
 | `e2e` | Playwright specs (rigged-wall scenarios, 4-browser multiplayer, AI, refresh) |
 

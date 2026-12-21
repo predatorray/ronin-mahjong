@@ -106,7 +106,8 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] 5.2 Difficulty levels; tests for legality and basic sanity
 
 ### Phase 6 — UI
-- [x] 6.1 SVG tile faces (34 + red fives + back), tile components
+- [x] 6.1 Tile faces: since S4 the public-domain FluffyStuff artwork (`src/assets/tiles`, regular +
+       black sets, SVGO-optimized, never inlined), rendered by `src/ui/tiles/TileFace.tsx`
 - [x] 6.2 SVG anime avatars (8 characters, expressions), avatar picker
 - [x] 6.3 Home / lobby: create room, join by code/link, seat bots/AI, settings (rules, PeerJS/TURN, AI keys)
 - [x] 6.4 Table: hands, ponds, melds, dora, scores, round info, turn timer, call/riichi/tsumo buttons
@@ -194,3 +195,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - S3 (2026-12-21): upgraded to dandelion-mesh 1.0.2 + mental-poker-toolkit 1.0.2 and removed the
   workarounds (`src/net/chunking.ts`, `src/net/raftlog.ts`, local shuffle/keygen, 100 ms heartbeat).
   A 4-peer hand with instant decisions now takes ~3.4 s (was ~6 s). 100 unit + 22 e2e tests green.
+- S4 (2026-12-21): replaced the hand-drawn tiles with FluffyStuff/riichi-mahjong-tiles (CC0; chosen
+  over CC BY / CC BY-SA / GPL / font-based alternatives), with a Classic/Black tile style setting.
+  Hidden tiles always use the red back (the black set's dark back looks like a blank Haku).
+

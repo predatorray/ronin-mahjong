@@ -6,7 +6,12 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: process.env.BASE_PATH ?? './',
   plugins: [react()],
-  build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
+  build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 2000,
+    // keep tile artwork as separate, cacheable files instead of data: URIs in the JS bundle
+    assetsInlineLimit: (file: string) => (file.includes('/assets/tiles/') ? false : undefined),
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],

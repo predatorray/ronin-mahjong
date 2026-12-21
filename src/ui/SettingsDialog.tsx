@@ -75,6 +75,18 @@ export function SettingsDialog({
                 ))}
               </Select>
             </FormControl>
+            <FormControl size="small">
+              <InputLabel>{t('settings.tileStyle')}</InputLabel>
+              <Select
+                label={t('settings.tileStyle')}
+                value={draft.tileStyle}
+                onChange={(e) => setDraft({ ...draft, tileStyle: e.target.value as Settings['tileStyle'] })}
+                inputProps={{ 'data-testid': 'tile-style' }}
+              >
+                <MenuItem value="regular">{t('settings.tileRegular')}</MenuItem>
+                <MenuItem value="black">{t('settings.tileBlack')}</MenuItem>
+              </Select>
+            </FormControl>
             <FormControlLabel
               control={<Switch checked={draft.showTileLabels} onChange={(e) => setDraft({ ...draft, showTileLabels: e.target.checked })} />}
               label={t('settings.tileLabels')}

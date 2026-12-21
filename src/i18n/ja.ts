@@ -28,6 +28,9 @@ export const ja: Messages = {
   'settings.tabNetwork': 'ネットワーク',
   'settings.tabAi': 'AI エージェント',
   'settings.tileLabels': '牌にラベル（例: 5m）を表示する',
+  'settings.tileStyle': '牌のデザイン',
+  'settings.tileRegular': 'クラシック（白）',
+  'settings.tileBlack': 'ブラック',
   'settings.autoRiichi': 'リーチ後、他に選択肢がないときは自動でツモ切りする',
   'settings.botDelay': 'ボットの思考時間: {ms} ミリ秒',
   'settings.networkHelp':

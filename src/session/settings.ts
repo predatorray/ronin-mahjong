@@ -2,6 +2,7 @@ import { DEFAULT_RULES, RuleConfig } from '../engine/rules';
 import type { NetworkSettings } from '../net/mesh';
 import { DEFAULT_ANTHROPIC_MODEL } from '../ai/providers';
 import type { LangPreference } from '../i18n';
+import type { TileStyle } from '../ui/tiles/TileFace';
 
 export interface AiSettings {
   openaiKey: string;
@@ -21,6 +22,8 @@ export interface Settings {
   ai: AiSettings;
   rules: RuleConfig;
   showTileLabels: boolean;
+  /** tile artwork variant */
+  tileStyle: TileStyle;
   /** delay before bots act (ms) */
   botDelayMs: number;
   autoRiichiDiscard: boolean;
@@ -43,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   rules: DEFAULT_RULES,
   showTileLabels: true,
+  tileStyle: 'regular',
   botDelayMs: 700,
   autoRiichiDiscard: true,
 };

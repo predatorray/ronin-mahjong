@@ -26,6 +26,9 @@ export const zh: Messages = {
   'settings.tabNetwork': '网络',
   'settings.tabAi': 'AI 代理',
   'settings.tileLabels': '在牌上显示标签（如 5m）',
+  'settings.tileStyle': '牌面风格',
+  'settings.tileRegular': '经典（象牙白）',
+  'settings.tileBlack': '黑色',
   'settings.autoRiichi': '立直后无其他操作时自动摸切',
   'settings.botDelay': '机器人思考时间：{ms} 毫秒',
   'settings.networkHelp':

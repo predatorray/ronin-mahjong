@@ -8,6 +8,7 @@ import { Lobby } from './Lobby';
 import { Table } from './table/Table';
 import { SettingsDialog } from './SettingsDialog';
 import { LangProvider, useT } from './i18n';
+import { TileStyleProvider } from './tiles/TileFace';
 import { resolveLang } from '../i18n';
 
 declare global {
@@ -60,6 +61,7 @@ export function App() {
 
   return (
     <LangProvider lang={resolveLang(effectiveSettings(settings).language)}>
+    <TileStyleProvider value={effectiveSettings(settings).tileStyle}>
     <Box
       sx={{
         minHeight: '100vh',
@@ -74,6 +76,7 @@ export function App() {
       )}
       <SettingsDialog open={settingsOpen} settings={settings} onClose={() => setSettingsOpen(false)} onSave={setSettings} />
     </Box>
+    </TileStyleProvider>
     </LangProvider>
   );
 }

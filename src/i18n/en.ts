@@ -29,6 +29,9 @@ export const en = {
   'settings.tabNetwork': 'Network',
   'settings.tabAi': 'AI agents',
   'settings.tileLabels': 'Show tile labels (e.g. 5m) on tiles',
+  'settings.tileStyle': 'Tile style',
+  'settings.tileRegular': 'Classic (ivory)',
+  'settings.tileBlack': 'Black',
   'settings.autoRiichi': 'Auto-discard after riichi when nothing else is possible',
   'settings.botDelay': 'Bot thinking time: {ms} ms',
   'settings.networkHelp':
