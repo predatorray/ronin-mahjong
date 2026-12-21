@@ -16,7 +16,9 @@ describe('headless full match (4 peers, bots, fair-deal protocol)', () => {
     }
     // conservation of points: starting total, riichi sticks are handed to the winner at the end
     expect(a.scores.reduce((x, y) => x + y, 0)).toBe(100_000);
-    expect(a.history.length).toBeGreaterThanOrEqual(4);
+    // the deal is genuinely random: an east-only game has at least 4 hands unless someone busts
+    expect(a.history.length).toBeGreaterThanOrEqual(1);
+    if (a.history.length < 4) expect(Math.min(...a.scores)).toBeLessThan(0);
     for (const r of a.history) {
       expect(r.deltas.reduce((x, y) => x + y, 0) % 1000).toBe(0);
     }
