@@ -18,7 +18,7 @@ import { Avatar } from '../avatars/Avatar';
 import { Expression } from '../avatars/characters';
 import { preloadVoices, speak } from '../voice';
 import { CallCutIn } from './CallCutIn';
-import { Tile } from './Tile';
+import { InPlane, Tile } from './Tile';
 import { useT } from '../i18n';
 import { ActionBar } from './ActionBar';
 import { ResultDialog } from './ResultDialog';
@@ -27,6 +27,8 @@ import { FinalDialog } from './FinalDialog';
 const WIND_KANJI = ['東', '南', '西', '北'];
 /** rotation of each relative seat's frame on the table (0 = me at the bottom) */
 const ROT = [0, -90, 180, 90];
+/** lets tiles inside the table plane live in its 3D space */
+const P3D = { transformStyle: 'preserve-3d' } as const;
 
 // ---------------------------------------------------------------------------
 // Layout
@@ -52,7 +54,7 @@ function computeLayout(W: number, H: number): Layout {
   const portrait = W < H * 0.9;
   const hw = Math.max(22, Math.min(66, W / 17.5, H * 0.085));
   const handH = (hw * 4) / 3 + hw * 0.3 + 18;
-  const tilt = portrait ? 14 : 27;
+  const tilt = portrait ? 18 : 33;
   const rad = (tilt * Math.PI) / 180;
   // projected height of the plane (perspective distance = 2.4 P)
   const shrink = Math.cos(rad) * (2.4 / (2.4 + Math.sin(rad)));
@@ -173,16 +175,19 @@ export function Table({
             height: P,
             transform: `rotateX(${tilt}deg)`,
             transformOrigin: '50% 100%',
+            ...P3D,
             background: PLANE_BG,
             borderRadius: `${P * 0.03}px`,
             boxShadow: `inset 0 0 0 ${P * 0.012}px #e7a6b7, inset 0 0 0 ${P * 0.018}px #b98a4e, inset 0 0 0 ${P * 0.024}px #6f4b8b, 0 ${P * 0.02}px ${P * 0.05}px rgba(80,20,40,.35)`,
           }}
         >
-          {order.map((seat, r) => (
-            <Box key={seat} sx={{ position: 'absolute', inset: 0, transform: `rotate(${ROT[r]}deg)`, pointerEvents: 'none' }}>
-              <PlaneArea session={session} seat={seat} rel={r} P={P} C={C} labels={settings.showTileLabels} />
-            </Box>
-          ))}
+          <InPlane.Provider value>
+            {order.map((seat, r) => (
+              <Box key={seat} sx={{ position: 'absolute', inset: 0, transform: `rotate(${ROT[r]}deg)`, pointerEvents: 'none', ...P3D }}>
+                <PlaneArea session={session} seat={seat} rel={r} P={P} C={C} labels={settings.showTileLabels} />
+              </Box>
+            ))}
+          </InPlane.Provider>
           <CenterPanel st={st} h={h} order={order} me={me} C={C} P={P} />
         </Box>
       </Box>
@@ -278,7 +283,7 @@ function PlaneArea({ session, seat, rel, P, C, labels }: { session: GameSession;
   const { main, drawn } = sortedHand(h.hands[seat], (i) => h.faces[i], showDrawn ? h.drawn : null);
   const opp = (i: number) => {
     const tile = revealAll ? h.faces[i] : undefined;
-    return <Tile key={i} tile={tile} back={tile === undefined} w={ow} />;
+    return <Tile key={i} tile={tile} back={tile === undefined} stand={tile === undefined} w={ow} />;
   };
   return (
     <>
@@ -294,6 +299,7 @@ function PlaneArea({ session, seat, rel, P, C, labels }: { session: GameSession;
           flexWrap: 'wrap',
           alignContent: 'flex-start',
           gap: `${pw * 0.06}px ${pw * 0.02}px`,
+          ...P3D,
         }}
       >
         {h.discards[seat].map((d) => (
@@ -303,13 +309,13 @@ function PlaneArea({ session, seat, rel, P, C, labels }: { session: GameSession;
       {rel !== 0 && (
         <Box
           data-testid={`hand-${rel}`}
-          sx={{ position: 'absolute', bottom: P * 0.045, left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'flex-end', gap: `${ow * 0.6}px` }}
+          sx={{ position: 'absolute', bottom: P * 0.045, left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'flex-end', gap: `${ow * 0.6}px`, ...P3D }}
         >
-          <Box sx={{ display: 'flex', gap: '1px', alignItems: 'flex-end' }}>
+          <Box sx={{ display: 'flex', gap: '1px', alignItems: 'flex-end', ...P3D }}>
             {main.map(opp)}
-            {drawn !== null && <Box sx={{ ml: `${ow * 0.4}px`, display: 'flex' }}>{opp(drawn)}</Box>}
+            {drawn !== null && <Box sx={{ ml: `${ow * 0.4}px`, display: 'flex', ...P3D }}>{opp(drawn)}</Box>}
           </Box>
-          <Box sx={{ display: 'flex', gap: `${ow * 0.25}px`, alignItems: 'flex-end' }} data-testid={`melds-${rel}`}>
+          <Box sx={{ display: 'flex', gap: `${ow * 0.25}px`, alignItems: 'flex-end', ...P3D }} data-testid={`melds-${rel}`}>
             {h.melds[seat].map((m, k) => (
               <MeldView key={k} m={m} seat={seat} w={ow} />
             ))}
@@ -407,7 +413,7 @@ function OwnHand({
 function MeldView({ m, seat, w }: { m: MeldState; seat: Seat; w: number }) {
   if (m.type === 'ankan') {
     return (
-      <Box sx={{ display: 'flex', gap: '1px' }} data-meld="ankan">
+      <Box sx={{ display: 'flex', gap: '1px', ...P3D }} data-meld="ankan">
         <Tile w={w} back />
         <Tile w={w} tile={m.tiles[1]} />
         <Tile w={w} tile={m.tiles[2]} />
@@ -422,10 +428,10 @@ function MeldView({ m, seat, w }: { m: MeldState; seat: Seat; w: number }) {
   const items: { tile: TileId; side: boolean }[] = others.map((t) => ({ tile: t, side: false }));
   items.splice(sidePos, 0, { tile: called, side: true });
   return (
-    <Box sx={{ display: 'flex', gap: '1px', alignItems: 'flex-end' }} data-meld={m.type}>
+    <Box sx={{ display: 'flex', gap: '1px', alignItems: 'flex-end', ...P3D }} data-meld={m.type}>
       {items.map((it, i) =>
         it.side && m.addedTile !== undefined ? (
-          <Box key={i} sx={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+          <Box key={i} sx={{ display: 'flex', flexDirection: 'column', gap: '1px', ...P3D }}>
             <Tile w={w} tile={m.addedTile} sideways />
             <Tile w={w} tile={it.tile} sideways />
           </Box>
