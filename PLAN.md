@@ -134,7 +134,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## 5. Decisions log
 
-- D1: Use the toolkit's SRA keys/`EncodedDeck` encrypt/decrypt, but **not** `EncodedDeck.shuffle()`:
+- D1: *(superseded in S3: fixed upstream in the 1.0.2 releases; workaround removed)* Use the toolkit's SRA keys/`EncodedDeck` encrypt/decrypt, but **not** `EncodedDeck.shuffle()`:
   it reuses one random seed for every swap, which is not a uniform shuffle. We shuffle with
   `crypto.getRandomValues` Fisher–Yates instead.
 - D2: Tiles are encoded as quadratic residues mod both SRA primes so encryption does not leak the
@@ -146,12 +146,12 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - D5: Hands end with a full key audit (all keys published): proves the deck was a permutation of
   136 tiles, reveals ura dora and everyone's hand for the result screen.
 - D6: Local games use the same protocol on `LocalBus` → one code path for every mode.
-- D7: Per-card SRA exponents are random odd numbers coprime to φ (not primes): `createPlayer` spent
+- D7: *(superseded in S3: fixed upstream in the 1.0.2 releases; workaround removed)* Per-card SRA exponents are random odd numbers coprime to φ (not primes): `createPlayer` spent
   ~4.5 s generating 136 primes; ours is near-instant. Shared primes p, q are still primes.
-- D8: PeerJS JSON channels reject messages > ~16 KB and dandelion's Raft batches all missing entries
+- D8: *(superseded in S3: fixed upstream in the 1.0.2 releases; workaround removed)* PeerJS JSON channels reject messages > ~16 KB and dandelion's Raft batches all missing entries
   into one AppendEntries, so `ChunkingTransport` (src/net/chunking.ts) splits/reassembles messages.
   Without it a lagging follower never catches up (observed: game stalls).
-- D9: dandelion followers learn commits only on the next heartbeat → heartbeat 100 ms,
+- D9: *(superseded in S3: fixed upstream in the 1.0.2 releases; workaround removed)* dandelion followers learn commits only on the next heartbeat → heartbeat 100 ms,
   election timeout 2.5–5 s (tolerates background-tab timer throttling).
 - D10: No React StrictMode (double-mounted effects would register the host's fixed PeerJS id twice).
 - D11: AI decisions are multiple choice over legal actions with a rule-bot suggestion; any failure
@@ -176,7 +176,8 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [ ] Localize the in-game log panel (reducer log lines are English); sound effects; animations.
 - [ ] Spectator mode for a 5th+ peer (currently sees seat 1's view with hidden tiles).
 - [ ] Host migration: if the host leaves, bots/AI seats stop (host runs them).
-- [~] Upstream fixes, PRs open (S2). Once released, drop the local workarounds:
+- [x] Upstream fixes merged and released as dandelion-mesh 1.0.2 / mental-poker-toolkit 1.0.2;
+  local workarounds removed in S3:
   - dandelion-mesh#4 (commit announce + conflict-index back-off) → heartbeat can go back to default
     in `src/net/mesh.ts`.
   - dandelion-mesh#5 (chunking in PeerJSTransport) → remove `src/net/chunking.ts` wrapper.
@@ -190,3 +191,6 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
   AI comments in the player's language); 9 i18n unit tests + 4 e2e. Opened upstream PRs:
   predatorray/mental-poker-toolkit#4, predatorray/dandelion-mesh#4, #5, #6 (each with tests).
   Status: 105 unit tests, 22 Playwright e2e tests, all green.
+- S3 (2026-12-21): upgraded to dandelion-mesh 1.0.2 + mental-poker-toolkit 1.0.2 and removed the
+  workarounds (`src/net/chunking.ts`, `src/net/raftlog.ts`, local shuffle/keygen, 100 ms heartbeat).
+  A 4-peer hand with instant decisions now takes ~3.4 s (was ~6 s). 100 unit + 22 e2e tests green.

@@ -3,11 +3,16 @@
  * messages. The host peer has a well-known id derived from the room code; everyone else bootstraps
  * to it.
  */
-import { CryptoKeyBundle, DandelionMesh, InMemoryRaftLog, PeerJSTransport, generateKeyBundle } from 'dandelion-mesh';
-import { BestEffortStorageRaftLog } from './raftlog';
+import {
+  CryptoKeyBundle,
+  DandelionMesh,
+  InMemoryRaftLog,
+  PeerJSTransport,
+  SessionStorageRaftLog,
+  generateKeyBundle,
+} from 'dandelion-mesh';
 import type { GameEvent } from '../game/types';
 import type { BusHandlers, GameBus, PrivateMsg } from './bus';
-import { ChunkingTransport } from './chunking';
 
 export interface NetworkSettings {
   /** PeerJS signalling server; empty = PeerJS public cloud */
@@ -123,21 +128,25 @@ export class MeshBus implements GameBus {
     if (!opts.isHost) sessionStorage.setItem(storageKey, peerId);
     this.localPeer = peerId;
 
-    const transport = new ChunkingTransport(
-      new PeerJSTransport({
-        peerId,
-        peerOptions: peerOptions(opts.network) as never,
-        connectionRetry: { maxRetries: 8, initialDelayMs: 800, maxDelayMs: 8000 },
-      }),
-    );
+    // dandelion-mesh >= 1.0.2 splits messages over the PeerJS JSON size limit into chunks
+    const transport = new PeerJSTransport({
+      peerId,
+      peerOptions: peerOptions(opts.network) as never,
+      connectionRetry: { maxRetries: 8, initialDelayMs: 800, maxDelayMs: 8000 },
+    });
     this.mesh = new DandelionMesh<Wire>(transport, {
       bootstrapPeers: opts.isHost ? [] : [hostPeerId(room)],
       modulusLength: opts.modulusLength ?? 2048,
       cryptoKeyBundle: loadOrCreateKeyBundle(opts.persist ? `ronin-rsa-${room}-${peerId}` : null, opts.modulusLength ?? 2048),
-      raftLog: opts.persist ? new BestEffortStorageRaftLog(`ronin-raft-${room}-${peerId}`) : new InMemoryRaftLog(),
-      // Followers learn about commits on the next heartbeat, so keep it short for snappy play;
-      // generous election timeouts tolerate background-tab timer throttling.
-      raft: { electionTimeoutMin: 2500, electionTimeoutMax: 5000, heartbeatInterval: 100 },
+      // quota-safe since 1.0.2: a full sessionStorage degrades to memory instead of throwing
+      raftLog: opts.persist
+        ? new SessionStorageRaftLog(`ronin-raft-${room}-${peerId}`, {
+            onStorageError: (e) => console.warn('[ronin] Raft log no longer persisted (storage full):', e),
+          })
+        : new InMemoryRaftLog(),
+      // Since 1.0.2 the leader announces commits immediately, so the default heartbeat (400 ms) is
+      // fine; generous election timeouts tolerate background-tab timer throttling.
+      raft: { electionTimeoutMin: 2500, electionTimeoutMax: 5000 },
     });
     this.mesh.on('ready', (id) => this.setStatus({ ready: true, peerId: id }));
     this.mesh.on('peersChanged', (peers) => this.setStatus({ peers }));

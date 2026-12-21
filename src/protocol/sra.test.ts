@@ -9,7 +9,6 @@ import {
   lockDeck,
   mainKeyOf,
   newSeatSecrets,
-  secureShuffle,
   shareOf,
   tileEncoding,
   verifyShare,
@@ -22,7 +21,7 @@ describe('SRA fair-deal primitives', () => {
     const primes = await generatePrimes(48);
     const enc = tileEncoding(primes);
     const decode = new Map(enc.map((v, i) => [v, i]));
-    const secrets = [0, 1, 2, 3].map(() => newSeatSecrets(primes));
+    const secrets = await Promise.all([0, 1, 2, 3].map(() => newSeatSecrets(primes)));
     let deck = enc.slice();
     for (const s of secrets) deck = encryptAndShuffle(deck, mainKeyOf(primes, s));
     for (const s of secrets) deck = lockDeck(deck, mainKeyOf(primes, s), individualKeysOf(primes, s));
@@ -51,7 +50,7 @@ describe('SRA fair-deal primitives', () => {
 
   it('a forged key does not match the commitment', async () => {
     const primes = await generatePrimes(40);
-    const s = newSeatSecrets(primes);
+    const s = await newSeatSecrets(primes);
     const commits = commitmentsOf(s);
     const share = shareOf(s, 5);
     expect(verifyShare(share, commits[5])).toBe(true);
@@ -60,14 +59,22 @@ describe('SRA fair-deal primitives', () => {
     expect(verifyShare(share, undefined)).toBe(false);
   });
 
-  it('secure shuffle is a permutation and roughly uniform', () => {
-    const counts = new Array(5).fill(0);
-    for (let t = 0; t < 5000; t++) {
-      const out = secureShuffle([0, 1, 2, 3, 4]);
-      expect([...out].sort()).toEqual([0, 1, 2, 3, 4]);
-      counts[out[0]]++;
+  it('the shuffle step is a uniform permutation (mental-poker-toolkit >= 1.0.2)', async () => {
+    const primes = await generatePrimes(32);
+    const key = (await newSeatSecrets(primes, 0)).mainE;
+    const main = mainKeyOf(primes, { mainE: key, mainD: '1', individual: [], salts: [] });
+    const deck = [2n, 3n, 4n, 5n];
+    const encrypted = deck.map((m) => main.encrypt(m));
+    const seen = new Map<string, number>();
+    for (let t = 0; t < 4800; t++) {
+      const out = encryptAndShuffle(deck, main);
+      expect([...out].sort()).toEqual([...encrypted].sort());
+      const k = out.map((c) => encrypted.indexOf(c)).join('');
+      seen.set(k, (seen.get(k) ?? 0) + 1);
     }
-    for (const c of counts) expect(c).toBeGreaterThan(800);
+    // all 24 orders appear, each roughly 200 times (the old toolkit shuffle reached only 6)
+    expect(seen.size).toBe(24);
+    for (const c of seen.values()) expect(c).toBeGreaterThan(120);
   });
 });
 

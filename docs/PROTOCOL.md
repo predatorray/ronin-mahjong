@@ -62,11 +62,12 @@ shortens the live wall by one.
 
 ## Implementation notes
 
-* `src/protocol/sra.ts` uses the toolkit's `PublicKey`, `ShamirRivestAdleman` and `EncodedDeck`. It
-  draws per-card exponents as random odd numbers coprime to φ instead of calling `createPlayer`, which
-  generates 136 primes (about 4.5 s per player). It also shuffles with its own CSPRNG Fisher–Yates,
-  because `EncodedDeck.shuffle()` reuses a single random seed for every swap.
-* `src/net/chunking.ts` splits messages over about 4 KB. PeerJS JSON channels reject messages over
-  about 16 KB, and Raft sends a lagging follower all of its missing entries at once.
+* `src/protocol/sra.ts` builds on mental-poker-toolkit ≥ 1.0.2: `generateShamirRivestAdleman` for keys
+  (random exponents coprime to φ, fast), `EncodedDeck.encrypt/decrypt/encryptIndividually`, and
+  `EncodedDeck.shuffle()` (uniform CSPRNG Fisher–Yates). Both were fixed upstream for this game
+  ([mental-poker-toolkit#4](https://github.com/predatorray/mental-poker-toolkit/pull/4)).
+* dandelion-mesh ≥ 1.0.2 chunks messages larger than PeerJS's ~16 KB JSON limit, announces Raft commits
+  immediately, backs off by conflict index for late joiners, and keeps its storage-backed log working when
+  sessionStorage is full ([dandelion-mesh#4–#6](https://github.com/predatorray/dandelion-mesh/pulls?q=is%3Apr+is%3Amerged)).
 * The RSA key bundle, the per-hand SRA secrets and the Raft log are kept in `sessionStorage`, so a
   refreshed tab can rejoin mid-hand.

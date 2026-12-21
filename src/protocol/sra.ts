@@ -12,13 +12,14 @@
  *  - A card is revealed with the four individual decryption keys; each key is checked against its
  *    commitment, so nobody can forge a key that decrypts to a tile of their choosing.
  */
-import { gcd, modInv, modPow, prime } from 'bigint-crypto-utils';
+import { modPow, prime } from 'bigint-crypto-utils';
 import {
   DecryptionKey,
   EncodedDeck,
   EncryptionKey,
   PublicKey,
   ShamirRivestAdleman,
+  generateShamirRivestAdleman,
 } from 'mental-poker-toolkit';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
@@ -36,34 +37,6 @@ export function randomBytes(n: number): Uint8Array {
   return out;
 }
 
-export function randomBigInt(bits: number): bigint {
-  const bytes = randomBytes(Math.ceil(bits / 8));
-  let x = 0n;
-  for (const b of bytes) x = (x << 8n) | BigInt(b);
-  return x & ((1n << BigInt(bits)) - 1n);
-}
-
-/** Uniform integer in [0, max) */
-export function randomInt(max: number): number {
-  if (max <= 1) return 0;
-  const limit = Math.floor(0x100000000 / max) * max;
-  const buf = new Uint32Array(1);
-  for (;;) {
-    globalThis.crypto.getRandomValues(buf);
-    if (buf[0] < limit) return buf[0] % max;
-  }
-}
-
-/** Uniform Fisher–Yates shuffle using the platform CSPRNG (returns a new array). */
-export function secureShuffle<T>(items: readonly T[]): T[] {
-  const a = items.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 export async function generatePrimes(bits: number): Promise<SharedPrimes> {
   const p = await prime(bits);
   let q = p;
@@ -71,21 +44,16 @@ export async function generatePrimes(bits: number): Promise<SharedPrimes> {
   return { p, q };
 }
 
-/** A new SRA key on the shared primes, with a random exponent coprime to phi. */
-export function generateKey(primes: SharedPrimes): ShamirRivestAdleman {
-  const publicKey = new PublicKey(primes.p, primes.q);
-  const bits = publicKey.phi.toString(2).length;
-  for (;;) {
-    const e = randomBigInt(bits - 1) | 1n | (1n << BigInt(bits - 2));
-    if (e > 2n && gcd(e, publicKey.phi) === 1n) {
-      const d = modInv(e, publicKey.phi);
-      return new ShamirRivestAdleman({
-        publicKey,
-        encryptionKey: new EncryptionKey(e, publicKey.n),
-        decryptionKey: new DecryptionKey(d, publicKey.n),
-      });
-    }
-  }
+/**
+ * A new SRA key on the shared primes. The exponent is a random odd number of the primes' size,
+ * coprime to phi (mental-poker-toolkit >= 1.0.2 no longer insists on a prime exponent, which made
+ * generating 137 keys per player take seconds).
+ */
+export function generateKey(primes: SharedPrimes): Promise<ShamirRivestAdleman> {
+  return generateShamirRivestAdleman({
+    bits: primes.p.toString(2).length,
+    keys: { p: primes.p, q: primes.q },
+  });
 }
 
 function isQuadraticResidue(m: bigint, p: bigint): boolean {
@@ -104,9 +72,11 @@ export function tileEncoding(primes: SharedPrimes, count = 136): bigint[] {
   return out;
 }
 
-/** Shuffle phase step: encrypt every card with the main key, then shuffle. */
+/** Shuffle phase step: encrypt every card with the main key, then shuffle (uniform CSPRNG Fisher–Yates). */
 export function encryptAndShuffle(deck: bigint[], mainKey: ShamirRivestAdleman): bigint[] {
-  return secureShuffle(new EncodedDeck(deck).encrypt(mainKey).cards);
+  const encrypted = new EncodedDeck(deck).encrypt(mainKey);
+  encrypted.shuffle();
+  return encrypted.cards;
 }
 
 /** Lock phase step: remove the main key and apply one individual key per position. */
@@ -169,12 +139,12 @@ export interface SeatSecrets {
   salts: string[];
 }
 
-export function newSeatSecrets(primes: SharedPrimes, count = 136): SeatSecrets {
-  const main = generateKey(primes);
+export async function newSeatSecrets(primes: SharedPrimes, count = 136): Promise<SeatSecrets> {
+  const main = await generateKey(primes);
   const individual: [string, string][] = [];
   const salts: string[] = [];
   for (let i = 0; i < count; i++) {
-    const k = generateKey(primes);
+    const k = await generateKey(primes);
     individual.push([toHex(k.encryptionKey.e), toHex(k.decryptionKey.d)]);
     salts.push(bytesToHex(randomBytes(12)));
   }

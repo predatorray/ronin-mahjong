@@ -369,10 +369,10 @@ export class GameClient {
       return;
     }
     if (h.step === 'shuffle' && h.protoNext === seat && h.primes) {
-      this.task(`${seq}:shuffle:${seat}`, () => {
+      this.task(`${seq}:shuffle:${seat}`, async () => {
         const primes = { p: h.primes!.p, q: h.primes!.q };
         if (!d.secrets) {
-          d.secrets = newSeatSecrets(primes);
+          d.secrets = await newSeatSecrets(primes);
           this.secretStore.save(this.secretKey(seq, seat), d.secrets);
         }
         const override = this.opts.shuffleOverride?.(seat, h.protoDeck, seq);
