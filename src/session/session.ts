@@ -10,6 +10,7 @@ import type { GameBus } from '../net/bus';
 import { LocalHub } from '../net/local';
 import { MeshBus, MeshStatus, normalizeRoom } from '../net/mesh';
 import { CHARACTERS, characterById } from '../ui/avatars/characters';
+import { Lang, character, languageName, resolveLang } from '../i18n';
 import { GameClient, SessionSecretStore } from './client';
 import { Decider } from './decider';
 import { HumanDecider } from './human';
@@ -149,6 +150,11 @@ export class GameSession {
     this.settings = s;
   }
 
+  /** UI language of this device (bot names, speech lines, AI comments) */
+  get lang(): Lang {
+    return resolveLang(this.settings.language);
+  }
+
   // --- lobby (host) ----------------------------------------------------------
 
   publish(ev: GameEvent): Promise<void> {
@@ -199,11 +205,11 @@ export class GameSession {
   }
 
   botSeat(avatar: string, level: BotLevel): SeatInfo {
-    return { controller: this.peer, name: characterById(avatar).name, avatar, kind: 'bot', botLevel: level };
+    return { controller: this.peer, name: character(this.lang, avatar).name, avatar, kind: 'bot', botLevel: level };
   }
 
   aiSeat(avatar: string, provider: 'languageModel' | 'openai' | 'anthropic', model?: string): SeatInfo {
-    return { controller: this.peer, name: `${characterById(avatar).name} (AI)`, avatar, kind: 'ai', ai: { provider, model } };
+    return { controller: this.peer, name: `${character(this.lang, avatar).name} (AI)`, avatar, kind: 'ai', ai: { provider, model } };
   }
 
   humanSeat(peer: string): SeatInfo {
@@ -212,7 +218,7 @@ export class GameSession {
   }
 
   private myName(): string {
-    return this.settings.name || characterById(this.settings.avatar).name;
+    return this.settings.name || character(this.lang, this.settings.avatar).name;
   }
 
   /** Host: seat newly joined peers into open seats; free seats of peers who left. */
@@ -276,7 +282,8 @@ export class GameSession {
     }
     if (info.kind === 'ai') {
       const provider = this.providerFor(seat, info);
-      const persona = `${characterById(info.avatar).name}, ${characterById(info.avatar).personality}`;
+      const c = characterById(info.avatar);
+      const persona = `${c.name}, ${c.personality}. Always write the "comment" in ${languageName(this.lang)}`;
       return new AiDecider(provider, persona, {
         comment: (s, text) => this.addBubble(s as Seat, text),
         error: (s, e) => this.reportError(`AI seat ${Number(s) + 1}: ${e instanceof Error ? e.message : String(e)}`),
@@ -309,7 +316,7 @@ export class GameSession {
 
   private onApplied(ev: GameEvent, st: MatchState) {
     const line = (seat: Seat, k: keyof ReturnType<typeof characterById>['lines']) =>
-      this.addBubble(seat, characterById(st.seats[seat]?.avatar).lines[k]);
+      this.addBubble(seat, character(this.lang, st.seats[seat]?.avatar).lines[k]);
     switch (ev.t) {
       case 'discard':
         if (ev.riichi) line(ev.seat, 'riichi');

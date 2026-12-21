@@ -111,7 +111,8 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] 6.3 Home / lobby: create room, join by code/link, seat bots/AI, settings (rules, PeerJS/TURN, AI keys)
 - [x] 6.4 Table: hands, ponds, melds, dora, scores, round info, turn timer, call/riichi/tsumo buttons
 - [x] 6.5 Result dialogs: win (yaku/han/fu/points), draws, final standings
-- [~] 6.6 Polish: responsive layout + compact phone badges done; i18n (JP UI strings) not started
+- [x] 6.6 Polish: responsive layout + compact phone badges; i18n en/zh/ja (`src/i18n`, `useT()` in
+       `src/ui/i18n.tsx`; dictionaries are type-checked for completeness, see `src/i18n/i18n.test.ts`)
 
 ### Phase 7 — AI agents
 - [x] 7.1 Agent interface + prompt builder (state → text, legal actions → numbered choices)
@@ -172,13 +173,20 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 ## 7. Backlog / ideas (not started)
 
 - [ ] Push to GitHub, enable Pages (source: GitHub Actions), verify the deploy workflow run.
-- [ ] Japanese UI translation; sound effects; call/discard animations.
+- [ ] Localize the in-game log panel (reducer log lines are English); sound effects; animations.
 - [ ] Spectator mode for a 5th+ peer (currently sees seat 1's view with hidden tiles).
 - [ ] Host migration: if the host leaves, bots/AI seats stop (host runs them).
-- [ ] Upstream to dandelion-mesh: send AppendEntries right after the commit index advances
-  (followers currently wait a heartbeat); chunk large messages in PeerJSTransport; faster log
-  back-off (conflict index) for late joiners.
-- [ ] Upstream to mental-poker-toolkit: `EncodedDeck.shuffle()` reuses one seed for every swap
-  (not a uniform shuffle); `createPlayer` generates 136 primes per player (slow).
+- [~] Upstream fixes, PRs open (S2). Once released, drop the local workarounds:
+  - dandelion-mesh#4 (commit announce + conflict-index back-off) → heartbeat can go back to default
+    in `src/net/mesh.ts`.
+  - dandelion-mesh#5 (chunking in PeerJSTransport) → remove `src/net/chunking.ts` wrapper.
+  - dandelion-mesh#6 (quota-safe storage logs) → replace `src/net/raftlog.ts` with
+    `SessionStorageRaftLog`.
+  - mental-poker-toolkit#4 (uniform CSPRNG shuffle, fast exponent generation) → `src/protocol/sra.ts`
+    could use `createPlayer` / `EncodedDeck.shuffle()` directly.
 - [ ] Real LanguageModel play-testing (Gemini Nano is not downloadable in the CI container; it is
   mocked in e2e).
+- S2 (2026-12-21): Chinese + Japanese UI (i18n module, language picker, localized yaku/limits/characters,
+  AI comments in the player's language); 9 i18n unit tests + 4 e2e. Opened upstream PRs:
+  predatorray/mental-poker-toolkit#4, predatorray/dandelion-mesh#4, #5, #6 (each with tests).
+  Status: 105 unit tests, 22 Playwright e2e tests, all green.

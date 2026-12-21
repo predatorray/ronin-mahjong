@@ -12,12 +12,12 @@ import { FELT } from '../theme';
 import { Avatar } from '../avatars/Avatar';
 import { Expression } from '../avatars/characters';
 import { Tile } from './Tile';
+import { useT } from '../i18n';
 import { ActionBar } from './ActionBar';
 import { ResultDialog } from './ResultDialog';
 import { FinalDialog } from './FinalDialog';
 
 const WIND_KANJI = ['東', '南', '西', '北'];
-const WIND_NAME = ['East', 'South', 'West', 'North'];
 
 function useTableSize(): number {
   const calc = () => Math.max(340, Math.min(window.innerWidth - 8, window.innerHeight - 8, 1000));
@@ -32,6 +32,7 @@ function useTableSize(): number {
 
 export function Table({ session, settings, onLeave }: { session: GameSession; settings: Settings; onLeave: () => void }) {
   useSession(session);
+  const { t } = useT();
   const S = useTableSize();
   const st = session.state;
   const h = st.hand;
@@ -67,12 +68,12 @@ export function Table({ session, settings, onLeave }: { session: GameSession; se
         ))}
         <ActionBar session={session} seat={me} prompt={prompt} riichiMode={riichiMode} setRiichiMode={setRiichiMode} S={S} />
         <Box sx={{ position: 'absolute', top: 6, left: 6, display: 'flex', gap: 0.5 }}>
-          <Tooltip title="Leave game">
+          <Tooltip title={t('table.leave')}>
             <IconButton size="small" onClick={onLeave} aria-label="leave game" sx={{ bgcolor: 'rgba(0,0,0,.3)' }}>
               <ArrowBackIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Game log">
+          <Tooltip title={t('table.log')}>
             <IconButton size="small" onClick={() => setShowLog((x) => !x)} aria-label="game log" sx={{ bgcolor: 'rgba(0,0,0,.3)' }}>
               <ListAltIcon fontSize="small" />
             </IconButton>
@@ -252,6 +253,7 @@ function MeldView({ m, seat, w }: { m: MeldState; seat: Seat; w: number }) {
 }
 
 function CenterPanel({ st, h, order, C, S }: { st: MatchState; h: HandState; order: Seat[]; C: number; S: number }) {
+  const { t, lang } = useT();
   const doraW = C * 0.12;
   const indicators = Array.from({ length: 5 }, (_, k) => (k < h.doraFlipped ? h.faces[126 + k] : undefined));
   return (
@@ -275,9 +277,11 @@ function CenterPanel({ st, h, order, C, S }: { st: MatchState; h: HandState; ord
     >
       <Typography sx={{ fontWeight: 800, fontSize: C * 0.11, lineHeight: 1 }} data-testid="round-label">
         {WIND_KANJI[st.roundWind]} {st.kyoku}
-        <Typography component="span" sx={{ fontSize: C * 0.06, ml: 0.5, opacity: 0.8 }}>
-          {WIND_NAME[st.roundWind]} {st.kyoku}
-        </Typography>
+        {lang === 'en' && (
+          <Typography component="span" sx={{ fontSize: C * 0.06, ml: 0.5, opacity: 0.8 }}>
+            {t(`wind.${st.roundWind}` as 'wind.0')} {st.kyoku}
+          </Typography>
+        )}
       </Typography>
       <Typography sx={{ fontSize: C * 0.055, opacity: 0.85 }} data-testid="counters">
         本 {st.honba} · 供 {st.riichiSticks} · 残 <span data-testid="tiles-left">{h.deck.length ? liveRemaining(h) : '–'}</span>
@@ -289,7 +293,7 @@ function CenterPanel({ st, h, order, C, S }: { st: MatchState; h: HandState; ord
       </Box>
       {h.step === 'keygen' || h.step === 'shuffle' || h.step === 'lock' ? (
         <Typography sx={{ fontSize: C * 0.05, color: 'secondary.main' }} data-testid="shuffling">
-          Shuffling fairly… ({h.step} {h.step === 'keygen' ? '' : `${h.protoNext}/4`})
+          {t('table.shuffling', { step: h.step, n: h.step === 'keygen' ? 0 : h.protoNext })}
         </Typography>
       ) : null}
       {/* per-side score labels */}
@@ -348,6 +352,7 @@ function expressionFor(session: GameSession, seat: Seat): Expression {
 }
 
 function SeatBadge({ session, seat, rel, S }: { session: GameSession; seat: Seat; rel: number; S: number }) {
+  const { t } = useT();
   const st = session.state;
   const info = st.seats[seat];
   const h = st.hand!;
@@ -375,10 +380,10 @@ function SeatBadge({ session, seat, rel, S }: { session: GameSession; seat: Seat
           {info.name}
         </Typography>
         <Typography sx={{ fontSize: Math.max(10, S * 0.015), opacity: 0.8 }}>
-          {WIND_NAME[wind]} · {st.scores[seat].toLocaleString()}
+          {t(`wind.${wind}` as 'wind.0')} · {st.scores[seat].toLocaleString()}
         </Typography>
         {disconnected && session.isHost && (
-          <Chip size="small" color="warning" label="Disconnected — replace with bot" onClick={() => void session.replaceWithBot(seat)} sx={{ mt: 0.5 }} />
+          <Chip size="small" color="warning" label={t('table.disconnected')} onClick={() => void session.replaceWithBot(seat)} sx={{ mt: 0.5 }} />
         )}
       </Box>
       {bubble && (

@@ -1,17 +1,18 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material';
 import { GameSession } from '../../session/session';
 import { Avatar } from '../avatars/Avatar';
-import { characterById } from '../avatars/characters';
+import { useT } from '../i18n';
 
 export function FinalDialog({ session, onLeave }: { session: GameSession; onLeave: () => void }) {
   const st = session.state;
+  const { t, character } = useT();
   const final = st.final!;
   const winner = st.seats[final[0].seat];
   return (
     <Dialog open maxWidth="sm" fullWidth data-testid="final-dialog">
       <DialogTitle>
-        <Typography component="div" variant="h5">Game over</Typography>
-        <Typography component="div" color="secondary">“{characterById(winner.avatar).lines.win}” — {winner.name}</Typography>
+        <Typography component="div" variant="h5">{t('final.title')}</Typography>
+        <Typography component="div" color="secondary">“{character(winner.avatar).lines.win}” — {winner.name}</Typography>
       </DialogTitle>
       <DialogContent dividers>
         <Stack spacing={1.5}>
@@ -26,7 +27,7 @@ export function FinalDialog({ session, onLeave }: { session: GameSession; onLeav
               <Box sx={{ flex: 1 }}>
                 <Typography sx={{ fontWeight: 700 }}>{st.seats[f.seat].name}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {f.score.toLocaleString()} points
+                  {t('final.points', { n: f.score.toLocaleString() })}
                 </Typography>
               </Box>
               <Typography variant="h6" sx={{ color: f.points >= 0 ? 'success.main' : 'error.main' }}>
@@ -37,12 +38,12 @@ export function FinalDialog({ session, onLeave }: { session: GameSession; onLeav
           ))}
         </Stack>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
-          {st.history.length} hands played · uma {st.rules.uma.join('/')} · oka to first place
+          {t('final.caption', { n: st.history.length, uma: st.rules.uma.join('/') })}
         </Typography>
       </DialogContent>
       <DialogActions>
         <Button variant="contained" onClick={onLeave} data-testid="final-home">
-          Back to home
+          {t('final.home')}
         </Button>
       </DialogActions>
     </Dialog>

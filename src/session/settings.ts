@@ -1,6 +1,7 @@
 import { DEFAULT_RULES, RuleConfig } from '../engine/rules';
 import type { NetworkSettings } from '../net/mesh';
 import { DEFAULT_ANTHROPIC_MODEL } from '../ai/providers';
+import type { LangPreference } from '../i18n';
 
 export interface AiSettings {
   openaiKey: string;
@@ -12,6 +13,8 @@ export interface AiSettings {
 }
 
 export interface Settings {
+  /** UI language ('auto' follows the browser) */
+  language: LangPreference;
   name: string;
   avatar: string;
   network: NetworkSettings;
@@ -26,6 +29,7 @@ export interface Settings {
 const KEY = 'ronin-settings-v1';
 
 export const DEFAULT_SETTINGS: Settings = {
+  language: 'auto',
   name: '',
   avatar: 'sakura',
   network: {},

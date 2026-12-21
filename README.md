@@ -17,6 +17,9 @@ Serverless, fair, peer-to-peer Japanese Riichi Mahjong in the browser.
   AI agents. AI agents use the browser's built-in `LanguageModel` (Chrome Prompt API, free and on
   device) or OpenAI / Anthropic with your own API key.
 * **Eight original anime-style characters** to play as, drawn in SVG with changing expressions.
+* **English, 中文 and 日本語.** The language follows your browser and can be changed on the home screen
+  or in Settings. Yaku, limits, character names and speech lines are translated, and AI agents comment
+  in your language.
 
 ## Play
 

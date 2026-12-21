@@ -7,6 +7,8 @@ import { Home } from './Home';
 import { Lobby } from './Lobby';
 import { Table } from './table/Table';
 import { SettingsDialog } from './SettingsDialog';
+import { LangProvider, useT } from './i18n';
+import { resolveLang } from '../i18n';
 
 declare global {
   interface Window {
@@ -57,6 +59,7 @@ export function App() {
   }, [session, settings]);
 
   return (
+    <LangProvider lang={resolveLang(effectiveSettings(settings).language)}>
     <Box
       sx={{
         minHeight: '100vh',
@@ -71,11 +74,13 @@ export function App() {
       )}
       <SettingsDialog open={settingsOpen} settings={settings} onClose={() => setSettingsOpen(false)} onSave={setSettings} />
     </Box>
+    </LangProvider>
   );
 }
 
 function GameScreen({ session, settings, onOpenSettings }: { session: GameSession; settings: Settings; onOpenSettings: () => void }) {
   useSession(session);
+  const { t } = useT();
   const st = session.state;
   const [errorOpen, setErrorOpen] = useState(false);
   const lastError = session.errors[session.errors.length - 1];
@@ -88,7 +93,7 @@ function GameScreen({ session, settings, onOpenSettings }: { session: GameSessio
     body = (
       <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '80vh', gap: 2 }} data-testid="connecting">
         <CircularProgress color="secondary" />
-        <Typography>Connecting to room {session.room}…</Typography>
+        <Typography>{t('app.connecting', { code: session.room ?? '' })}</Typography>
         {session.meshStatus?.error && <Alert severity="warning">{session.meshStatus.error}</Alert>}
       </Box>
     );

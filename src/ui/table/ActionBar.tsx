@@ -6,6 +6,7 @@ import { TileId } from '../../engine/tiles';
 import { useNow } from '../hooks';
 import { Tile } from './Tile';
 import { tileLabel } from '../tiles/TileFace';
+import { useT } from '../i18n';
 
 function TileRow({ tiles, w }: { tiles: TileId[]; w: number }) {
   return (
@@ -33,6 +34,7 @@ export function ActionBar({
   S: number;
 }) {
   const now = useNow(!!prompt?.deadline);
+  const { t } = useT();
   if (!prompt) return null;
   const h = session.state.hand!;
   const faces = session.client.facesFor(seat);
@@ -45,72 +47,72 @@ export function ActionBar({
   let hint = '';
   if (prompt.kind === 'turn') {
     const o = prompt.options;
-    hint = riichiMode ? 'Choose the tile to discard for riichi' : 'Your turn — click a tile to discard';
+    hint = riichiMode ? t('action.hintRiichi') : t('action.hintTurn');
     if (o.tsumo)
       buttons.push(
         <Button key="tsumo" color="success" variant="contained" onClick={() => prompt.resolve({ type: 'tsumo' })} data-testid="action-tsumo">
-          Tsumo!
+          {t('action.tsumo')}
         </Button>,
       );
     if (o.riichi.length > 0)
       buttons.push(
         <Button key="riichi" color="secondary" variant={riichiMode ? 'outlined' : 'contained'} onClick={() => setRiichiMode(!riichiMode)} data-testid="action-riichi">
-          {riichiMode ? 'Cancel riichi' : 'Riichi'}
+          {riichiMode ? t('action.cancelRiichi') : t('action.riichi')}
         </Button>,
       );
     o.ankan.forEach((g, i) =>
       buttons.push(
         <Button key={`ankan${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'ankan', indices: g })} data-testid={`action-ankan-${i}`}>
-          Kan <TileRow tiles={[tileOf(g[0])]} w={tw} />
+          {t('action.kan')} <TileRow tiles={[tileOf(g[0])]} w={tw} />
         </Button>,
       ),
     );
     o.kakan.forEach((idx, i) =>
       buttons.push(
         <Button key={`kakan${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'kakan', index: idx })} data-testid={`action-kakan-${i}`}>
-          Kan <TileRow tiles={[tileOf(idx)]} w={tw} />
+          {t('action.kan')} <TileRow tiles={[tileOf(idx)]} w={tw} />
         </Button>,
       ),
     );
     if (o.kyuushu)
       buttons.push(
         <Button key="kyuushu" variant="outlined" color="warning" onClick={() => prompt.resolve({ type: 'kyuushu' })} data-testid="action-kyuushu">
-          Abort hand (9 terminals)
+          {t('action.kyuushu')}
         </Button>,
       );
   } else {
     const o = prompt.options;
-    hint = `Call ${tileLabel(o.tile)}?`;
+    hint = t('action.hintCall', { tile: tileLabel(o.tile) });
     if (o.ron)
       buttons.push(
         <Button key="ron" color="success" variant="contained" onClick={() => prompt.resolve({ type: 'ron' })} data-testid="action-ron">
-          Ron!
+          {t('action.ron')}
         </Button>,
       );
     o.pon.forEach((p, i) =>
       buttons.push(
         <Button key={`pon${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'pon', indices: p })} data-testid={`action-pon-${i}`}>
-          Pon <TileRow tiles={p.map(tileOf)} w={tw} />
+          {t('action.pon')} <TileRow tiles={p.map(tileOf)} w={tw} />
         </Button>,
       ),
     );
     o.kan.forEach((k, i) =>
       buttons.push(
         <Button key={`kan${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'kan', indices: k })} data-testid={`action-kan-${i}`}>
-          Kan <TileRow tiles={k.map(tileOf)} w={tw} />
+          {t('action.kan')} <TileRow tiles={k.map(tileOf)} w={tw} />
         </Button>,
       ),
     );
     o.chi.forEach((c, i) =>
       buttons.push(
         <Button key={`chi${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'chi', indices: c })} data-testid={`action-chi-${i}`}>
-          Chi <TileRow tiles={c.map(tileOf)} w={tw} />
+          {t('action.chi')} <TileRow tiles={c.map(tileOf)} w={tw} />
         </Button>,
       ),
     );
     buttons.push(
       <Button key="pass" variant="outlined" onClick={() => prompt.resolve({ type: 'pass' })} data-testid="action-pass" sx={{ bgcolor: 'rgba(0,0,0,.35)' }}>
-        Pass
+        {t('action.pass')}
       </Button>,
     );
   }

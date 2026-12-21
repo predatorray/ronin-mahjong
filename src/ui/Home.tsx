@@ -9,7 +9,9 @@ import { normalizeRoom, randomRoomCode } from '../net/mesh';
 import { navigate } from './hooks';
 import { AvatarPicker } from './AvatarPicker';
 import { Avatar } from './avatars/Avatar';
-import { characterById } from './avatars/characters';
+import { MenuItem, Select } from '@mui/material';
+import { LANGUAGES, LangPreference } from '../i18n';
+import { useT } from './i18n';
 import { TileFace } from './tiles/TileFace';
 
 export function Home({
@@ -22,7 +24,8 @@ export function Home({
   onOpenSettings: () => void;
 }) {
   const [code, setCode] = useState('');
-  const c = characterById(settings.avatar);
+  const { t, character } = useT();
+  const c = character(settings.avatar);
   return (
     <Container maxWidth="md" sx={{ py: { xs: 3, md: 6 } }}>
       <Stack sx={{ alignItems: "center", justifyContent: "space-between" }} direction="row">
@@ -34,15 +37,30 @@ export function Home({
             Ronin Mahjong
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 1 }}>
-            Fair, serverless, peer-to-peer Japanese Riichi Mahjong. No dealer to trust — the wall is shuffled with
-            mental-poker cryptography.
+            {t('home.tagline')}
           </Typography>
         </Box>
-        <Tooltip title="Settings">
-          <IconButton onClick={onOpenSettings} aria-label="settings" data-testid="open-settings">
-            <SettingsIcon />
-          </IconButton>
-        </Tooltip>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          <Select
+            size="small"
+            value={settings.language}
+            onChange={(e) => onSettings({ ...settings, language: e.target.value as LangPreference })}
+            inputProps={{ 'aria-label': t('common.language'), 'data-testid': 'language-select' }}
+            sx={{ minWidth: 120 }}
+          >
+            <MenuItem value="auto">{t('lang.auto')}</MenuItem>
+            {LANGUAGES.map((l) => (
+              <MenuItem key={l.id} value={l.id}>
+                {l.label}
+              </MenuItem>
+            ))}
+          </Select>
+          <Tooltip title={t('common.settings')}>
+            <IconButton onClick={onOpenSettings} aria-label="settings" data-testid="open-settings">
+              <SettingsIcon />
+            </IconButton>
+          </Tooltip>
+        </Stack>
       </Stack>
 
       <Stack direction="row" spacing={0.5} sx={{ my: 3, height: 44 }} aria-hidden>
@@ -61,7 +79,7 @@ export function Home({
             </Box>
             <Box sx={{ flex: 1, width: '100%' }}>
               <TextField
-                label="Your name"
+                label={t('home.yourName')}
                 value={settings.name}
                 placeholder={c.name}
                 onChange={(e) => onSettings({ ...settings, name: e.target.value.slice(0, 20) })}
@@ -70,7 +88,7 @@ export function Home({
                 slotProps={{ htmlInput: { 'data-testid': 'name-input' } }}
               />
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, mb: 0.5 }}>
-                Choose your character
+                {t('home.chooseCharacter')}
               </Typography>
               <AvatarPicker value={settings.avatar} onChange={(avatar) => onSettings({ ...settings, avatar })} />
             </Box>
@@ -81,20 +99,20 @@ export function Home({
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
         <Card sx={{ flex: 1 }}>
           <CardContent>
-            <Typography variant="h6">Play now</Typography>
+            <Typography variant="h6">{t('home.playNow')}</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              You against three bots or AI agents, right in this browser.
+              {t('home.playNowText')}
             </Typography>
             <Button variant="contained" size="large" fullWidth startIcon={<SmartToyIcon />} onClick={() => navigate('/local')} data-testid="play-local">
-              Play vs bots
+              {t('home.playLocal')}
             </Button>
           </CardContent>
         </Card>
         <Card sx={{ flex: 1 }}>
           <CardContent>
-            <Typography variant="h6">Play online</Typography>
+            <Typography variant="h6">{t('home.playOnline')}</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Host a room and share the link, or join with a code.
+              {t('home.playOnlineText')}
             </Typography>
             <Button
               variant="contained"
@@ -104,26 +122,26 @@ export function Home({
               onClick={() => navigate(`/host/${randomRoomCode()}`)}
               data-testid="host-room"
             >
-              Host a room
+              {t('home.host')}
             </Button>
             <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
               <TextField
                 size="small"
-                placeholder="Room code"
+                placeholder={t('home.roomCode')}
                 value={code}
                 onChange={(e) => setCode(normalizeRoom(e.target.value))}
                 slotProps={{ htmlInput: { 'data-testid': 'room-code' } }}
                 fullWidth
               />
               <Button variant="outlined" startIcon={<LoginIcon />} disabled={code.length < 3} onClick={() => navigate(`/room/${code}`)} data-testid="join-room">
-                Join
+                {t('home.join')}
               </Button>
             </Stack>
           </CardContent>
         </Card>
       </Stack>
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 4, textAlign: 'center' }}>
-        Networking: WebRTC via dandelion-mesh (Raft) · Fair deal: mental-poker-toolkit (SRA) · Rules: Tenhou/Mahjong Soul style
+        {t('home.footer')}
       </Typography>
     </Container>
   );

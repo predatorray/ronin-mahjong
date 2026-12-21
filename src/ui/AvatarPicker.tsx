@@ -1,6 +1,7 @@
 import { Box, ButtonBase, Tooltip } from '@mui/material';
 import { Avatar } from './avatars/Avatar';
 import { CHARACTERS } from './avatars/characters';
+import { useT } from './i18n';
 
 export function AvatarPicker({
   value,
@@ -13,9 +14,11 @@ export function AvatarPicker({
   size?: number;
   disabled?: string[];
 }) {
+  const { character } = useT();
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }} role="radiogroup" aria-label="character">
-      {CHARACTERS.map((c) => {
+      {CHARACTERS.map((base) => {
+        const c = character(base.id);
         const selected = c.id === value;
         return (
           <Tooltip key={c.id} title={`${c.name} — ${c.title}`}>
