@@ -59,6 +59,27 @@ export const en = {
   'settings.keysNote':
     "Keys are stored only in this browser (localStorage) and sent directly to the provider when an AI seat you host makes a decision. Only the host's keys are used.",
 
+  // built-in model download
+  'lm.download': 'Download model',
+  'lm.retry': 'Try again',
+  'lm.showProgress': 'Show progress',
+  'lm.downloadable': "The built-in AI model isn't on this device yet. It is a large one-time download.",
+  'lm.elsewhere': 'The built-in AI model is already downloading.',
+  'lm.starting': 'Starting the AI model download…',
+  'lm.downloading': 'Downloading the AI model: {percent}%',
+  'lm.preparing': 'Download finished. Getting the AI model ready…',
+  'lm.failed': 'The AI model could not be downloaded.',
+  'lm.meanwhile': 'A bot plays the AI seat until the model is ready.',
+  'lm.ready': 'The built-in AI model is ready.',
+  'lm.unusable': "This browser or device can't run the built-in AI model, so a bot will play this seat.",
+  'lmStatus.checking': 'checking…',
+  'lmStatus.unsupported': 'not supported by this browser',
+  'lmStatus.unavailable': 'not available on this device',
+  'lmStatus.downloadable': 'not downloaded yet',
+  'lmStatus.downloading': 'downloading',
+  'lmStatus.available': 'ready',
+  'lmStatus.failed': 'download failed',
+
   // lobby
   'lobby.newGame': 'New game',
   'lobby.room': 'Room {code}',
@@ -94,7 +115,7 @@ export const en = {
   'lobby.friendText': 'Keep the seat open for the next player who joins',
   'lobby.bot': 'Bot',
   'lobby.ai': 'AI agent',
-  'lobby.aiText': 'A language model plays this seat and comments on the game',
+  'lobby.aiText': 'A language model plays this seat',
   'lobby.aiBuiltin': 'Built-in',
   'lobby.difficulty': 'Bot strength',
   'lobby.fillBots': 'Fill empty seats with bots',

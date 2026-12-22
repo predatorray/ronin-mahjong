@@ -57,4 +57,75 @@ test.describe('AI agents in the browser', () => {
     // the hand keeps going on the fallback bot
     await autoPlay(page, () => page.getByTestId('result-dialog').isVisible(), 200_000);
   });
+
+  test('built-in model: the download is offered, shows its progress and a bot plays until it is ready', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as Record<string, unknown>;
+      const target = new EventTarget();
+      let availability = 'downloadable';
+      let ready = () => {};
+      w.__lmCalls = 0;
+      w.__lmProgress = (loaded: number) => target.dispatchEvent(new ProgressEvent('downloadprogress', { loaded, total: 1 }));
+      w.__lmReady = () => ready();
+      const session = {
+        prompt: async () => {
+          w.__lmCalls = (w.__lmCalls as number) + 1;
+          return JSON.stringify({ choice: 1, comment: 'I am thinking about tiles' });
+        },
+        destroy() {},
+      };
+      w.LanguageModel = {
+        availability: async () => availability,
+        create: (o: { monitor?: (m: EventTarget) => void }) => {
+          if (availability === 'available') return Promise.resolve(session);
+          if (!navigator.userActivation.isActive) return Promise.reject(new DOMException('user gesture required', 'NotAllowedError'));
+          o.monitor?.(target);
+          return new Promise((resolve) => {
+            ready = () => {
+              availability = 'available';
+              resolve(session);
+            };
+          });
+        },
+      };
+      // record every speech bubble
+      const said: string[] = [];
+      w.__said = said;
+      new MutationObserver(() => {
+        document.querySelectorAll('[data-testid^=bubble-]').forEach((b) => said.push(b.textContent ?? ''));
+      }).observe(document, { childList: true, subtree: true, characterData: true });
+    });
+    const call = (fn: string, arg?: number) => page.evaluate(([f, a]) => (window as never as Record<string, (x?: unknown) => void>)[f as string](a), [fn, arg] as const);
+    const lmCalls = () => page.evaluate(() => (window as unknown as { __lmCalls: number }).__lmCalls);
+    const model = page.getByTestId('model-download');
+
+    await injectHooks(page, {});
+    await page.goto('/#/local?test=1&botDelay=0');
+    await setSeat(page, 1, 'ai', 'languageModel');
+    await expect(model).toContainText("isn't on this device yet");
+    await page.screenshot({ path: 'test-results/screens/model-offer.png' });
+
+    // starting the game starts the download too
+    await page.getByTestId('lobby-start').click();
+    await expect(page.getByTestId('table')).toBeVisible();
+    await expect(model).toHaveAttribute('data-status', 'downloading');
+    await call('__lmProgress', 0.42);
+    await expect(model).toContainText('42%');
+    await expect(model.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '42');
+    await page.screenshot({ path: 'test-results/screens/model-progress.png' });
+    // the bot plays the AI seat meanwhile
+    const discards = () => page.evaluate(() => window.__ronin!.state.hand!.discards[1].length);
+    await autoPlay(page, async () => (await discards()) >= 2, 60_000);
+    expect(await lmCalls()).toBe(0);
+
+    await call('__lmProgress', 1);
+    await expect(model).toContainText('Getting the AI model ready');
+    await call('__lmReady');
+    await expect(model).toHaveCount(0);
+    await autoPlay(page, async () => (await lmCalls()) > 0 || (await page.getByTestId('result-dialog').isVisible()), 60_000);
+    await autoPlay(page, () => page.getByTestId('result-dialog').isVisible(), 200_000);
+    expect(await lmCalls()).toBeGreaterThan(0);
+    const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said);
+    expect(said.join()).not.toContain('thinking');
+  });
 });

@@ -41,7 +41,7 @@ export function systemPrompt(persona: string): string {
     'You will receive the visible game state and a numbered list of LEGAL choices.',
     'Pick exactly one choice by its number. Prefer winning when possible, keep your hand efficient,',
     'and play defensively (discard safe tiles) when an opponent has declared riichi and your hand is far from ready.',
-    'Reply with JSON: {"choice": <number>, "comment": "<a very short in-character line, max 8 words>"}.',
+    'Reply with JSON: {"choice": <number>}.',
   ].join('\n');
 }
 
@@ -157,15 +157,14 @@ export const DECISION_SCHEMA = {
   type: 'object',
   properties: {
     choice: { type: 'integer', description: 'the number of the chosen option' },
-    comment: { type: 'string', description: 'a very short in-character line' },
   },
-  required: ['choice', 'comment'],
+  required: ['choice'],
   additionalProperties: false,
 } as const;
 
-/** Parse a model reply into a choice index (0-based) and comment; tolerant of extra text. */
-export function parseDecision(text: string, count: number): { index: number; comment: string } | null {
-  let obj: { choice?: unknown; comment?: unknown } | null = null;
+/** Parse a model reply into a choice index (0-based); tolerant of extra text. */
+export function parseDecision(text: string, count: number): number | null {
+  let obj: { choice?: unknown } | null = null;
   try {
     obj = JSON.parse(text);
   } catch {
@@ -184,7 +183,7 @@ export function parseDecision(text: string, count: number): { index: number; com
   }
   const choice = Number(obj?.choice);
   if (!Number.isInteger(choice) || choice < 1 || choice > count) return null;
-  return { index: choice - 1, comment: typeof obj?.comment === 'string' ? obj.comment.slice(0, 80) : '' };
+  return choice - 1;
 }
 
 export type { FaceLookup };

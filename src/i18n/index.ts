@@ -59,8 +59,3 @@ export function limitName(lang: Lang, limit: string): string {
 export function character(lang: Lang, id: string | undefined) {
   return localizeCharacter(characterById(id), lang);
 }
-
-/** Name of the language, in English, for prompts */
-export function languageName(lang: Lang): string {
-  return lang === 'ja' ? 'Japanese' : lang === 'zh' ? 'Simplified Chinese' : 'English';
-}

@@ -8,6 +8,7 @@ import { SeatInfo } from '../../game/types';
 import { GameSession } from '../../session/session';
 import { Settings } from '../../session/settings';
 import { AvatarPicker } from '../AvatarPicker';
+import { ModelDownload } from '../ModelDownload';
 import { useT } from '../i18n';
 import { Choice, ChoiceRow } from '../widgets';
 import { GOLD, dialogPaper } from '../skin';
@@ -104,6 +105,7 @@ export function SeatDialog({
                   ]}
                   onChange={(p) => void setProvider(p)}
                 />
+                {seat.ai?.provider === 'languageModel' && <ModelDownload verbose />}
                 {seat.ai?.provider === 'anthropic' && (
                   <FormControl size="small" fullWidth>
                     <InputLabel>{t('settings.model')}</InputLabel>

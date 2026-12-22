@@ -3,6 +3,7 @@
  * deciders for locally controlled seats, and manages lobby automation for the host.
  */
 import { AiDecider } from '../ai/agent';
+import { builtinModel } from '../ai/builtinModel';
 import { AnthropicProvider, LanguageModelProvider, LlmProvider, OpenAIProvider } from '../ai/providers';
 import { BotDecider, BotLevel } from '../bots/bot';
 import { GameEvent, MatchState, SEATS, Seat, SeatInfo } from '../game/types';
@@ -10,7 +11,7 @@ import type { GameBus } from '../net/bus';
 import { LocalHub } from '../net/local';
 import { MeshBus, MeshStatus, normalizeRoom } from '../net/mesh';
 import { CHARACTERS, LineKey, characterById } from '../ui/avatars/characters';
-import { Lang, character, languageName, resolveLang } from '../i18n';
+import { Lang, character, resolveLang } from '../i18n';
 import { GameClient, SessionSecretStore } from './client';
 import { Decider } from './decider';
 import { HumanDecider } from './human';
@@ -155,7 +156,7 @@ export class GameSession {
     this.settings = s;
   }
 
-  /** UI language of this device (bot names, speech lines, AI comments) */
+  /** UI language of this device (bot names, speech lines) */
   get lang(): Lang {
     return resolveLang(this.settings.language);
   }
@@ -211,7 +212,15 @@ export class GameSession {
 
   start(): Promise<void> {
     if (!this.canStart()) return Promise.resolve();
+    // still inside the click on "Start", which the browser requires for the download
+    if (this.usesBuiltinModel()) void builtinModel.download();
     return this.publish({ t: 'start', peer: this.peer, seats: this.state.lobbySeats as SeatInfo[], rules: this.state.rules });
+  }
+
+  /** Whether this device runs an AI seat on the browser's built-in model */
+  usesBuiltinModel(): boolean {
+    const seats = this.state.phase === 'lobby' ? this.state.lobbySeats : this.state.seats;
+    return seats.some((s) => s?.kind === 'ai' && s.controller === this.peer && s.ai?.provider === 'languageModel');
   }
 
   /** Host: hand a seat over to a bot (e.g. the player disconnected). */
@@ -315,9 +324,8 @@ export class GameSession {
     if (info.kind === 'ai') {
       const provider = this.providerFor(seat, info);
       const c = characterById(info.avatar);
-      const persona = `${c.name}, ${c.personality}. Always write the "comment" in ${languageName(this.lang)}`;
+      const persona = `${c.name}, ${c.personality}`;
       return new AiDecider(provider, persona, {
-        comment: (s, text) => this.addBubble(s as Seat, text),
         error: (s, e) => this.reportError(`AI seat ${Number(s) + 1}: ${e instanceof Error ? e.message : String(e)}`),
       });
     }

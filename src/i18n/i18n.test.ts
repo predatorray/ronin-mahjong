@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { en, MessageKey } from './en';
-import { character, detectLang, limitName, MESSAGES, resolveLang, translate, yakuName, languageName } from './index';
+import { character, detectLang, limitName, MESSAGES, resolveLang, translate, yakuName } from './index';
 import { CHARACTER_TEXT } from './characters';
 import { YAKU_NAMES } from '../engine/yaku';
 import { CHARACTERS } from '../ui/avatars/characters';
@@ -46,9 +46,6 @@ describe('i18n dictionaries', () => {
     expect(yakuName('ja', 'notAYaku', 'Fallback')).toBe('Fallback');
     expect(limitName('zh', 'unknown')).toBe('unknown');
     expect(character('en', 'rin').name).toBe('Rin');
-    expect(languageName('ja')).toBe('Japanese');
-    expect(languageName('zh')).toBe('Simplified Chinese');
-    expect(languageName('en')).toBe('English');
   });
 });
 

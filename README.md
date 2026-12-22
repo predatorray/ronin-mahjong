@@ -15,7 +15,8 @@ Serverless, fair, peer-to-peer Japanese Riichi Mahjong in the browser.
   [docs/RULES.md](docs/RULES.md).
 * **Play with anyone:** four humans, or any mix of humans, rule-based bots (easy / normal / hard) and
   AI agents. AI agents use the browser's built-in `LanguageModel` (Chrome Prompt API, free and on
-  device) or OpenAI / Anthropic with your own API key.
+  device) or OpenAI / Anthropic with your own API key. The built-in model is a large one-time download;
+  the game shows its progress, and a bot plays the AI seat until it is ready.
 * **Classic riichi tile artwork** from [FluffyStuff/riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles)
   (public domain), in ivory or black (Settings → Gameplay).
 * **Eight original anime-style characters** to play as. Each has painted portraits with changing
@@ -23,8 +24,7 @@ Serverless, fair, peer-to-peer Japanese Riichi Mahjong in the browser.
   Big calls get a cut-in. The art and voices are AI-generated; see
   [tools/character-art](tools/character-art/README.md).
 * **English, 中文 and 日本語.** The language follows your browser and can be changed on the home screen
-  or in Settings. Yaku, limits, character names and speech lines are translated, and AI agents comment
-  in your language.
+  or in Settings. Yaku, limits, character names and speech lines are translated.
 
 ## Play
 

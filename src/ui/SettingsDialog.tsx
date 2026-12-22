@@ -18,8 +18,9 @@ import {
   Typography,
 } from '@mui/material';
 import { Settings } from '../session/settings';
-import { ANTHROPIC_MODELS, OPENAI_MODELS, languageModelAvailability } from '../ai/providers';
+import { ANTHROPIC_MODELS, OPENAI_MODELS } from '../ai/providers';
 import { LANGUAGES, LangPreference } from '../i18n';
+import { ModelDownload, statusKey, useBuiltinModel } from './ModelDownload';
 import { useT } from './i18n';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 
@@ -37,12 +38,9 @@ export function SettingsDialog({
   const [tab, setTab] = useState(0);
   const [draft, setDraft] = useState(settings);
   const { t } = useT();
-  const [lmStatus, setLmStatus] = useState<string>('…');
+  const model = useBuiltinModel();
   useEffect(() => {
-    if (open) {
-      setDraft(settings);
-      void languageModelAvailability().then(setLmStatus);
-    }
+    if (open) setDraft(settings);
   }, [open, settings]);
   const net = draft.network;
   const ai = draft.ai;
@@ -140,9 +138,10 @@ export function SettingsDialog({
         )}
         {tab === 2 && (
           <Stack spacing={2}>
-            <Alert severity={lmStatus === 'available' ? 'success' : 'info'} data-testid="lm-status">
-              {t('settings.lmStatus', { status: lmStatus })}
+            <Alert severity={model.status === 'available' ? 'success' : 'info'} data-testid="lm-status">
+              {t('settings.lmStatus', { status: t(statusKey(model)) })}
             </Alert>
+            <ModelDownload />
             <Typography variant="subtitle2">OpenAI</Typography>
             <TextField label={t('settings.openaiKey')} type="password" value={ai.openaiKey} onChange={(e) => setAi({ openaiKey: e.target.value })} size="small" slotProps={{ htmlInput: { 'data-testid': 'openai-key' } }} />
             <Stack direction="row" spacing={1}>
