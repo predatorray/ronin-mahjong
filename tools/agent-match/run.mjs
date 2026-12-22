@@ -14,6 +14,7 @@ import { chromium } from '@playwright/test';
 import express from 'express';
 import { ExpressPeerServer } from 'peer';
 import { createServer } from 'vite';
+import { writeScript } from './script.mjs';
 import { buildTimeline } from './timeline.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -24,10 +25,12 @@ const out = path.resolve(values.out ?? path.join(root, 'match-output', new Date(
 mkdirSync(out, { recursive: true });
 
 const PORT = Number(process.env.MATCH_PORT ?? 7420);
-/** shorter than the default 2-minute limit of an agent's shell command */
-const WAIT_MS = 90_000;
+/** the default is shorter than the 2-minute limit of an agent's shell command; Node's fetch gives up at 5 minutes */
+const WAIT_MS = Math.min(280, config.waitSeconds ?? 90) * 1000;
 const DECISION_TIMEOUT_MS = (config.decisionTimeoutSeconds ?? 240) * 1000;
 const RESULT_HOLD_MS = 8000;
+/** 0 plays until the game itself ends */
+const HANDS = (config.hands ?? 1) || Infinity;
 /** a player's line is only aired if they stayed quiet for this many decisions; models overdo table talk */
 const TALK_EVERY = config.talkEvery ?? 4;
 const SIZE = { width: 1280, height: 720 };
@@ -61,6 +64,7 @@ for (const [i, p] of config.players.entries()) {
   const videoStart = Date.now();
   page.on('pageerror', (e) => say(`${p.name} page error:`, e.message));
   await page.addInitScript((s) => (window.__roninSettings = s), { name: p.name, avatar: p.avatar, network, rules, language: 'en' });
+  await page.addInitScript(([seat, labels]) => (window.__matchLabels = { seat, labels }), [i, config.players.map((x) => x.label ?? null)]);
   await page.addInitScript({ path: path.join(here, 'page.js') });
   await page.goto(`${appUrl}/#/${i ? 'room' : 'host'}/${room}?test=1`);
   await page.getByTestId('lobby').waitFor({ timeout: 60_000 });
@@ -73,6 +77,7 @@ const notes = [];
 const talk = [];
 const log = [];
 let hand = 0;
+let lastHand = '';
 let over = null;
 
 /** Append new events to disk as they happen. They say nothing about concealed tiles until the hand ends. */
@@ -113,7 +118,7 @@ async function play(p, index, { why = '', say: line = '', fallback = false } = {
   notes.push({
     seat: p.seat, hand: d.hand, kind: d.kind, action: c.action, choice: c.label, options: d.choices.length,
     askedAt: d.askedAt, playedAt, thinkMs: playedAt - d.askedAt,
-    why: String(why).slice(0, 400), say: text, botFallback: fallback,
+    why: String(why).slice(0, 700), say: text, botFallback: fallback,
   });
   p.decision = null;
   say(`${p.name}: ${c.label}${fallback ? ' [timeout fallback]' : ''} (${((playedAt - d.askedAt) / 1000).toFixed(1)}s)`);
@@ -167,7 +172,9 @@ app.post('/play', async (req, res) => {
 function render(p, d) {
   const heard = talk.slice(p.heard).filter((t) => t.seat !== p.seat).map((t) => `${players[t.seat].name}: "${t.text}"`);
   p.heard = talk.length;
-  return [...(heard.length ? [`Table talk: ${heard.join('  ')}`] : []), d.text, 'Choices:', ...d.choices.map((c, i) => `${i + 1}. ${c.label}`)].join('\n');
+  const news = lastHand && p.toldHand !== hand ? [`The last hand ended: ${lastHand}`] : [];
+  p.toldHand = hand;
+  return [...news, ...(heard.length ? [`Table talk: ${heard.join('  ')}`] : []), d.text, 'Choices:', ...d.choices.map((c, i) => `${i + 1}. ${c.label}`)].join('\n');
 }
 
 const api = await new Promise((r) => {
@@ -177,8 +184,8 @@ const api = await new Promise((r) => {
 // --- match -------------------------------------------------------------------
 
 const meta = () => ({
-  room, rules, handsPlayed: hand, video: SIZE,
-  players: players.map((p) => ({ seat: p.seat, name: p.name, avatar: p.avatar, model: p.model, videoStart: p.videoStart, videoFile: `seat${p.seat}-${p.avatar}.webm` })),
+  room, rules, handsPlayed: hand, video: SIZE, videoScale: config.videoScale,
+  players: players.map((p) => ({ seat: p.seat, name: p.name, avatar: p.avatar, model: p.model, label: p.label, videoStart: p.videoStart, videoFile: `seat${p.seat}-${p.avatar}.webm` })),
 });
 const seated = await players[0].page.evaluate(() => window.__ronin.state.lobbySeats.map((s) => s.name));
 if (seated.some((n, i) => n !== players[i].name)) throw new Error(`unexpected seat order: ${seated.join(', ')}`);
@@ -197,13 +204,20 @@ try {
       say(`hand ${hand}: ${summary}`);
       await sleep(RESULT_HOLD_MS);
       await saveLog();
-      const ended = await players[0].page.evaluate(() => window.__ronin.state.phase === 'ended');
-      if (ended || hand >= (config.hands ?? 1)) {
+      if (hand >= HANDS) {
         over = summary;
         break;
       }
+      lastHand = summary;
       for (const p of players) await p.page.getByTestId('result-ok').click({ timeout: 5000 }).catch(() => {});
-      await players[0].page.waitForFunction(() => window.__match.status() !== 'result', null, { timeout: 60_000 });
+      await players[0].page.waitForFunction(() => window.__match.ended() || window.__match.status() !== 'result', null, { timeout: 60_000 });
+      if (await players[0].page.evaluate(() => window.__match.ended())) {
+        over = `${summary}\n${await players[0].page.evaluate(() => window.__match.standings())}`;
+        say(over);
+        // film the final standings
+        await sleep(RESULT_HOLD_MS + 2000);
+        await saveLog();
+      }
       continue;
     }
     // an agent that stopped answering must not block the table
@@ -238,7 +252,10 @@ for (const p of players) {
 }
 // let waiting agents collect GAME OVER
 await sleep(3000);
-if (!failed) await buildTimeline(out, vite);
+if (!failed) {
+  await buildTimeline(out, vite);
+  writeScript(out);
+}
 const linger = Number(process.env.MATCH_LINGER_MS ?? 60_000);
 say(failed ? `FAILED: ${failed.stack}` : `done: ${out}`);
 await sleep(linger);

@@ -20,6 +20,15 @@
     M.ready = true;
   }, 5);
 
+  // for the audience: show each player's model on the name plates instead of "You" and "Player"
+  const { seat: mySeat, labels = [] } = window.__matchLabels ?? {};
+  setInterval(() => {
+    labels.forEach((label, x) => {
+      const pill = document.querySelector(`[data-testid=seat-badge-${(x - mySeat + 4) % 4}] > div:nth-of-type(3)`)?.firstChild;
+      if (label && pill?.nodeType === Node.TEXT_NODE && ['You', 'Player'].includes(pill.data)) pill.data = label;
+    });
+  }, 250);
+
   const WIND = ['East', 'South', 'West', 'North'];
   const HONOR = ['East', 'South', 'West', 'North', 'White', 'Green', 'Red'];
   const kindText = (k) => (k >= 27 ? HONOR[k - 27] : T.kindToString(k));
@@ -99,6 +108,13 @@
     const drawnAt = choices.findIndex((c) => c.action === 'discard' && c.click[0] === handTile(drawn));
     const fallback = o.kind === 'call' ? choices.findIndex((c) => c.action === 'pass') : drawnAt >= 0 ? drawnAt : choices.length - 1;
     return { seat: me, hand: h.seq, fallback, kind: o.kind, text: lines.join('\n'), choices };
+  };
+
+  M.ended = () => window.__ronin.state.phase === 'ended';
+
+  M.standings = () => {
+    const st = window.__ronin.state;
+    return `Final standings: ${st.final.map((f) => `${f.rank}. ${st.seats[f.seat].name} ${f.score} (${f.points > 0 ? '+' : ''}${f.points})`).join(', ')}`;
   };
 
   M.result = () => {

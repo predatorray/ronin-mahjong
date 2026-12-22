@@ -5,7 +5,7 @@
  *   node tools/agent-match/timeline.mjs match-output/<name>
  */
 import { execFile } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -14,7 +14,7 @@ const run = promisify(execFile);
 const FPS = 25;
 /** how much video to keep around each event (ms) */
 const LEAD = 500;
-const HOLD = { deal: 2500, discard: 1300, riichi: 3000, win: 3500, result: 7500, default: 2200 };
+const HOLD = { deal: 2500, discard: 1300, riichi: 3000, win: 3500, result: 7500, final: 9000, default: 2200 };
 const WIND = ['East', 'South', 'West', 'North'];
 
 export async function buildTimeline(dir, vite) {
@@ -43,6 +43,7 @@ export async function buildTimeline(dir, vite) {
   const claims = {};
   let lastDeal = 0;
   let resulted = 0;
+  let finished = false;
 
   const names = (ids) => [...ids].sort(compareTiles).map(tileToString);
   for (const { ms, ev, sender } of log) {
@@ -54,14 +55,16 @@ export async function buildTimeline(dir, vite) {
     if (!wall || st.rejected.length > rejected) continue;
     const label = { hand: h.seq, round: `${WIND[st.roundWind]} ${st.kyoku}`, honba: st.honba };
     const handOf = (s) => h.hands[s].map((i) => wall[i]);
-    const player = (s) => ({ seat: s, name: match.players[s].name, model: match.players[s].model });
+    const player = (s) => ({ seat: s, name: match.players[s].name, model: match.players[s].label ?? match.players[s].model });
+
+    const dealt = (ids) => ({ tiles: names(ids), tilesFromReady: shantenOfIds(ids, 0) });
 
     if (h.deck.length && lastDeal !== h.seq) {
       lastDeal = h.seq;
       entries.push({
-        ms, ...label, action: 'deal', dealer: match.players[h.dealer].name,
+        ms, ...label, action: 'deal', dealer: match.players[h.dealer].name, scores: [...st.scores], riichiSticks: st.riichiSticks,
         dora: [kindToString(doraFromIndicator(kindOf(wall[DORA_START])))],
-        hands: match.players.map((p, s) => ({ ...player(s), tiles: names(h.hands[s].filter((i) => i < DEAL_END).map((i) => wall[i])) })),
+        hands: match.players.map((p, s) => ({ ...player(s), ...dealt(h.hands[s].filter((i) => i < DEAL_END).map((i) => wall[i])) })),
       });
     }
 
@@ -83,6 +86,8 @@ export async function buildTimeline(dir, vite) {
       out.tilesFromReady = shantenOfIds(ids, h.melds[s].length);
       if (w.length) {
         out.waits = w.map(kindToString);
+        // a player whose own discards hold a winning tile cannot win by ron
+        if (h.discards[s].some((d) => w.includes(kindOf(d.tile)))) out.furiten = true;
         // only the commentator can know this: matching tiles that are really still in the live wall
         out.winningTilesInWall = Array.from({ length: Math.max(0, liveEnd(h) - h.liveNext) }, (_, i) => wall[h.liveNext + i]).filter((t) => w.includes(kindOf(t))).length;
       }
@@ -125,6 +130,10 @@ export async function buildTimeline(dir, vite) {
         finalHands: r.hands.map((t, s) => ({ ...player(s), tiles: names(t) })),
       });
     }
+    if (st.phase === 'ended' && !finished) {
+      finished = true;
+      entries.push({ ms, ...label, action: 'final', standings: st.final.map((f) => ({ rank: f.rank, ...player(f.seat), score: f.score, points: f.points })) });
+    }
   }
   if (!entries.length) throw new Error('no finished hand in this match');
 
@@ -156,24 +165,32 @@ export async function buildTimeline(dir, vite) {
     videoLengthMs: Math.round(keep.reduce((n, [a, b]) => n + b - a, 0)),
     playedForMs: entries.at(-1).ms - start,
     notation: '1m-9m characters, 1p-9p circles, 1s-9s bamboo, 1z-4z East South West North, 5z White, 6z Green, 7z Red; 0m/0p/0s red five',
+    leadMs: LEAD,
     layout: { topLeft: match.players[0].name, topRight: match.players[1].name, bottomLeft: match.players[2].name, bottomRight: match.players[3].name },
-    players: match.players.map(({ seat, name, avatar, model }) => ({ seat, name, avatar, model })),
+    players: match.players.map(({ seat, name, avatar, model, label }) => ({ seat, name, avatar, model, label })),
     unmatchedNotes: unused.length,
     entries: entries.map(({ ms, ...e }) => ({ videoMs: Math.round(toVideo(ms)), playedMs: ms - start, ...e })),
   };
   writeFileSync(path.join(dir, 'timeline.json'), JSON.stringify(timeline, null, 1));
 
   // --- video ---
-  const [w, h2] = [match.video.width * 0.75, match.video.height * 0.75];
+  const scale = Number(process.env.MATCH_VIDEO_SCALE ?? match.videoScale ?? 0.75);
+  const [w, h2] = [match.video.width * scale, match.video.height * scale];
   const inputs = match.players.flatMap((p) => ['-i', path.join(dir, p.videoFile)]);
+  // whose view this is, in the free space above the table
+  const badge = (p) => (p.label ? `,drawtext=text='${p.name} · ${p.label}':x=${Math.round(212 * scale)}:y=${Math.round(12 * scale)}:fontsize=${Math.round(23 * scale)}:fontcolor=white:box=1:boxcolor=0x2a2430@0.92:boxborderw=${Math.round(8 * scale)}` : '');
   const views = match.players.map((p, i) => {
     // half a millisecond off, so that a cut never falls exactly on a frame
     const at = (ms) => ((ms - p.videoStart - 0.5) / 1000).toFixed(4);
     const between = keep.map(([a, b]) => `gte(t,${at(a)})*lt(t,${at(b)})`).join('+');
-    return `[${i}:v]fps=${FPS},select='${between}',setpts=N/${FPS}/TB,scale=${w}:${h2}[v${i}]`;
+    return `[${i}:v]fps=${FPS},select='${between}',setpts=N/${FPS}/TB,scale=${w}:${h2}${badge(p)}[v${i}]`;
   });
   const graph = `${views.join(';')};[v0][v1][v2][v3]xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0:shortest=1[out]`;
-  await run('ffmpeg', ['-y', '-v', 'error', ...inputs, '-filter_complex', graph, '-map', '[out]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(dir, 'match.mp4')], { maxBuffer: 1 << 26 });
+  // in a file: a full game has hundreds of cuts, too long for one argument
+  const graphFile = path.join(dir, 'cuts.ffgraph');
+  writeFileSync(graphFile, graph);
+  await run('ffmpeg', ['-y', '-v', 'error', ...inputs, '-filter_complex_script', graphFile, '-map', '[out]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(dir, 'match.mp4')], { maxBuffer: 1 << 26 });
+  rmSync(graphFile);
   console.log(`timeline: ${entries.length} entries, video ${(timeline.videoLengthMs / 1000).toFixed(0)}s from ${(timeline.playedForMs / 1000).toFixed(0)}s of play, unmatched notes: ${unused.length}`);
   return timeline;
 }

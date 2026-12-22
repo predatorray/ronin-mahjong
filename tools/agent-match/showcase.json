@@ -1,0 +1,15 @@
+{
+  "hands": 0,
+  "length": "east",
+  "decisionTimeoutSeconds": 1800,
+  "waitSeconds": 270,
+  "playerPrompt": "tools/agent-match/strong-player.md",
+  "effort": "high",
+  "videoScale": 1,
+  "players": [
+    { "avatar": "sakura", "name": "Sakura", "model": "claude-opus-5-6", "label": "Opus 5.6" },
+    { "avatar": "yuki", "name": "Yuki", "model": "claude-sonnet-5-6", "label": "Sonnet 5.6" },
+    { "avatar": "rin", "name": "Rin", "model": "claude-opus-5-5", "label": "Opus 5.5" },
+    { "avatar": "akane", "name": "Akane", "model": "claude-sonnet-5-5", "label": "Sonnet 5.5" }
+  ]
+}
