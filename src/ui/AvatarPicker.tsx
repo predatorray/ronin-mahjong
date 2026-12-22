@@ -16,7 +16,7 @@ export function AvatarPicker({
 }) {
   const { character } = useT();
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }} role="radiogroup" aria-label="character">
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1 }} role="radiogroup" aria-label="character">
       {CHARACTERS.map((base) => {
         const c = character(base.id);
         const selected = c.id === value;

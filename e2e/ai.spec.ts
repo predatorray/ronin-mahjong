@@ -1,10 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { autoPlay, injectHooks } from './helpers';
+import { autoPlay, injectHooks, setSeat } from './helpers';
 
-async function setupAiSeat(page: import('@playwright/test').Page, option: string) {
+async function setupAiSeat(page: import('@playwright/test').Page, provider: 'openai' | 'anthropic') {
   await page.goto('/#/local?test=1&botDelay=0');
-  await page.getByTestId('seat-card-1').getByRole('combobox').first().click();
-  await page.getByRole('option', { name: option }).click();
+  await setSeat(page, 1, 'ai', provider);
 }
 
 test.describe('AI agents in the browser', () => {
@@ -32,8 +31,8 @@ test.describe('AI agents in the browser', () => {
       });
     });
     await injectHooks(page, { settings: { ai: { anthropicKey: 'sk-ant-e2e' } as never } });
-    await setupAiSeat(page, 'AI · Anthropic');
-    await expect(page.getByTestId('seat-card-1')).toContainText('AI · anthropic');
+    await setupAiSeat(page, 'anthropic');
+    await expect(page.getByTestId('seat-card-1')).toContainText('AI · Anthropic');
     await page.getByTestId('lobby-start').click();
     await autoPlay(page, () => page.getByTestId('result-dialog').isVisible(), 200_000);
     expect(bodies.length).toBeGreaterThan(0);
@@ -52,7 +51,7 @@ test.describe('AI agents in the browser', () => {
       await route.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { message: 'Incorrect API key provided' } }) });
     });
     await injectHooks(page, { settings: { ai: { openaiKey: 'sk-bad', openaiModel: 'gpt-5-mini' } as never } });
-    await setupAiSeat(page, 'AI · OpenAI');
+    await setupAiSeat(page, 'openai');
     await page.getByTestId('lobby-start').click();
     await autoPlay(page, async () => calls > 0 && (await page.getByText(/AI seat 2/).isVisible()), 120_000);
     // the hand keeps going on the fallback bot

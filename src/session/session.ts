@@ -52,6 +52,8 @@ export class GameSession {
   private seatedOnce = false;
   private seatsInFlight: { json: string; at: number } | null = null;
   private closed = false;
+  /** peers the host removed from the lobby: not seated again until they reconnect */
+  private removed = new Set<string>();
   private readonly test?: TestHooks;
 
   private constructor(
@@ -174,6 +176,31 @@ export class GameSession {
     return this.setSeats(seats);
   }
 
+  /** Host: put a bot in every empty seat. */
+  fillWithBots(level: BotLevel = 'normal') {
+    const seats = this.state.lobbySeats.slice();
+    const used = new Set(seats.filter(Boolean).map((s) => s!.avatar));
+    for (let i = 0; i < seats.length; i++) {
+      if (seats[i]) continue;
+      const avatar = (CHARACTERS.find((c) => !used.has(c.id)) ?? CHARACTERS[0]).id;
+      used.add(avatar);
+      seats[i] = this.botSeat(avatar, level);
+    }
+    return this.setSeats(seats);
+  }
+
+  /** Host: set the strength of all bots at once. */
+  setBotLevel(level: BotLevel) {
+    return this.setSeats(this.state.lobbySeats.map((s) => (s?.kind === 'bot' ? { ...s, botLevel: level } : s)));
+  }
+
+  /** Host: take a player's seat away and keep it open for somebody else. */
+  removePlayer(i: number) {
+    const s = this.state.lobbySeats[i];
+    if (s?.kind === 'human' && s.controller !== this.peer) this.removed.add(s.controller);
+    return this.setSeat(i, null);
+  }
+
   setRules(rules: Settings['rules']) {
     return this.publish({ t: 'rules', peer: this.peer, rules });
   }
@@ -247,12 +274,14 @@ export class GameSession {
       if (peer === this.peer) continue;
       const seatIdx = seats.findIndex((s) => s?.kind === 'human' && s.controller === peer);
       if (!info.present) {
+        this.removed.delete(peer);
         if (seatIdx >= 0) {
           seats[seatIdx] = null;
           changed = true;
         }
         continue;
       }
+      if (this.removed.has(peer)) continue;
       if (seatIdx < 0) {
         const free = seats.findIndex((s) => s === null);
         if (free >= 0) {

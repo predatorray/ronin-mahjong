@@ -40,6 +40,21 @@ export async function startLocal(page: Page, o: LocalOptions = {}) {
   }
 }
 
+/** Host: choose who sits in a seat, through the seat dialog. */
+export async function setSeat(page: Page, seat: number, kind: 'bot' | 'ai' | 'open', option?: string) {
+  await page.getByTestId(`seat-card-${seat}`).click();
+  const kindButton = page.getByTestId(`seat-kind-${kind}`);
+  await kindButton.click();
+  await expect(kindButton).toHaveAttribute('aria-checked', 'true');
+  if (option) {
+    const b = page.getByTestId(`${kind === 'ai' ? 'seat-provider' : 'seat-level'}-${option}`);
+    await b.click();
+    await expect(b).toHaveAttribute('aria-checked', 'true');
+  }
+  await page.getByTestId('seat-done').click();
+  await expect(page.getByTestId('seat-dialog')).toHaveCount(0);
+}
+
 export const turnBar = (page: Page) => page.locator('[data-testid=action-bar][data-kind=turn]');
 export const callBar = (page: Page) => page.locator('[data-testid=action-bar][data-kind=call]');
 

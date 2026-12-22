@@ -50,6 +50,25 @@ describe('settings', () => {
 });
 
 describe('GameSession (local)', () => {
+  it('fills empty seats with distinct bots and changes the strength of all bots', async () => {
+    const s = GameSession.local(settings({ avatar: 'rin' }));
+    await waitFor(() => s.canStart());
+    await s.setSeat(1, null);
+    await s.setSeat(2, s.aiSeat('mei', 'openai', 'm'));
+    await s.setSeat(3, null);
+    await waitFor(() => s.state.lobbySeats.filter(Boolean).length === 2);
+    await s.fillWithBots('hard');
+    await waitFor(() => s.canStart());
+    const seats = s.state.lobbySeats.map((x) => x!);
+    expect(seats.map((x) => x.kind)).toEqual(['human', 'bot', 'ai', 'bot']);
+    expect(seats[1].botLevel).toBe('hard');
+    expect(new Set(seats.map((x) => x.avatar)).size).toBe(4);
+    await s.setBotLevel('easy');
+    await waitFor(() => s.state.lobbySeats[3]!.botLevel === 'easy');
+    expect(s.state.lobbySeats.map((x) => x!.botLevel)).toEqual([undefined, 'easy', undefined, 'easy']);
+    s.close();
+  });
+
   it('seats the player with three bots, starts, prompts the human and finishes a hand', async () => {
     const wall = buildDeck({ hands: ['123m456m789m23p55s', '13579m13579p135s', '2468m2468p2468s1z', '13579s11223344z'], live: '7z', dora: '7s' });
     const s = GameSession.local(settings({ name: 'Me', avatar: 'rin' }), { rig: { 1: wall }, bots: 'tsumogiri' });
