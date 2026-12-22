@@ -5,6 +5,7 @@
  */
 import { createContext, memo, useContext } from 'react';
 import { TileId, isRed, kindOf, numberOf, suitOf } from '../../engine/tiles';
+import { Bonus, useBonus } from './bonus';
 
 export type TileStyle = 'regular' | 'black';
 
@@ -50,6 +51,21 @@ export function tileLabel(tile: TileId): string {
 
 const layer = { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' } as const;
 
+const GOLD = '#ffb300';
+const RED = '#e8202e';
+
+/** Frame and tint over the face, sized in container units: gold for dora, red for red fives. */
+function bonusStyle(bonus: Bonus) {
+  const frame = bonus === 'red' ? RED : GOLD;
+  const glow = bonus === 'dora' ? GOLD : RED;
+  return {
+    ...layer,
+    borderRadius: '13cqw',
+    boxShadow: `inset 0 0 0 max(1.5px, 7cqw) ${frame}, inset 0 0 28cqw 6cqw ${glow}99`,
+    background: `${glow}1f`,
+  };
+}
+
 export const TileFace = memo(function TileFace({
   tile,
   back,
@@ -61,12 +77,14 @@ export const TileFace = memo(function TileFace({
 }) {
   const style = useContext(TileStyleContext);
   const hidden = back || tile === undefined;
+  const bonus = useBonus(hidden ? undefined : tile);
   return (
     <span
       role="img"
       aria-label={hidden ? 'hidden tile' : tileLabel(tile)}
       data-tile-style={style}
       data-face={hidden ? 'Back' : tileAssetName(tile)}
+      data-bonus={bonus}
       style={{ position: 'relative', display: 'block', width: '100%', height: '100%', containerType: 'size' }}
     >
       {/* hidden tiles always use the red back: the black set's dark back would look like a blank Haku */}
@@ -79,6 +97,7 @@ export const TileFace = memo(function TileFace({
           style={{ ...layer, inset: undefined, left: '10%', top: '10%', width: '80%', height: '80%' }}
         />
       )}
+      {bonus && <span style={bonusStyle(bonus)} />}
       {!hidden && showLabel && (
         <span
           style={{

@@ -11,7 +11,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import { GameSession } from '../../session/session';
 import { Settings } from '../../session/settings';
 import { HandState, MatchState, MeldState, SEATS, Seat } from '../../game/types';
-import { liveRemaining } from '../../game/helpers';
+import { knownDoraIndicators, liveRemaining } from '../../game/helpers';
 import { TileId, compareTiles } from '../../engine/tiles';
 import { useSession } from '../hooks';
 import { ModelDownload } from '../ModelDownload';
@@ -19,6 +19,7 @@ import { Avatar } from '../avatars/Avatar';
 import { Expression } from '../avatars/characters';
 import { preloadVoices, speak } from '../voice';
 import { CallCutIn } from './CallCutIn';
+import { BonusProvider, NoBonus } from '../tiles/bonus';
 import { InPlane, Tile } from './Tile';
 import { useT } from '../i18n';
 import { ActionBar } from './ActionBar';
@@ -158,116 +159,118 @@ export function Table({
   const planeTop = H - handH - 8 - P;
 
   return (
-    <Box sx={{ position: 'fixed', inset: 0, overflow: 'hidden', background: ROOM_BG, userSelect: 'none' }}>
-      <Box
-        data-testid="table"
-        data-step={h.step}
-        data-hand={h.seq}
-        // the eye is level with the near edge of the cloth, which is what computeLayout assumes
-        sx={{ position: 'absolute', inset: 0, perspective: `${P * 2.4}px`, perspectiveOrigin: `50% ${planeTop + P}px` }}
-      >
-        {/* the cloth, seen in perspective */}
+    <BonusProvider indicators={knownDoraIndicators(h)} redFives={st.rules.redFives}>
+      <Box sx={{ position: 'fixed', inset: 0, overflow: 'hidden', background: ROOM_BG, userSelect: 'none' }}>
         <Box
-          sx={{
-            position: 'absolute',
-            left: planeLeft,
-            top: planeTop,
-            width: P,
-            height: P,
-            transform: `rotateX(${tilt}deg)`,
-            transformOrigin: '50% 100%',
-            ...P3D,
-            background: PLANE_BG,
-            borderRadius: `${P * 0.03}px`,
-            boxShadow: `inset 0 0 0 ${P * 0.012}px #e7a6b7, inset 0 0 0 ${P * 0.018}px #b98a4e, inset 0 0 0 ${P * 0.024}px #6f4b8b, 0 ${P * 0.02}px ${P * 0.05}px rgba(80,20,40,.35)`,
-          }}
+          data-testid="table"
+          data-step={h.step}
+          data-hand={h.seq}
+          // the eye is level with the near edge of the cloth, which is what computeLayout assumes
+          sx={{ position: 'absolute', inset: 0, perspective: `${P * 2.4}px`, perspectiveOrigin: `50% ${planeTop + P}px` }}
         >
-          <InPlane.Provider value>
-            {order.map((seat, r) => (
-              <Box key={seat} sx={{ position: 'absolute', inset: 0, transform: `rotate(${ROT[r]}deg)`, pointerEvents: 'none', ...P3D }}>
-                <PlaneArea session={session} seat={seat} rel={r} P={P} C={C} labels={settings.showTileLabels} />
-              </Box>
-            ))}
-          </InPlane.Provider>
-          <CenterPanel st={st} h={h} order={order} me={me} C={C} P={P} />
+          {/* the cloth, seen in perspective */}
+          <Box
+            sx={{
+              position: 'absolute',
+              left: planeLeft,
+              top: planeTop,
+              width: P,
+              height: P,
+              transform: `rotateX(${tilt}deg)`,
+              transformOrigin: '50% 100%',
+              ...P3D,
+              background: PLANE_BG,
+              borderRadius: `${P * 0.03}px`,
+              boxShadow: `inset 0 0 0 ${P * 0.012}px #e7a6b7, inset 0 0 0 ${P * 0.018}px #b98a4e, inset 0 0 0 ${P * 0.024}px #6f4b8b, 0 ${P * 0.02}px ${P * 0.05}px rgba(80,20,40,.35)`,
+            }}
+          >
+            <InPlane.Provider value>
+              {order.map((seat, r) => (
+                <Box key={seat} sx={{ position: 'absolute', inset: 0, transform: `rotate(${ROT[r]}deg)`, pointerEvents: 'none', ...P3D }}>
+                  <PlaneArea session={session} seat={seat} rel={r} P={P} C={C} labels={settings.showTileLabels} />
+                </Box>
+              ))}
+            </InPlane.Provider>
+            <CenterPanel st={st} h={h} order={order} me={me} C={C} P={P} />
+          </Box>
         </Box>
-      </Box>
 
-      <OwnHand session={session} seat={me} L={L} riichiMode={riichiMode} onRiichiDone={() => setRiichiMode(false)} labels={settings.showTileLabels} />
-      {order.map((seat, r) => (
-        <PlayerPlate key={seat} session={session} seat={seat} rel={r} L={L} />
-      ))}
-      <InfoBox st={st} h={h} L={L} />
-      {session.usesBuiltinModel() && (
-        <Box
-          sx={{
-            position: 'absolute',
-            // beside the player plates, clear of the cloth
-            ...(L.portrait ? { top: 128, left: '50%', transform: 'translateX(-50%)', width: 190 } : { top: 62, right: 12, width: 210 }),
-            zIndex: 5,
-            '& > *': { p: 1.25, borderRadius: 1.5, background: 'rgba(25,20,30,.92)', border: '1px solid #8c7350', color: '#fff' },
-          }}
-        >
-          <ModelDownload />
-        </Box>
-      )}
-      <CallCutIn bubbles={session.bubbles} order={order} S={Math.min(W, H)} />
+        <OwnHand session={session} seat={me} L={L} riichiMode={riichiMode} onRiichiDone={() => setRiichiMode(false)} labels={settings.showTileLabels} />
+        {order.map((seat, r) => (
+          <PlayerPlate key={seat} session={session} seat={seat} rel={r} L={L} />
+        ))}
+        <InfoBox st={st} h={h} L={L} />
+        {session.usesBuiltinModel() && (
+          <Box
+            sx={{
+              position: 'absolute',
+              // beside the player plates, clear of the cloth
+              ...(L.portrait ? { top: 128, left: '50%', transform: 'translateX(-50%)', width: 190 } : { top: 62, right: 12, width: 210 }),
+              zIndex: 5,
+              '& > *': { p: 1.25, borderRadius: 1.5, background: 'rgba(25,20,30,.92)', border: '1px solid #8c7350', color: '#fff' },
+            }}
+          >
+            <ModelDownload />
+          </Box>
+        )}
+        <CallCutIn bubbles={session.bubbles} order={order} S={Math.min(W, H)} />
 
-      <Box sx={{ position: 'absolute', top: 10, right: 12, display: 'flex', gap: 1, zIndex: 6 }}>
-        <Tooltip title={t('table.log')}>
-          <IconButton onClick={() => setShowLog((x) => !x)} aria-label="game log" sx={darkButton}>
-            <ListAltIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        {onOpenSettings && (
-          <Tooltip title={t('common.settings')}>
-            <IconButton onClick={onOpenSettings} aria-label="settings" sx={darkButton}>
-              <SettingsIcon fontSize="small" />
+        <Box sx={{ position: 'absolute', top: 10, right: 12, display: 'flex', gap: 1, zIndex: 6 }}>
+          <Tooltip title={t('table.log')}>
+            <IconButton onClick={() => setShowLog((x) => !x)} aria-label="game log" sx={darkButton}>
+              <ListAltIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-        )}
-        <Tooltip title={t('table.leave')}>
-          <IconButton onClick={onLeave} aria-label="leave game" sx={darkButton}>
-            <LogoutIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-      </Box>
-      {showLog && (
-        <Box
-          data-testid="game-log"
-          sx={{
-            position: 'absolute',
-            top: 62,
-            right: 12,
-            width: 280,
-            maxHeight: H * 0.4,
-            overflow: 'auto',
-            bgcolor: 'rgba(25,20,30,.88)',
-            border: '1px solid #8c7350',
-            borderRadius: 1,
-            p: 1,
-            fontSize: 12,
-            zIndex: 6,
-          }}
-        >
-          {h.log.slice(-60).map((l, i) => (
-            <div key={i}>{l}</div>
-          ))}
+          {onOpenSettings && (
+            <Tooltip title={t('common.settings')}>
+              <IconButton onClick={onOpenSettings} aria-label="settings" sx={darkButton}>
+                <SettingsIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
+          <Tooltip title={t('table.leave')}>
+            <IconButton onClick={onLeave} aria-label="leave game" sx={darkButton}>
+              <LogoutIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
         </Box>
-      )}
+        {showLog && (
+          <Box
+            data-testid="game-log"
+            sx={{
+              position: 'absolute',
+              top: 62,
+              right: 12,
+              width: 280,
+              maxHeight: H * 0.4,
+              overflow: 'auto',
+              bgcolor: 'rgba(25,20,30,.88)',
+              border: '1px solid #8c7350',
+              borderRadius: 1,
+              p: 1,
+              fontSize: 12,
+              zIndex: 6,
+            }}
+          >
+            {h.log.slice(-60).map((l, i) => (
+              <div key={i}>{l}</div>
+            ))}
+          </Box>
+        )}
 
-      <ActionBar
-        session={session}
-        seat={me}
-        prompt={prompt}
-        riichiMode={riichiMode}
-        setRiichiMode={setRiichiMode}
-        S={Math.min(W, H * 1.3)}
-        bottom={handH + 6}
-      />
-      {h.step === 'result' && h.result && <ResultDialog session={session} result={h.result} />}
-      {st.phase === 'ended' && st.final && <FinalDialog session={session} onLeave={onLeave} />}
-    </Box>
+        <ActionBar
+          session={session}
+          seat={me}
+          prompt={prompt}
+          riichiMode={riichiMode}
+          setRiichiMode={setRiichiMode}
+          S={Math.min(W, H * 1.3)}
+          bottom={handH + 6}
+        />
+        {h.step === 'result' && h.result && <ResultDialog session={session} result={h.result} />}
+        {st.phase === 'ended' && st.final && <FinalDialog session={session} onLeave={onLeave} />}
+      </Box>
+    </BonusProvider>
   );
 }
 
@@ -609,9 +612,11 @@ function InfoBox({ st, h, L }: { st: MatchState; h: HandState; L: Layout }) {
         {t(st.rules.length === 'east' ? 'table.rulesEast' : 'table.rulesHanchan')}
       </Typography>
       <Box sx={{ display: 'flex', gap: '3px', my: 0.5 }} data-testid="dora">
-        {indicators.map((tile, i) => (
-          <Tile key={i} w={dw} tile={tile} back={tile === undefined} />
-        ))}
+        <NoBonus>
+          {indicators.map((tile, i) => (
+            <Tile key={i} w={dw} tile={tile} back={tile === undefined} />
+          ))}
+        </NoBonus>
       </Box>
       <Box data-testid="counters" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 13, mt: 0.75 }}>
         <Tooltip title={t('table.riichiSticks')}>

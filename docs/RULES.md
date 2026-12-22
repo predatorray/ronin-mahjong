@@ -37,6 +37,8 @@ changed in the lobby (`RuleConfig` in `src/engine/rules.ts`).
 * After riichi you must discard what you draw. A closed kan is allowed only with the drawn tile and
   only if it does not change your waits.
 * Ura dora (and kan ura) count only for riichi winners.
+* The table frames tiles worth bonus han: gold for dora, red for red fives, gold with a red glow for a
+  red five that is also dora. The indicators themselves are not framed.
 
 ## Furiten
 
