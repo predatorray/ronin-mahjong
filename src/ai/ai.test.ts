@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AiDecider } from './agent';
 import { buildCallPrompt, buildTurnPrompt, parseDecision } from './prompt';
+import { BuiltinModel } from './builtinModel';
 import { AnthropicProvider, LanguageModelProvider, LlmProvider, OpenAIProvider } from './providers';
 import { createSim, waitFor } from '../test-support/sim';
 import { getSeatOptions } from '../game/actions';
@@ -17,9 +18,9 @@ class FakeProvider implements LlmProvider {
 
 describe('parseDecision', () => {
   it('accepts strict JSON, JSON inside prose, and bare numbers', () => {
-    expect(parseDecision('{"choice":2,"comment":"hi"}', 3)).toEqual({ index: 1, comment: 'hi' });
-    expect(parseDecision('Sure! {"choice": 3, "comment": "go"} done', 3)).toEqual({ index: 2, comment: 'go' });
-    expect(parseDecision('I pick 1', 3)).toEqual({ index: 0, comment: '' });
+    expect(parseDecision('{"choice":2,"comment":"hi"}', 3)).toBe(1);
+    expect(parseDecision('Sure! {"choice": 3, "comment": "go"} done', 3)).toBe(2);
+    expect(parseDecision('I pick 1', 3)).toBe(0);
   });
   it('rejects out-of-range and garbage', () => {
     expect(parseDecision('{"choice":0}', 3)).toBeNull();
@@ -38,19 +39,17 @@ describe('prompts and the AI decider in a real game', () => {
     };
     const fake = new FakeProvider((user) => {
       const n = (user.match(/^\d+\. /gm) ?? []).length;
-      return JSON.stringify({ choice: 1 + Math.floor(rand() * n), comment: 'ok' });
+      return JSON.stringify({ choice: 1 + Math.floor(rand() * n) });
     });
-    const comments: string[] = [];
     const sim = createSim({
       rules: { length: 'east' },
-      deciders: (seat) => (seat % 2 === 0 ? new AiDecider(fake, 'test persona', { comment: (_s, t) => comments.push(t) }) : undefined),
+      deciders: (seat) => (seat % 2 === 0 ? new AiDecider(fake, 'test persona') : undefined),
     });
     await sim.start();
     await waitFor(() => sim.host.state.phase === 'ended', 150_000);
     expect(fake.calls.length).toBeGreaterThan(20);
     expect(fake.calls[0].system).toContain('test persona');
     expect(fake.calls.some((c) => /Discard \dm|Discard \dp|Discard \ds|Discard \dz/.test(c.user))).toBe(true);
-    expect(comments.length).toBeGreaterThan(0);
     const bad = sim.host.state.rejected.filter((r) => /bad|no yaku|invalid|kuikae/.test(r.reason));
     expect(bad).toEqual([]);
     sim.close();
@@ -63,13 +62,30 @@ describe('prompts and the AI decider in a real game', () => {
     const garbage = new FakeProvider(() => 'I like turtles');
     const errors: unknown[] = [];
     const a = new AiDecider(failing, 'p', { error: (_s, e) => errors.push(e) });
-    const b = new AiDecider(garbage, 'p');
+    const garbageErrors: unknown[] = [];
+    const b = new AiDecider(garbage, 'p', { error: (_s, e) => garbageErrors.push(e) });
     const sim = createSim({ rules: { length: 'east' }, deciders: (seat) => (seat === 0 ? a : seat === 1 ? b : undefined) });
     await sim.start();
     await waitFor(() => sim.host.state.history.length >= 1, 60_000);
     expect(a.stats.failures).toBeGreaterThan(0);
     expect(b.stats.failures).toBe(b.stats.calls);
     expect(errors.length).toBe(a.stats.failures);
+    // the player sees these errors: the model's own words stay out of them
+    expect(garbageErrors.length).toBeGreaterThan(0);
+    expect(garbageErrors.join()).not.toContain('turtles');
+    sim.close();
+  }, 90_000);
+
+  it('lets the bot play, without errors, while the model is not ready', async () => {
+    const provider = Object.assign(new FakeProvider(() => '{"choice":1}'), { preparing: async () => true });
+    const errors: unknown[] = [];
+    const ai = new AiDecider(provider, 'p', { error: (_s, e) => errors.push(e) });
+    const sim = createSim({ rules: { length: 'east' }, deciders: (seat) => (seat === 0 ? ai : undefined) });
+    await sim.start();
+    await waitFor(() => sim.host.state.history.length >= 1, 60_000);
+    expect(provider.calls).toEqual([]);
+    expect(errors).toEqual([]);
+    expect(ai.stats).toEqual({ calls: 0, failures: 0 });
     sim.close();
   }, 90_000);
 
@@ -178,5 +194,120 @@ describe('providers send the right requests', () => {
   it('LanguageModel: missing API rejects', async () => {
     vi.stubGlobal('LanguageModel', undefined);
     await expect(new LanguageModelProvider().complete({ system: 's', user: 'u' })).rejects.toThrow(/not available/);
+  });
+
+  it('LanguageModel: an abort stops waiting for a slow session, and a failed session is created again', async () => {
+    const session = { prompt: async () => '{"choice":1}' };
+    let created = 0;
+    let finish: (s: typeof session) => void = () => {};
+    vi.stubGlobal('LanguageModel', {
+      availability: async () => 'available',
+      create: () => {
+        created++;
+        if (created === 1) return Promise.reject(new Error('no memory'));
+        return new Promise((r) => (finish = r));
+      },
+    });
+    const p = new LanguageModelProvider(new BuiltinModel());
+    await expect(p.complete({ system: 's', user: 'u' })).rejects.toThrow('no memory');
+    const c = new AbortController();
+    const slow = p.complete({ system: 's', user: 'u', signal: c.signal });
+    c.abort();
+    await expect(slow).rejects.toThrow(/abort/i);
+    // the session went on loading and serves the next request
+    finish(session);
+    expect(await p.complete({ system: 's', user: 'u' })).toBe('{"choice":1}');
+    expect(created).toBe(2);
+  });
+});
+
+describe('built-in model download', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** A browser whose model download is driven by the test */
+  function fakeBrowser(availability: string) {
+    const target = new EventTarget();
+    const browser = {
+      availability,
+      created: 0,
+      progress: (loaded: number, total = 1) => target.dispatchEvent(Object.assign(new Event('downloadprogress'), { loaded, total })),
+      finish: () => {},
+      fail: (_e: Error) => {},
+    };
+    vi.stubGlobal('LanguageModel', {
+      availability: async () => browser.availability,
+      create: (o: { monitor?: (m: EventTarget) => void }) => {
+        browser.created++;
+        o.monitor?.(target);
+        return new Promise((resolve, reject) => {
+          browser.finish = () => {
+            browser.availability = 'available';
+            resolve({ prompt: async () => '', destroy: () => {} });
+          };
+          browser.fail = reject;
+        });
+      },
+    });
+    return browser;
+  }
+
+  it('reports progress, then unpacking, then ready; clicks share one download', async () => {
+    const browser = fakeBrowser('downloadable');
+    const m = new BuiltinModel();
+    const seen: string[] = [];
+    m.subscribe(() => seen.push(`${m.getState().status} ${m.getState().percent}`));
+    expect(await m.refresh()).toBe('downloadable');
+    expect(await m.needsDownload()).toBe(true);
+    const done = m.download();
+    void m.download();
+    await waitFor(() => browser.created > 0);
+    browser.progress(0);
+    browser.progress(0.424);
+    browser.progress(0.426);
+    browser.progress(3, 4);
+    // a refresh does not disturb the progress
+    expect(await m.needsDownload()).toBe(true);
+    browser.progress(1);
+    browser.finish();
+    await done;
+    expect(seen).toEqual(['downloadable null', 'downloading null', 'downloading 0', 'downloading 42', 'downloading 75', 'preparing null', 'available null']);
+    expect(browser.created).toBe(1);
+    expect(await m.needsDownload()).toBe(false);
+  });
+
+  it('a failed download stays visible and can be retried', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const browser = fakeBrowser('downloadable');
+    const m = new BuiltinModel();
+    const first = m.download();
+    await waitFor(() => browser.created === 1);
+    browser.fail(new Error('offline'));
+    await first;
+    expect(await m.refresh()).toBe('failed');
+    const second = m.download();
+    await waitFor(() => browser.created === 2);
+    browser.finish();
+    await second;
+    expect(m.getState().status).toBe('available');
+  });
+
+  it('notices a download that finishes in another tab', async () => {
+    const browser = fakeBrowser('downloading');
+    const m = new BuiltinModel();
+    expect(await m.refresh()).toBe('downloadingElsewhere');
+    browser.availability = 'available';
+    expect(await m.needsDownload()).toBe(false);
+  });
+
+  it('has nothing to download when the browser or device cannot run the model', async () => {
+    const browser = fakeBrowser('unavailable');
+    const m = new BuiltinModel();
+    await m.download();
+    expect(m.getState().status).toBe('unavailable');
+    expect(await m.needsDownload()).toBe(false);
+    expect(browser.created).toBe(0);
+    vi.stubGlobal('LanguageModel', undefined);
+    await m.download();
+    expect(m.getState().status).toBe('unsupported');
   });
 });

@@ -14,6 +14,7 @@ import { HandState, MatchState, MeldState, SEATS, Seat } from '../../game/types'
 import { liveRemaining } from '../../game/helpers';
 import { TileId, compareTiles } from '../../engine/tiles';
 import { useSession } from '../hooks';
+import { ModelDownload } from '../ModelDownload';
 import { Avatar } from '../avatars/Avatar';
 import { Expression } from '../avatars/characters';
 import { preloadVoices, speak } from '../voice';
@@ -197,6 +198,19 @@ export function Table({
         <PlayerPlate key={seat} session={session} seat={seat} rel={r} L={L} />
       ))}
       <InfoBox st={st} h={h} L={L} />
+      {session.usesBuiltinModel() && (
+        <Box
+          sx={{
+            position: 'absolute',
+            // beside the player plates, clear of the cloth
+            ...(L.portrait ? { top: 128, left: '50%', transform: 'translateX(-50%)', width: 190 } : { top: 62, right: 12, width: 210 }),
+            zIndex: 5,
+            '& > *': { p: 1.25, borderRadius: 1.5, background: 'rgba(25,20,30,.92)', border: '1px solid #8c7350', color: '#fff' },
+          }}
+        >
+          <ModelDownload />
+        </Box>
+      )}
       <CallCutIn bubbles={session.bubbles} order={order} S={Math.min(W, H)} />
 
       <Box sx={{ position: 'absolute', top: 10, right: 12, display: 'flex', gap: 1, zIndex: 6 }}>

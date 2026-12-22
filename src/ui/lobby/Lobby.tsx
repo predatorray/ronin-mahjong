@@ -18,6 +18,7 @@ import { GameSession } from '../../session/session';
 import { Settings } from '../../session/settings';
 import { SeatInfo } from '../../game/types';
 import { useT } from '../i18n';
+import { ModelDownload } from '../ModelDownload';
 import { ChoiceRow, Portrait } from '../widgets';
 import { CREAM, GOLD, PLANE_BG, WIND_KANJI, darkButton, lacquer } from '../skin';
 import { SeatDialog, missingKey } from './SeatDialog';
@@ -191,6 +192,8 @@ export function Lobby({
               {t('lobby.missingKey')}
             </Alert>
           )}
+
+          {session.usesBuiltinModel() && <ModelDownload />}
 
           {host ? (
             <Stack spacing={1.25}>

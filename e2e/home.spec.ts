@@ -22,7 +22,7 @@ test.describe('home, profile and settings', () => {
     await page.goto('/');
     await page.getByTestId('open-settings').click();
     await page.getByTestId('settings-ai-tab').click();
-    await expect(page.getByTestId('lm-status')).toContainText(/LanguageModel \/ Prompt API\): (unsupported|unavailable|downloadable|downloading|available)/);
+    await expect(page.getByTestId('lm-status')).toContainText(/LanguageModel \/ Prompt API\): (not supported by this browser|not available on this device|not downloaded yet|downloading|ready)/);
     await page.getByTestId('anthropic-key').fill('sk-ant-test');
     await page.getByTestId('settings-save').click();
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('ronin-settings-v1') ?? '{}'));

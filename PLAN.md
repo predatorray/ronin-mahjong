@@ -204,4 +204,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
   hand, thick tiles (depth edge in `Tile.tsx`), dark centre panel (winds, dealer red, turn blue),
   info box (dora, riichi/honba sticks), hexagon player plates, icon buttons, restyled call buttons.
   Portrait phones stack the plates above the table. 100 unit + 24 e2e green.
-
+- S6 (2026-12-22): AI agents no longer return or show a comment (small models put their reasoning in the
+  speech bubble); bubbles are call lines only. The built-in model's download is tracked in
+  `src/ai/builtinModel.ts` and shown in the seat dialog, lobby, settings and table (`ModelDownload.tsx`);
+  the hard bot plays the seat meanwhile.

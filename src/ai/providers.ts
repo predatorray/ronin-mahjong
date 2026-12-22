@@ -3,6 +3,7 @@
  *  - languageModel: Chrome's built-in Prompt API (`LanguageModel` global, on-device, free)
  *  - openai / anthropic: user-supplied API key, sent directly from the browser
  */
+import { BuiltinModel, LANGUAGE_MODEL_IO, LanguageModelSession, builtinModel, getLanguageModel } from './builtinModel';
 import { DECISION_SCHEMA } from './prompt';
 
 export interface LlmRequest {
@@ -13,60 +14,26 @@ export interface LlmRequest {
 
 export interface LlmProvider {
   readonly id: string;
+  /** true while the model cannot answer yet and nothing is wrong: a bot plays meanwhile */
+  preparing?(): Promise<boolean>;
   complete(req: LlmRequest): Promise<string>;
 }
 
 // --- Chrome Prompt API ------------------------------------------------------
-
-interface LanguageModelSession {
-  prompt(input: string, opts?: { responseConstraint?: unknown; signal?: AbortSignal }): Promise<string>;
-  clone?(opts?: { signal?: AbortSignal }): Promise<LanguageModelSession>;
-  destroy?(): void;
-}
-
-interface LanguageModelStatic {
-  availability(opts?: unknown): Promise<'unavailable' | 'downloadable' | 'downloading' | 'available' | string>;
-  create(opts?: {
-    initialPrompts?: { role: 'system' | 'user' | 'assistant'; content: string }[];
-    expectedInputs?: { type: string; languages?: string[] }[];
-    expectedOutputs?: { type: string; languages?: string[] }[];
-    monitor?: (m: EventTarget) => void;
-    signal?: AbortSignal;
-  }): Promise<LanguageModelSession>;
-}
-
-export function getLanguageModel(): LanguageModelStatic | null {
-  const g = globalThis as unknown as { LanguageModel?: LanguageModelStatic };
-  return g.LanguageModel ?? null;
-}
-
-export async function languageModelAvailability(): Promise<string> {
-  const lm = getLanguageModel();
-  if (!lm) return 'unsupported';
-  try {
-    return await lm.availability({ expectedInputs: [{ type: 'text', languages: ['en'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] });
-  } catch {
-    return 'unavailable';
-  }
-}
 
 export class LanguageModelProvider implements LlmProvider {
   readonly id = 'languageModel';
   private base: Promise<LanguageModelSession> | null = null;
   private system = '';
 
+  constructor(private readonly model: BuiltinModel = builtinModel) {}
+
+  preparing(): Promise<boolean> {
+    return this.model.needsDownload();
+  }
+
   async complete(req: LlmRequest): Promise<string> {
-    const lm = getLanguageModel();
-    if (!lm) throw new Error('LanguageModel API is not available in this browser');
-    if (!this.base || this.system !== req.system) {
-      this.system = req.system;
-      this.base = lm.create({
-        initialPrompts: [{ role: 'system', content: req.system }],
-        expectedInputs: [{ type: 'text', languages: ['en'] }],
-        expectedOutputs: [{ type: 'text', languages: ['en'] }],
-      });
-    }
-    const base = await this.base;
+    const base = await abortable(this.session(req.system), req.signal);
     const session = base.clone ? await base.clone({ signal: req.signal }) : base;
     try {
       return await session.prompt(req.user, { responseConstraint: DECISION_SCHEMA, signal: req.signal });
@@ -74,6 +41,31 @@ export class LanguageModelProvider implements LlmProvider {
       if (session !== base) session.destroy?.();
     }
   }
+
+  private session(system: string): Promise<LanguageModelSession> {
+    if (this.base && this.system === system) return this.base;
+    const lm = getLanguageModel();
+    if (!lm) return Promise.reject(new Error('LanguageModel API is not available in this browser'));
+    this.system = system;
+    const base = lm.create({ initialPrompts: [{ role: 'system', content: system }], ...LANGUAGE_MODEL_IO });
+    this.base = base;
+    base.catch(() => {
+      // try again next time
+      if (this.base === base) this.base = null;
+    });
+    return base;
+  }
+}
+
+/** Stop waiting when the signal aborts; the work itself goes on (e.g. loading the model into memory). */
+function abortable<T>(work: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return work;
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    if (signal.aborted) abort();
+    signal.addEventListener('abort', abort, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+  });
 }
 
 // --- OpenAI -----------------------------------------------------------------

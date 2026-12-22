@@ -5,15 +5,14 @@ import { buildCallPrompt, buildTurnPrompt, parseDecision } from './prompt';
 import type { LlmProvider } from './providers';
 
 export interface AiEvents {
-  /** an in-character comment from the model */
-  comment?: (seat: number, text: string) => void;
   /** the provider failed; the bot fallback was used */
   error?: (seat: number, err: unknown) => void;
 }
 
 /**
  * Decider backed by a language model. Every decision is a numbered multiple choice over legal actions;
- * invalid replies, timeouts and provider errors fall back to the rule-based bot.
+ * invalid replies, timeouts and provider errors fall back to the rule-based bot, which also plays while
+ * the model is still being downloaded.
  */
 export class AiDecider implements Decider {
   private readonly fallback: BotDecider;
@@ -39,9 +38,10 @@ export class AiDecider implements Decider {
     this.stats.calls++;
     try {
       const text = await this.provider.complete({ system, user, signal: this.controller.signal });
-      const parsed = parseDecision(text, count);
-      if (!parsed) throw new Error(`Unparseable reply: ${text.slice(0, 120)}`);
-      return parsed;
+      const index = parseDecision(text, count);
+      // errors are shown to the player, so keep the model's own words out of them
+      if (index === null) throw new Error('The model did not pick a valid choice');
+      return index;
     } finally {
       clearTimeout(timer);
     }
@@ -52,10 +52,10 @@ export class AiDecider implements Decider {
     if (o.discards.length === 1 && !o.tsumo && o.ankan.length === 0 && o.riichi.length === 0) {
       return { type: 'discard', index: o.discards[0] };
     }
+    if (await this.provider.preparing?.()) return this.fallback.chooseTurn(ctx, o);
     const p = buildTurnPrompt(ctx.state, ctx.seat, o, this.persona);
     try {
-      const { index, comment } = await this.ask(p.system, p.user, p.choices.length);
-      if (comment) this.events.comment?.(ctx.seat, comment);
+      const index = await this.ask(p.system, p.user, p.choices.length);
       return p.choices[index].action;
     } catch (e) {
       this.stats.failures++;
@@ -67,10 +67,10 @@ export class AiDecider implements Decider {
   async decideCall(ctx: DecisionContext, o: CallOptions): Promise<CallAction> {
     if (!hasCallChoice(o)) return { type: 'pass' };
     if (o.ron) return { type: 'ron' }; // never miss a win
+    if (await this.provider.preparing?.()) return this.fallback.chooseCall(ctx, o);
     const p = buildCallPrompt(ctx.state, ctx.seat, o, this.persona);
     try {
-      const { index, comment } = await this.ask(p.system, p.user, p.choices.length);
-      if (comment) this.events.comment?.(ctx.seat, comment);
+      const index = await this.ask(p.system, p.user, p.choices.length);
       return p.choices[index].action;
     } catch (e) {
       this.stats.failures++;
