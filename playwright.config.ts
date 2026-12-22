@@ -13,6 +13,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}/`,
     trace: 'off',
+    // keep test runs out of the site's analytics
+    launchOptions: { args: ['--host-resolver-rules=MAP www.googletagmanager.com ~NOTFOUND'] },
     viewport: { width: 1280, height: 900 },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } }],
