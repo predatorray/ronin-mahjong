@@ -178,7 +178,7 @@ export async function buildTimeline(dir, vite) {
   const [w, h2] = [match.video.width * scale, match.video.height * scale];
   const inputs = match.players.flatMap((p) => ['-i', path.join(dir, p.videoFile)]);
   // whose view this is, in the free space above the table
-  const badge = (p) => (p.label ? `,drawtext=text='${p.name} · ${p.label}':x=${Math.round(212 * scale)}:y=${Math.round(12 * scale)}:fontsize=${Math.round(23 * scale)}:fontcolor=white:box=1:boxcolor=0x2a2430@0.92:boxborderw=${Math.round(8 * scale)}` : '');
+  const badge = (p) => (p.label ? `,drawtext=text='${p.name} · ${p.label}':x=${Math.round(222 * scale)}:y=${Math.round(12 * scale)}:fontsize=${Math.round(23 * scale)}:fontcolor=white:box=1:boxcolor=0x2a2430@0.92:boxborderw=${Math.round(8 * scale)}` : '');
   const views = match.players.map((p, i) => {
     // half a millisecond off, so that a cut never falls exactly on a frame
     const at = (ms) => ((ms - p.videoStart - 0.5) / 1000).toFixed(4);
