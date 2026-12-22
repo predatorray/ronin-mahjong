@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://www.predatorray.me/ronin-mahjong/"><img src="public/favicon.svg" alt="Ronin Mahjong" height="120"></a>
+  <a href="https://www.predatorray.me/ronin-mahjong/"><img src="docs/logo.webp" alt="Ronin Mahjong" height="160"></a>
   <h1>Ronin Mahjong 浪人麻雀</h1>
   <h3><em>Fair, serverless, peer-to-peer Japanese Riichi Mahjong in the browser</em></h3>
 </div>

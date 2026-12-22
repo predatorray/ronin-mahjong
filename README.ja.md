@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://www.predatorray.me/ronin-mahjong/"><img src="public/favicon.svg" alt="Ronin Mahjong" height="120"></a>
+  <a href="https://www.predatorray.me/ronin-mahjong/"><img src="docs/logo.webp" alt="Ronin Mahjong" height="160"></a>
   <h1>浪人麻雀 Ronin Mahjong</h1>
   <h3><em>ブラウザで遊べる、公平・サーバーレス・P2P のリーチ麻雀</em></h3>
 </div>
