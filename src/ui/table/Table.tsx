@@ -19,7 +19,7 @@ import { Avatar } from '../avatars/Avatar';
 import { Expression } from '../avatars/characters';
 import { preloadVoices, speak } from '../voice';
 import { CallCutIn } from './CallCutIn';
-import { BonusProvider, NoBonus } from '../tiles/bonus';
+import { DoraProvider, NoDora } from '../tiles/dora';
 import { InPlane, Tile } from './Tile';
 import { useT } from '../i18n';
 import { ActionBar } from './ActionBar';
@@ -159,7 +159,7 @@ export function Table({
   const planeTop = H - handH - 8 - P;
 
   return (
-    <BonusProvider indicators={knownDoraIndicators(h)} redFives={st.rules.redFives}>
+    <DoraProvider indicators={knownDoraIndicators(h)}>
       <Box sx={{ position: 'fixed', inset: 0, overflow: 'hidden', background: ROOM_BG, userSelect: 'none' }}>
         <Box
           data-testid="table"
@@ -270,7 +270,7 @@ export function Table({
         {h.step === 'result' && h.result && <ResultDialog session={session} result={h.result} />}
         {st.phase === 'ended' && st.final && <FinalDialog session={session} onLeave={onLeave} />}
       </Box>
-    </BonusProvider>
+    </DoraProvider>
   );
 }
 
@@ -612,11 +612,11 @@ function InfoBox({ st, h, L }: { st: MatchState; h: HandState; L: Layout }) {
         {t(st.rules.length === 'east' ? 'table.rulesEast' : 'table.rulesHanchan')}
       </Typography>
       <Box sx={{ display: 'flex', gap: '3px', my: 0.5 }} data-testid="dora">
-        <NoBonus>
+        <NoDora>
           {indicators.map((tile, i) => (
             <Tile key={i} w={dw} tile={tile} back={tile === undefined} />
           ))}
-        </NoBonus>
+        </NoDora>
       </Box>
       <Box data-testid="counters" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 13, mt: 0.75 }}>
         <Tooltip title={t('table.riichiSticks')}>

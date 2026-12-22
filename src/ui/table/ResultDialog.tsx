@@ -4,7 +4,7 @@ import { GameSession } from '../../session/session';
 import { HandResult, MeldState, SEATS } from '../../game/types';
 import { TileId, compareTiles } from '../../engine/tiles';
 import { Avatar } from '../avatars/Avatar';
-import { BonusProvider, NoBonus } from '../tiles/bonus';
+import { DoraProvider, NoDora } from '../tiles/dora';
 import { Tile } from './Tile';
 import { useNow } from '../hooks';
 import { useT } from '../i18n';
@@ -90,12 +90,11 @@ export function ResultDialog({ session, result }: { session: GameSession; result
               </Box>
             </Stack>
             {/* ura dora only count for this winner if they declared riichi */}
-            <BonusProvider
+            <DoraProvider
               indicators={w.score.ura > 0 ? [...result.doraIndicators, ...result.uraIndicators] : result.doraIndicators}
-              redFives={st.rules.redFives}
             >
               <HandRow tiles={w.hand} melds={w.melds} win={w.winTile} />
-            </BonusProvider>
+            </DoraProvider>
             <MTable size="small" sx={{ mt: 1 }} data-testid="yaku-list">
               <TableBody>
                 {w.score.yaku.map((y) => (
@@ -140,7 +139,7 @@ export function ResultDialog({ session, result }: { session: GameSession; result
         )}
         <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
           <Typography variant="body2">{t('result.doraIndicators')}</Typography>
-          <NoBonus>
+          <NoDora>
             {result.doraIndicators.map((t) => (
               <Tile key={t} tile={t} w={22} />
             ))}
@@ -154,7 +153,7 @@ export function ResultDialog({ session, result }: { session: GameSession; result
                 ))}
               </>
             )}
-          </NoBonus>
+          </NoDora>
         </Stack>
         <Divider sx={{ my: 1 }} />
         <MTable size="small" data-testid="score-changes">
