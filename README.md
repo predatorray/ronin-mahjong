@@ -28,9 +28,18 @@ Serverless, fair, peer-to-peer Japanese Riichi Mahjong in the browser.
 
 ## Play
 
-* **Play vs bots:** opens a local table right away.
+![Main menu](docs/screenshots/home.webp)
+
+* **Play vs bots:** seats you with three bots. Pick the game length and bot strength, then start.
 * **Host a room:** creates a room code and an invite link. Friends join with the link or the code.
-  The host can fill empty seats with bots or AI agents.
+  The host can fill empty seats with bots in one click.
+* **Join a room:** type the code or paste the invite link.
+* **Your character:** click the portrait on the main menu to change your name or character.
+* **At the table:** the host taps a seat to choose a friend, a bot or an AI agent for it. **Rules**
+  opens the turn timer and optional rules, each with a short explanation.
+
+![Table before the game](docs/screenshots/solo.webp)
+
 * **Settings** (gear icon):
   * tile labels, bot speed, and character voices (on/off, volume);
   * your own PeerJS server and a TURN server;

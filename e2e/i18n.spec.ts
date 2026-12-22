@@ -8,17 +8,17 @@ const J3 = '13579s11223344z';
 test.describe('Chinese and Japanese UI', () => {
   test('switching the language on the home screen persists', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByTestId('play-local')).toHaveText('Play vs bots');
+    await expect(page.getByTestId('play-local-title')).toHaveText('Play vs bots');
     await page.getByTestId('language-select').locator('..').getByRole('combobox').click();
     await page.getByRole('option', { name: '日本語' }).click();
-    await expect(page.getByTestId('play-local')).toHaveText('ボットと対局');
+    await expect(page.getByTestId('play-local-title')).toHaveText('ボットと対局');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
     await page.reload();
-    await expect(page.getByTestId('play-local')).toHaveText('ボットと対局');
+    await expect(page.getByTestId('play-local-title')).toHaveText('ボットと対局');
     await page.getByTestId('language-select').locator('..').getByRole('combobox').click();
     await page.getByRole('option', { name: '中文（简体）' }).click();
-    await expect(page.getByTestId('play-local')).toHaveText('与机器人对局');
-    await expect(page.getByTestId('host-room')).toHaveText('创建房间');
+    await expect(page.getByTestId('play-local-title')).toHaveText('与机器人对局');
+    await expect(page.getByTestId('host-room-title')).toHaveText('创建房间');
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
   });
 
@@ -26,7 +26,7 @@ test.describe('Chinese and Japanese UI', () => {
     const ctx = await browser.newContext({ locale: 'ja-JP' });
     const page = await ctx.newPage();
     await page.goto('/');
-    await expect(page.getByTestId('play-local')).toHaveText('ボットと対局');
+    await expect(page.getByTestId('play-local-title')).toHaveText('ボットと対局');
     await ctx.close();
   });
 

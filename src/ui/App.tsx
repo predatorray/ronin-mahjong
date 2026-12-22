@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Alert, Box, CircularProgress, Snackbar, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, Snackbar, Typography } from '@mui/material';
 import { GameSession, TestHooks } from '../session/session';
 import { Settings } from '../session/settings';
 import { hashParams, navigate, useHashRoute, useSession, useSettings } from './hooks';
 import { Home } from './Home';
-import { Lobby } from './Lobby';
+import { Lobby } from './lobby/Lobby';
 import { Table } from './table/Table';
 import { SettingsDialog } from './SettingsDialog';
 import { LangProvider, useT } from './i18n';
 import { TileStyleProvider } from './tiles/TileFace';
 import { resolveLang } from '../i18n';
 import { configureVoice } from './voice';
+import { MENU_BG } from './skin';
 
 declare global {
   interface Window {
@@ -67,9 +68,8 @@ export function App() {
     <TileStyleProvider value={effectiveSettings(settings).tileStyle}>
     <Box
       sx={{
-        minHeight: '100vh',
-        background:
-          'radial-gradient(circle at 20% 0%, rgba(224,71,90,0.18), transparent 40%), radial-gradient(circle at 90% 100%, rgba(224,180,90,0.14), transparent 45%), #14122a',
+        minHeight: '100dvh',
+        background: MENU_BG,
       }}
     >
       {!session ? (
@@ -97,10 +97,13 @@ function GameScreen({ session, settings, onOpenSettings }: { session: GameSessio
   let body;
   if (session.mode === 'online' && !session.meshStatus?.ready) {
     body = (
-      <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '80vh', gap: 2 }} data-testid="connecting">
+      <Box sx={{ display: 'grid', placeItems: 'center', alignContent: 'center', minHeight: '100dvh', gap: 3, p: 2 }} data-testid="connecting">
         <CircularProgress color="secondary" />
         <Typography>{t('app.connecting', { code: session.room ?? '' })}</Typography>
         {session.meshStatus?.error && <Alert severity="warning">{session.meshStatus.error}</Alert>}
+        <Button variant="outlined" color="secondary" onClick={() => navigate('/')} data-testid="connecting-back">
+          {t('common.back')}
+        </Button>
       </Box>
     );
   } else if (st.phase === 'lobby') {

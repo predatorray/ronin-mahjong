@@ -1,5 +1,5 @@
 import { test, expect, Browser, Page } from '@playwright/test';
-import { LOCAL_PEER_NETWORK, autoPlay, injectHooks } from './helpers';
+import { LOCAL_PEER_NETWORK, autoPlay, injectHooks, setSeat } from './helpers';
 
 async function openPlayer(browser: Browser, url: string, name: string, extraInit?: string) {
   const ctx = await browser.newContext();
@@ -79,12 +79,10 @@ test.describe('online multiplayer over WebRTC (local PeerJS server)', () => {
     const guest = await openPlayer(browser, `/#/room/${room}?test=1&botDelay=0`, 'Guest');
     await expect(host.getByTestId('seat-name-1')).toHaveText('Guest', { timeout: 60_000 });
     // seat 3: bot; seat 4: AI with the built-in model
-    await host.getByTestId('seat-card-2').getByRole('combobox').first().click();
-    await host.getByRole('option', { name: 'Bot · normal' }).click();
-    await host.getByTestId('seat-card-3').getByRole('combobox').first().click();
-    await host.getByRole('option', { name: 'AI · built-in browser model' }).click();
-    await expect(host.getByTestId('seat-card-3')).toContainText('AI · languageModel');
-    await expect(guest.getByTestId('seat-card-3')).toContainText('AI · languageModel', { timeout: 30_000 });
+    await setSeat(host, 2, 'bot', 'normal');
+    await setSeat(host, 3, 'ai', 'languageModel');
+    await expect(host.getByTestId('seat-card-3')).toContainText('AI · Built-in');
+    await expect(guest.getByTestId('seat-card-3')).toContainText('AI · Built-in', { timeout: 30_000 });
     await host.getByTestId('lobby-start').click();
     await expect(guest.getByTestId('table')).toBeVisible({ timeout: 60_000 });
     await Promise.all([playUntilResult(host), playUntilResult(guest)]);
@@ -96,6 +94,29 @@ test.describe('online multiplayer over WebRTC (local PeerJS server)', () => {
   });
 });
 
+test.describe('online lobby', () => {
+  test('a removed player stays out and their seat can be filled', async ({ browser }) => {
+    const room = code();
+    const host = await openPlayer(browser, `/#/host/${room}?test=1&botDelay=0`, 'Host');
+    await expect(host.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
+    const guest = await openPlayer(browser, `/#/room/${room}?test=1&botDelay=0`, 'Guest');
+    await expect(host.getByTestId('seat-name-1')).toHaveText('Guest', { timeout: 60_000 });
+    // the guest sees their own seat at the bottom of the table but cannot edit seats
+    await expect(guest.getByTestId('waiting-host')).toHaveText(/Waiting for the host/);
+    await expect(guest.getByRole('button', { name: /Change seat/ })).toHaveCount(0);
+    await host.getByTestId('seat-card-1').click();
+    await host.getByTestId('remove-player').click();
+    await expect(host.getByTestId('seat-name-1')).toHaveText('Open seat');
+    await expect(guest.getByTestId('waiting-host')).toHaveText(/don't have a seat/);
+    // later lobby changes do not seat them again
+    await host.getByTestId('rule-length-east').click();
+    await expect.poll(() => guest.evaluate(() => window.__ronin!.state.rules.length)).toBe('east');
+    await expect(host.getByTestId('seat-name-1')).toHaveText('Open seat');
+    await host.getByTestId('fill-bots').click();
+    await expect(host.getByTestId('lobby-start')).toBeEnabled();
+  });
+});
+
 test.describe('resilience', () => {
   test('a player who refreshes mid-hand rejoins with their hand and the hand completes', async ({ browser }) => {
     test.setTimeout(300_000);
@@ -104,11 +125,9 @@ test.describe('resilience', () => {
     await expect(host.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
     const guest = await openPlayer(browser, `/#/room/${room}?test=1&botDelay=0`, 'Guest');
     await expect(host.getByTestId('seat-name-1')).toHaveText('Guest', { timeout: 60_000 });
-    for (const i of [2, 3]) {
-      await host.getByTestId(`seat-card-${i}`).getByRole('combobox').first().click();
-      await host.getByRole('option', { name: 'Bot · normal' }).click();
-      await expect(host.getByTestId(`seat-card-${i}`)).toContainText('Bot');
-    }
+    await expect(host.getByTestId('lobby-start')).toBeDisabled();
+    await host.getByTestId('fill-bots').click();
+    for (const i of [2, 3]) await expect(host.getByTestId(`seat-card-${i}`)).toContainText('Bot · normal');
     await host.getByTestId('lobby-start').click();
     await expect(guest.getByTestId('table')).toBeVisible({ timeout: 60_000 });
     // play a few turns
