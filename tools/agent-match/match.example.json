@@ -1,0 +1,10 @@
+{
+  "hands": 1,
+  "length": "east",
+  "players": [
+    { "avatar": "akane", "name": "Akane", "model": "haiku" },
+    { "avatar": "yuki", "name": "Yuki", "model": "haiku" },
+    { "avatar": "rin", "name": "Rin", "model": "haiku" },
+    { "avatar": "hana", "name": "Hana", "model": "haiku" }
+  ]
+}
