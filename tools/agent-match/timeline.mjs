@@ -14,7 +14,7 @@ const run = promisify(execFile);
 const FPS = 25;
 /** how much video to keep around each event (ms) */
 const LEAD = 500;
-const HOLD = { deal: 2500, discard: 1300, riichi: 3000, win: 3500, result: 7500, final: 9000, default: 2200 };
+const HOLD = { deal: 5000, discard: 2000, riichi: 4500, win: 3500, result: 7800, final: 9500, default: 3000 };
 const WIND = ['East', 'South', 'West', 'North'];
 
 export async function buildTimeline(dir, vite) {

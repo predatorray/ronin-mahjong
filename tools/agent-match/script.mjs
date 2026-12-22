@@ -156,6 +156,7 @@ export function writeScript(dir) {
     importance: '5 must be covered, 4 should be, 3 is worth a mention, 1 and 2 are routine and can be summed up or left out.',
     privacy: '`reasoning` is what the player was thinking; no opponent ever saw it. `tableTalk` was heard by everyone and appears as a speech bubble. `notes` and `winningTilesInWall` use hidden information that only the audience has.',
     accuracy: 'Reasoning is quoted as the model wrote it and may be mistaken. Trust `text`, `handAfter`, `waits` and `notes` for facts.',
+    scores: 'Points won in `result` do not count riichi sticks, but `scoreChanges` do: a winner in riichi also gets back their own 1,000-point stick.',
     tiles: '1m-9m characters, 1p-9p circles, 1s-9s bamboo, plus East South West North White Green Red. In handAfter, openSets and waits: 1z-7z are those seven honors in that order, and 0m 0p 0s are red fives.',
     speech: `Say tiles in words: 7p is "seven of circles" (${Object.entries(SUIT).map(([k, v]) => `${k} = ${v}`).join(', ')}).`,
   };

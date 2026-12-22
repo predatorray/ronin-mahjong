@@ -19,17 +19,39 @@ In a Claude Code session in this repository, ask for an agent match. The session
    available yet, use a general-purpose agent and tell it to follow that file.
 3. Wait for `done:` in the host's output.
 
+### With exact model versions
+
+Subagents can only be given a model family. To choose the version of each player, skip step 2 and run
+the players as headless Claude Code processes instead. `showcase.json` is a full East-only game between
+Opus 5.6, Sonnet 5.6, Opus 5.5 and Sonnet 5.5:
+
+```bash
+node tools/agent-match/run.mjs tools/agent-match/showcase.json --out match-output/showcase
+```
+
+Then, once the `SEAT` lines are printed:
+
+```bash
+node tools/agent-match/players.mjs tools/agent-match/showcase.json match-output/showcase
+```
+
+Each player may run `seat.mjs` and nothing else, which Claude Code enforces. `players.json` records
+which model really answered every message.
+
 It needs `npm install`, `ffmpeg`, and Playwright's Chromium (or `CHROMIUM_PATH`).
 
 ## Config
 
 | Field | Meaning |
 |---|---|
-| `players` | Four players in seat order; the first is the dealer. `avatar` is a character id, `model` is a label for the timeline and tells the session which model to use |
-| `hands` | Stop after this many hands (default 1). The match also stops when the game ends |
+| `players` | Four players in seat order; the first is the dealer. `avatar` is a character id, `model` tells the session which model to use, and the optional `label` is the name shown in the video and the script |
+| `hands` | Stop after this many hands (default 1), or `0` to play until the game ends. The match always stops when the game ends |
 | `length` | `east` or `hanchan` |
 | `talkEvery` | A player's table talk is only shown after this many decisions without any (default 4) |
 | `decisionTimeoutSeconds` | After this long without an answer, the host passes or discards the drawn tile (default 240) |
+| `waitSeconds` | How long one `seat.mjs` call waits for the next decision (default 90, at most 280) |
+| `videoScale` | Size of each view in the video, relative to 1280x720 (default 0.75; 1 gives 2560x1440) |
+| `playerPrompt`, `effort` | Only for `players.mjs`: the players' instructions and effort level |
 
 ## Output
 
@@ -37,10 +59,13 @@ It needs `npm install`, `ffmpeg`, and Playwright's Chromium (or `CHROMIUM_PATH`)
 |---|---|
 | `match.mp4` | The four player views in a 2x2 grid, with the waiting time cut out. No sound |
 | `timeline.json` | Every move with its time in `match.mp4`, the hand after it, the waits, and the player's reasoning |
+| `commentary-script.md`, `commentary-script.json` | The match as timed beats for a commentator: what happens, why it matters, what the player was thinking, and how many words fit |
 | `seat*.webm` | The uncut recording of each browser |
 | `events.json`, `notes.json`, `match.json` | Raw game events, the agents' notes, and match details |
 
-`timeline.mjs <folder>` rebuilds the first two from the others.
+`timeline.mjs <folder>` rebuilds the first two from the others, and `script.mjs <folder>` rebuilds the script
+from the timeline. A `story.json` in the folder (`{ "overview": "...", "hands": { "1": "..." } }`) adds a
+storyline to the script.
 
 In `timeline.json`, `why` is private reasoning that the other players never saw and `say` is table talk
 that everyone heard. `winningTilesInWall` counts matching tiles really left in the live wall, which no
