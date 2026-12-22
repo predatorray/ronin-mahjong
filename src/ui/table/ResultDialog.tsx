@@ -4,6 +4,7 @@ import { GameSession } from '../../session/session';
 import { HandResult, MeldState, SEATS } from '../../game/types';
 import { TileId, compareTiles } from '../../engine/tiles';
 import { Avatar } from '../avatars/Avatar';
+import { DoraProvider, NoDora } from '../tiles/dora';
 import { Tile } from './Tile';
 import { useNow } from '../hooks';
 import { useT } from '../i18n';
@@ -88,7 +89,12 @@ export function ResultDialog({ session, result }: { session: GameSession; result
                 {w.pao !== undefined && <Chip size="small" color="warning" label={t('result.pao', { name: st.seats[w.pao].name })} />}
               </Box>
             </Stack>
-            <HandRow tiles={w.hand} melds={w.melds} win={w.winTile} />
+            {/* ura dora only count for this winner if they declared riichi */}
+            <DoraProvider
+              indicators={w.score.ura > 0 ? [...result.doraIndicators, ...result.uraIndicators] : result.doraIndicators}
+            >
+              <HandRow tiles={w.hand} melds={w.melds} win={w.winTile} />
+            </DoraProvider>
             <MTable size="small" sx={{ mt: 1 }} data-testid="yaku-list">
               <TableBody>
                 {w.score.yaku.map((y) => (
@@ -133,19 +139,21 @@ export function ResultDialog({ session, result }: { session: GameSession; result
         )}
         <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
           <Typography variant="body2">{t('result.doraIndicators')}</Typography>
-          {result.doraIndicators.map((t) => (
-            <Tile key={t} tile={t} w={22} />
-          ))}
-          {result.uraIndicators.length > 0 && (
-            <>
-              <Typography variant="body2" sx={{ ml: 2 }}>
-                {t('result.uraShort')}
-              </Typography>
-              {result.uraIndicators.map((t) => (
-                <Tile key={t} tile={t} w={22} />
-              ))}
-            </>
-          )}
+          <NoDora>
+            {result.doraIndicators.map((t) => (
+              <Tile key={t} tile={t} w={22} />
+            ))}
+            {result.uraIndicators.length > 0 && (
+              <>
+                <Typography variant="body2" sx={{ ml: 2 }}>
+                  {t('result.uraShort')}
+                </Typography>
+                {result.uraIndicators.map((t) => (
+                  <Tile key={t} tile={t} w={22} />
+                ))}
+              </>
+            )}
+          </NoDora>
         </Stack>
         <Divider sx={{ my: 1 }} />
         <MTable size="small" data-testid="score-changes">

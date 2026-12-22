@@ -37,6 +37,8 @@ changed in the lobby (`RuleConfig` in `src/engine/rules.ts`).
 * After riichi you must discard what you draw. A closed kan is allowed only with the drawn tile and
   only if it does not change your waits.
 * Ura dora (and kan ura) count only for riichi winners.
+* Dora tiles have a glossy golden shine at the table. The indicators themselves do not, nor do red fives
+  unless an indicator also makes them dora.
 
 ## Furiten
 

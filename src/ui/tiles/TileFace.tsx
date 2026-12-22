@@ -5,6 +5,7 @@
  */
 import { createContext, memo, useContext } from 'react';
 import { TileId, isRed, kindOf, numberOf, suitOf } from '../../engine/tiles';
+import { DoraGlint, DoraGloss, useIsDora } from './dora';
 
 export type TileStyle = 'regular' | 'black';
 
@@ -61,16 +62,19 @@ export const TileFace = memo(function TileFace({
 }) {
   const style = useContext(TileStyleContext);
   const hidden = back || tile === undefined;
+  const dora = useIsDora(hidden ? undefined : tile);
   return (
     <span
       role="img"
       aria-label={hidden ? 'hidden tile' : tileLabel(tile)}
       data-tile-style={style}
       data-face={hidden ? 'Back' : tileAssetName(tile)}
+      data-dora={dora || undefined}
       style={{ position: 'relative', display: 'block', width: '100%', height: '100%', containerType: 'size' }}
     >
       {/* hidden tiles always use the red back: the black set's dark back would look like a blank Haku */}
       <img src={hidden ? assetUrl('regular', 'Back') : assetUrl(style, 'Front')} alt="" draggable={false} style={layer} />
+      {dora && <DoraGloss black={style === 'black'} />}
       {!hidden && (
         <img
           src={assetUrl(style, tileAssetName(tile))}
@@ -79,6 +83,7 @@ export const TileFace = memo(function TileFace({
           style={{ ...layer, inset: undefined, left: '10%', top: '10%', width: '80%', height: '80%' }}
         />
       )}
+      {dora && <DoraGlint black={style === 'black'} />}
       {!hidden && showLabel && (
         <span
           style={{
