@@ -19,7 +19,11 @@ const SUIT = { m: 'characters', p: 'circles', s: 'bamboo' };
 const name = (t) => (t[1] === 'z' ? HONOR[t[0] - 1] : t[0] === '0' ? `red 5${t[1]}` : t);
 const list = (ts) => ts.map(name).join(' ');
 const plain = (t) => (t[0] === '0' ? `5${t[1]}` : t);
-const clock = (ms) => `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${((ms % 60000) / 1000).toFixed(1).padStart(4, '0')}`;
+const clock = (ms) => {
+  // round first, so that 59.96 s becomes the next minute and not 60.0
+  const tenths = Math.round(ms / 100);
+  return `${String(Math.floor(tenths / 600)).padStart(2, '0')}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
+};
 const away = (n) => (n < 0 ? 'complete' : n === 0 ? 'ready (tenpai)' : `${n} away from ready`);
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 
@@ -107,7 +111,7 @@ export function writeScript(dir) {
         const held = [...new Set(e.handAfter.filter((t) => other.waits.includes(plain(t))))];
         if (held.length && riichi[x]) notes.push(`holds ${list(held)}, which ${threat} is waiting on`);
       }
-      if (e.tilesLeft <= 4 && e.action === 'discard') notes.push(`only ${e.tilesLeft} tiles left`);
+      if (e.tilesLeft <= 4 && e.action === 'discard') notes.push(e.tilesLeft === 0 ? 'the last discard of the hand' : `only ${e.tilesLeft} tile${e.tilesLeft > 1 ? 's' : ''} left`);
     }
     if (e.action === 'riichi') riichi[e.seat] = true;
     if (e.action === 'pass') {
