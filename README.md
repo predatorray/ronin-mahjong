@@ -47,6 +47,8 @@
 <p align="center">
   <img src="docs/screenshots/home-phone.webp" alt="Main menu on a phone, in Japanese" width="250">
   &nbsp;&nbsp;
+  <img src="docs/screenshots/solo-phone.webp" alt="New game on a phone" width="250">
+  &nbsp;&nbsp;
   <img src="docs/screenshots/table-phone.webp" alt="Table on a phone" width="250">
 </p>
 
@@ -87,6 +89,17 @@ Click the name plate on the main menu to change your name or character. In a roo
 seat to choose a friend, a bot or an AI agent for it. **Rules** opens the turn timer and optional
 rules, each with a short explanation.
 
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/solo.webp" alt="Seats and rules before a game with bots"><br><sub>Seats and rules before a game with bots</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/join.webp" alt="Joining with a code, a link or a QR code"><br><sub>Joining with a code, a link or a QR code</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/seat-ai.webp" alt="An AI agent for a seat"><br><sub>An AI agent for a seat</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/rules.webp" alt="Turn timer and optional rules"><br><sub>Turn timer and optional rules</sub></td>
+  </tr>
+</table>
+
 ### At the table
 
 * **Discard** with a click, or by swiping the tile up. On a touch screen the first tap lifts the tile
@@ -109,8 +122,8 @@ shows its progress, and a bot plays the AI seat until it is ready.
 ### Settings
 
 The gear icon opens the tile style and labels, discarding with one click, bot speed, music, character
-voices, sound effects and vibration, your own PeerJS and TURN servers, and AI API keys and models. Keys stay in your browser and are only used when *your* AI
-seats call the provider.
+voices, sound effects and vibration, your own PeerJS and TURN servers, and AI API keys and models.
+Keys stay in your browser and are only used when *your* AI seats call the provider.
 
 ## How it works
 
@@ -160,10 +173,10 @@ Then set the PeerJS host to `localhost`, port `9000`, TLS off in Settings → Ne
 | `src/session` | `GameClient` (per-peer runtime), deciders, `GameSession` used by the UI |
 | `src/bots`, `src/ai` | Rule-based bot; LLM agents and providers |
 | `src/ui` | React + MUI screens, the table in perspective, character portraits, voices, sounds and music |
-| `src/i18n` | English, Chinese and Japanese text |
+| `src/i18n` | English, Chinese (Simplified and Traditional) and Japanese text |
 | `src/assets/tiles` | Tile artwork |
 | `src/test-support` | Rigged walls, scripted deciders, headless simulations |
-| `e2e` | Playwright specs (rigged-wall scenarios, 4-browser multiplayer, AI, refresh) |
+| `e2e` | Playwright specs (rigged-wall scenarios, table controls, calculator, 4-browser multiplayer, AI, refresh) |
 
 ### Deployment
 
