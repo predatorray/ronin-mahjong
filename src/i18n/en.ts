@@ -46,6 +46,21 @@ export const en = {
   'about.version': 'Version {v}',
   'about.tech': 'Networking: WebRTC via dandelion-mesh (Raft). Fair deal: mental-poker-toolkit (SRA).',
   'about.source': 'Source code',
+  'about.offline': 'Saved on this device. Games against bots also work offline.',
+
+  // putting the game on the home screen of a phone
+  'install.button': 'Install app',
+  'install.title': 'Install the game',
+  'install.text': 'Put the game on your home screen: it opens like any other app, without the bars of the browser, and you can play against bots offline. Free, and no app store needed.',
+  'install.now': 'Install',
+  'install.later': 'Not now',
+  'install.iosShare': 'Tap the Share button of your browser. It may be behind the ••• button.',
+  'install.iosAdd': 'Choose “Add to Home Screen”. You may have to scroll down.',
+  'install.iosConfirm': 'Tap “Add”. If you are asked whether to open it as a web app, leave that on.',
+  'install.iosNote': 'Open the app once while you are online, so that it can save the game. It has its own profile and saved game, separate from the browser. Invitation links open in the browser: to join a room in the app, type the code or scan the QR code.',
+  'install.androidMenu': 'Open the menu of your browser (⋮).',
+  'install.androidAdd': 'Choose “Install app” or “Add to Home screen” and confirm.',
+  'install.inApp': 'This page is open inside another app, which cannot install it. Open it in {browser} first and tap “Install app” there.',
 
   // settings
   'settings.tabGameplay': 'Gameplay',

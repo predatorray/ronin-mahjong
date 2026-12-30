@@ -10,7 +10,7 @@ import type { Effect } from './audio/effects';
 export type SettingsTab = 'game' | 'sound' | 'language' | 'network' | 'ai';
 
 export type PanelState =
-  | { kind: 'characters' | 'join' | 'scan' | 'about' | 'calculator' }
+  | { kind: 'characters' | 'join' | 'scan' | 'about' | 'calculator' | 'install' }
   | { kind: 'settings'; tab?: SettingsTab }
   /** before a new game takes the place of one that was left */
   | { kind: 'newGame'; start: () => void }
