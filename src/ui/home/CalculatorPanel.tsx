@@ -56,7 +56,7 @@ export function CalculatorPanel() {
   return (
     <Panel title={t('calc.title')} width={760} height={m.portrait ? 700 : 378} close={close} data-testid="calculator">
       <Box sx={{ height: '100%', display: 'grid', gridTemplateColumns: m.portrait ? 'minmax(0, 1fr)' : `minmax(0, 1fr) ${m(242)}px`, gridTemplateRows: m.portrait ? 'auto minmax(0, 1fr)' : 'minmax(0, 1fr)' }}>
-        <Box sx={{ minWidth: 0, p: `${m(10)}px`, display: 'grid', alignContent: 'start', gap: `${m(6)}px`, overflowY: 'auto' }}>
+        <Box sx={{ minWidth: 0, p: `${m(10)}px`, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gridAutoRows: 'max-content', alignContent: 'start', gap: `${m(6)}px`, overflowY: 'auto' }}>
           <SheetHand place={place} />
           <ChoiceBar label={t('calc.hand')} wide options={places.map((p) => ({ value: p, title: t(PLACE_TITLE[p]) }))} value={place} onChange={setChosen} testId="calc-place" />
           <TileKeys place={place} />
@@ -302,7 +302,7 @@ function Options({ sheet, change }: { sheet: ScoreSheet; change: (sheet: ScoreSh
     );
   };
   return (
-    <Box sx={{ display: 'grid', gap: `${m(7)}px` }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: `${m(7)}px` }}>
       <Rim>
         <ChoiceBar
           label={t('result.tsumo')}
@@ -332,7 +332,7 @@ function Options({ sheet, change }: { sheet: ScoreSheet; change: (sheet: ScoreSh
       </Rim>
       {wind('calc.seatWind', sheet.seatWind, (seatWind) => sheet.set({ seatWind }), 'calc-seat')}
       {wind('calc.roundWind', sheet.roundWind, (roundWind) => sheet.set({ roundWind }), 'calc-round')}
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: `${m(6)}px` }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: `${m(6)}px` }}>
         {chip('yaku.ippatsu', 'ippatsu')}
         {chip(sheet.isTsumo ? 'yaku.haitei' : 'yaku.houtei', 'lastTile')}
         {chip(sheet.isTsumo ? 'yaku.rinshan' : 'yaku.chankan', 'kanTile')}

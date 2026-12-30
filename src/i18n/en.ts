@@ -8,7 +8,6 @@ export const en = {
   'common.back': 'Back',
   'common.done': 'Done',
   'common.close': 'Close',
-  'common.retry': 'Try again',
   'lang.auto': 'Automatic (browser language)',
 
   // home
@@ -32,14 +31,12 @@ export const en = {
   'home.replaceYes': 'Start new',
   'home.changeCharacter': 'Character',
   'home.select': 'Choose {name}',
-  'home.defaultName': 'Player',
   'home.scan': 'Scan QR code',
   'home.scanHelp': "Point the camera at the QR code on your friend's screen",
   'home.scanWrong': 'This QR code does not lead to a room',
   'home.cameraDenied': 'To scan a QR code, allow this page to use the camera in your browser. You can also join with the room code.',
   'home.cameraMissing': 'No camera is available. Join with the room code instead.',
   'home.joinTitle': 'Join room {code}?',
-  'home.replaceCurrent': 'You will leave the room you are in or the game you are playing.',
   'hello.0': 'Welcome back, {name}! Shall we play?',
   'hello.1': 'I have a good feeling about today!',
   'hello.2': 'Tap me to hear my voice!',
@@ -228,8 +225,6 @@ export const en = {
   'table.noCalls': 'No calls',
   'table.useBot': 'Let a bot play',
   'action.hintRiichi': 'Choose the tile to discard for riichi',
-  'action.hintTurn': 'Your turn: discard a tile',
-  'action.hintCall': 'Call {tile}?',
   'action.tsumo': 'Tsumo!',
   'action.riichi': 'Riichi',
   'action.cancelRiichi': 'Cancel riichi',
@@ -277,7 +272,7 @@ export const en = {
   'draw.tampered': 'Hand aborted: somebody has tampered with the tiles',
   'final.title': 'Game over',
   'final.points': '{n} points',
-  'final.caption': '{n} hands played · uma {uma} · oka to first place',
+  'final.caption': 'Hands played: {n} · uma {uma} · oka to first place',
   'final.home': 'Back to home',
 
   // problems with a room

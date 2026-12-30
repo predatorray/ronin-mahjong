@@ -1,8 +1,6 @@
 /** The link that invites to a room. It opens this page, which then joins the room. */
 import { normalizeRoom } from '../net/mesh';
 
-export const ROOM_CODE_LENGTH = 6;
-
 export function inviteLink(room: string): string {
   return `${location.origin}${location.pathname}#/room/${room}`;
 }

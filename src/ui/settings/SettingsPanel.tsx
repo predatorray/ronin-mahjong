@@ -79,7 +79,7 @@ export function SettingsPanel({ tab: first = 'game' }: { tab?: SettingsTab }) {
             );
           })}
         </Box>
-        <Box role="tabpanel" sx={{ minWidth: 0, overflowY: 'auto', p: `${m(14)}px`, display: 'grid', alignContent: 'start', gap: `${m(8)}px` }}>
+        <Box role="tabpanel" sx={{ minWidth: 0, overflowY: 'auto', p: `${m(14)}px`, display: 'grid', gridAutoRows: 'max-content', alignContent: 'start', gap: `${m(8)}px` }}>
           {tab === 'game' && <Game />}
           {tab === 'sound' && <Sound />}
           {tab === 'language' && <Language />}
