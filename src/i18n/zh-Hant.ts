@@ -47,6 +47,21 @@ export const zhHant: Messages = {
   'about.version': '版本 {v}',
   'about.tech': '網路：基於 dandelion-mesh 的 WebRTC（Raft）　公平發牌：mental-poker-toolkit（SRA）',
   'about.source': '原始碼',
+  'about.offline': '已儲存到本裝置，離線時也能與機器人對局。',
+
+  // putting the game on the home screen of a phone
+  'install.button': '安裝應用程式',
+  'install.title': '安裝遊戲',
+  'install.text': '把遊戲放到主畫面：像一般應用程式一樣開啟，沒有瀏覽器的工具列，離線時也能與機器人對局。免費，不需要應用程式商店。',
+  'install.now': '安裝',
+  'install.later': '以後再說',
+  'install.iosShare': '點一下瀏覽器的「分享」按鈕，它可能收在「•••」按鈕裡。',
+  'install.iosAdd': '選擇「加入主畫面」，可能需要向下捲動。',
+  'install.iosConfirm': '點一下「加入」或「新增」。如果出現以網頁 App 開啟的選項，請保持開啟。',
+  'install.iosNote': '請在連線時先開啟一次應用程式，以便儲存遊戲檔案。應用程式中的個人資料和對局存檔與瀏覽器分開。邀請連結會在瀏覽器中開啟；要在應用程式中加入房間，請輸入房號或掃描 QR Code。',
+  'install.androidMenu': '開啟瀏覽器的選單（⋮）。',
+  'install.androidAdd': '選擇「安裝應用程式」或「加到主畫面」，然後確認。',
+  'install.inApp': '此頁面是在其他應用程式中開啟的，無法安裝。請先用 {browser} 開啟，再點一下「安裝應用程式」。',
 
   // settings
   'settings.tabGameplay': '遊戲',

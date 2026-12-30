@@ -28,6 +28,7 @@ import { InvitePanel } from './lobby/Invite';
 import { Lobby } from './lobby/Lobby';
 import { RulesPanel } from './lobby/RulesPanel';
 import { SeatPanel } from './lobby/SeatPanel';
+import { InstallPanel } from './pwa/InstallPanel';
 import { AboutPanel } from './settings/AboutPanel';
 import { SettingsPanel } from './settings/SettingsPanel';
 import { Table } from './table/Table';
@@ -264,6 +265,8 @@ function Panels() {
       return <ScanPanel />;
     case 'about':
       return <AboutPanel />;
+    case 'install':
+      return <InstallPanel />;
     case 'calculator':
       return <CalculatorPanel />;
     case 'settings':

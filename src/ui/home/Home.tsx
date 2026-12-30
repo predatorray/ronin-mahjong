@@ -1,9 +1,10 @@
 /** The home page: the player's character in front of a landscape, and the ways into a game. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, Menu, MenuItem } from '@mui/material';
 import AutorenewRounded from '@mui/icons-material/AutorenewRounded';
 import CalculateRounded from '@mui/icons-material/CalculateRounded';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import InstallMobileRounded from '@mui/icons-material/InstallMobileRounded';
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import LanguageRounded from '@mui/icons-material/LanguageRounded';
 import PlayCircleFilledRounded from '@mui/icons-material/PlayCircleFilledRounded';
@@ -13,10 +14,11 @@ import { useApp } from '../AppContext';
 import { bustUrl } from '../avatars/Avatar';
 import { useT } from '../i18n';
 import { artUrl, logoUrl } from '../kit/art';
-import { CandySurface, RoundButton } from '../kit/candy';
+import { CandyButton, CandySurface, RoundButton } from '../kit/candy';
 import { CANDY, CandyName, PLUM_SOFT, alpha } from '../kit/colors';
 import { safe, useMetrics } from '../kit/metrics';
 import { Scenery } from '../kit/scenery';
+import { hasAsked, timeToAsk, useInstall } from '../pwa/install';
 import { tileArtUrl, tileBodyUrl } from '../tiles/TileFace';
 import { CharacterStage } from './CharacterStage';
 
@@ -45,6 +47,7 @@ export function Home() {
       <Scenery character={settings.avatar} focus={focus} />
       <CharacterStage key={settings.avatar} character={settings.avatar} centre={focus.x} />
       <Corner />
+      <Install />
       <Ways />
     </Box>
   );
@@ -87,6 +90,44 @@ function Corner() {
           </MenuItem>
         ))}
       </Menu>
+    </Box>
+  );
+}
+
+/** how long the home page is shown before it suggests the installation (ms) */
+const ASK_AFTER = 1500;
+
+/** On a phone, until the game is on the home screen: opens the way to put it there. */
+function Install() {
+  const m = useMetrics();
+  const { t } = useT();
+  const { panel, open } = useApp();
+  const { phone, installed } = useInstall();
+  const latest = useRef({ panel, open });
+  latest.current = { panel, open };
+
+  useEffect(() => {
+    if (!timeToAsk()) return;
+    const timer = setTimeout(() => {
+      // not in the way of what the player is doing; there is another visit
+      if (latest.current.panel) return;
+      hasAsked();
+      latest.current.open({ kind: 'install' });
+    }, ASK_AFTER);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!phone || installed) return null;
+  return (
+    <Box sx={{ position: 'absolute', zIndex: 2, top: safe.top(m(14)), right: safe.right(m(14)) }}>
+      {m.portrait ? (
+        // the logo leaves no room for a text
+        <RoundButton candy="honey" icon={InstallMobileRounded} label={t('install.button')} onClick={() => open({ kind: 'install' })} data-testid="open-install" />
+      ) : (
+        <CandyButton candy="honey" size={13} icon={InstallMobileRounded} onClick={() => open({ kind: 'install' })} data-testid="open-install">
+          {t('install.button')}
+        </CandyButton>
+      )}
     </Box>
   );
 }

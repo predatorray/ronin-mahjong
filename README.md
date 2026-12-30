@@ -71,6 +71,8 @@
 * **Your game waits for you.** Leave a game against bots and continue it later, also after closing the
   browser. In an online game you can go to the main menu and return to the room.
 * **For mouse, touch and keyboard,** in a window of any size and on a phone held either way.
+* **Install it on your phone** from the browser, without an app store. It opens like an app, and games
+  against bots also work offline.
 * **Japanese background music** during a game: five pieces to choose from, or none (Settings → Sound).
 * **Classic riichi tiles** in ivory or black (Settings → Gameplay).
 * **English, 简体中文, 繁體中文 and 日本語.** The language follows your browser and can be changed on the
@@ -99,6 +101,19 @@ rules, each with a short explanation.
     <td width="50%" align="center"><img src="docs/screenshots/rules.webp" alt="Turn timer and optional rules"><br><sub>Turn timer and optional rules</sub></td>
   </tr>
 </table>
+
+### On your home screen
+
+Installing is optional; the game plays the same in a browser. On a phone, the button in the top right
+corner of the main menu shows how:
+
+* **iPhone and iPad:** Share → **Add to Home Screen**. Open the app once while you are online, so that it
+  can save the game. The app has its own profile and saved game, and invite links open in the browser:
+  join a room in the app with the code or the QR code.
+* **Android:** tap **Install**, or choose **Install app** or **Add to Home screen** in the menu of the
+  browser.
+
+Online rooms and the OpenAI and Anthropic agents need a connection.
 
 ### At the table
 
@@ -173,17 +188,20 @@ Then set the PeerJS host to `localhost`, port `9000`, TLS off in Settings → Ne
 | `src/session` | `GameClient` (per-peer runtime), deciders, `GameSession` used by the UI |
 | `src/bots`, `src/ai` | Rule-based bot; LLM agents and providers |
 | `src/ui` | React + MUI screens, the table in perspective, character portraits, voices, sounds and music |
+| `pwa` | Service worker for playing offline, and the Vite plugin that lists the files it stores |
 | `src/i18n` | English, Chinese (Simplified and Traditional) and Japanese text |
 | `src/assets/tiles` | Tile artwork |
 | `src/test-support` | Rigged walls, scripted deciders, headless simulations |
-| `e2e` | Playwright specs (rigged-wall scenarios, table controls, calculator, 4-browser multiplayer, AI, refresh) |
+| `e2e` | Playwright specs (rigged-wall scenarios, table controls, calculator, 4-browser multiplayer, AI, refresh, installing, offline) |
 
 ### Deployment
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `dist/` to
 [GitHub Pages](https://www.predatorray.me/ronin-mahjong/). In a fork, enable Pages with source
 **GitHub Actions** in the repository settings. The build uses hash routing and relative asset paths,
-so it works under any sub-path. CI (`ci.yml`) runs type checks, unit tests with coverage and the
+so it works under any sub-path. The service worker is part of the build only, not of `npm run dev`. It
+loads the page from the network first, so players get a new version the next time they open or reload
+the game. CI (`ci.yml`) runs type checks, unit tests with coverage and the
 Playwright suite.
 
 ## Credits
