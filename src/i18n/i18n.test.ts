@@ -8,7 +8,7 @@ import { CHARACTERS } from '../ui/avatars/characters';
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 describe('i18n dictionaries', () => {
-  for (const lang of ['zh', 'ja'] as const) {
+  for (const lang of ['zh', 'zh-Hant', 'ja'] as const) {
     it(`${lang}: every key is translated, non-empty, with the same placeholders`, () => {
       const dict = MESSAGES[lang];
       for (const key of Object.keys(en) as MessageKey[]) {
@@ -54,7 +54,14 @@ describe('language detection', () => {
 
   it('maps browser tags to supported languages', () => {
     expect(detectLang(['ja-JP'])).toBe('ja');
-    expect(detectLang(['zh-TW', 'en'])).toBe('zh');
+    expect(detectLang(['zh-CN', 'en'])).toBe('zh');
+    expect(detectLang(['zh'])).toBe('zh');
+    expect(detectLang(['zh-TW', 'en'])).toBe('zh-Hant');
+    expect(detectLang(['zh-HK'])).toBe('zh-Hant');
+    expect(detectLang(['yue'])).toBe('zh-Hant');
+    // the script counts for more than the region
+    expect(detectLang(['zh-Hans-HK'])).toBe('zh');
+    expect(detectLang(['zh-Hant-CN'])).toBe('zh-Hant');
     expect(detectLang(['fr-FR', 'en-GB'])).toBe('en');
     expect(detectLang(['fr-FR'])).toBe('en');
     expect(detectLang(undefined)).toBe('en');

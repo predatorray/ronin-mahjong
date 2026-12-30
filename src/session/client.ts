@@ -70,6 +70,8 @@ export class SessionSecretStore implements SecretStore {
 export interface ClientOptions {
   bus: GameBus;
   host: string;
+  /** continue from here instead of an empty room */
+  initial?: MatchState;
   /** decider for a locally controlled seat */
   deciderFor: (seat: Seat, info: SeatInfo) => Decider;
   secretStore?: SecretStore;
@@ -119,7 +121,7 @@ export class GameClient {
     this.opts = opts;
     this.bus = opts.bus;
     this.peer = opts.bus.localPeer;
-    this.state = createMatch(opts.host);
+    this.state = opts.initial ?? createMatch(opts.host);
     this.secretStore = opts.secretStore ?? new MemorySecretStore();
   }
 
@@ -128,6 +130,10 @@ export class GameClient {
       event: (ev, sender) => this.onEvent(ev, sender),
       private: (msg, sender) => this.onPrivate(msg, sender),
     });
+    if (this.opts.initial) {
+      this.syncDeciders();
+      this.scheduleTick();
+    }
     const stallMs = this.opts.stallMs ?? 8000;
     if (stallMs > 0) {
       this.stallTimer = setInterval(() => this.checkStall(stallMs), Math.max(500, stallMs / 4));

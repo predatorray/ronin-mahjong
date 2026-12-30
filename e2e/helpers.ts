@@ -18,7 +18,7 @@ export async function injectHooks(page: Page, o: LocalOptions) {
   const rig: Record<number, number[]> = {};
   if (o.wall) rig[1] = buildDeck(o.wall);
   for (const [k, w] of Object.entries(o.walls ?? {})) rig[Number(k)] = buildDeck(w);
-  const settings = { botDelayMs: 0, ...o.settings, rules: { turnSeconds: 0, callSeconds: 0, sraBits: 48, ...o.rules } };
+  const settings = { botDelayMs: 0, quickDiscard: true, music: false, effects: false, ...o.settings, rules: { turnSeconds: 0, callSeconds: 0, sraBits: 48, ...o.rules } };
   await page.addInitScript(
     ([rig, bots, settings]) => {
       const w = window as unknown as Record<string, unknown>;
@@ -40,9 +40,10 @@ export async function startLocal(page: Page, o: LocalOptions = {}) {
   }
 }
 
-/** Host: choose who sits in a seat, through the seat dialog. */
+/** Host: choose who sits in a seat, through the panel of the seat. */
 export async function setSeat(page: Page, seat: number, kind: 'bot' | 'ai' | 'open', option?: string) {
-  await page.getByTestId(`seat-card-${seat}`).click();
+  // the QR code in the middle of an open seat is a button of its own
+  await page.getByTestId(`seat-edit-${seat}`).click({ position: { x: 20, y: 60 } });
   const kindButton = page.getByTestId(`seat-kind-${kind}`);
   await kindButton.click();
   await expect(kindButton).toHaveAttribute('aria-checked', 'true');
@@ -52,7 +53,7 @@ export async function setSeat(page: Page, seat: number, kind: 'bot' | 'ai' | 'op
     await expect(b).toHaveAttribute('aria-checked', 'true');
   }
   await page.getByTestId('seat-done').click();
-  await expect(page.getByTestId('seat-dialog')).toHaveCount(0);
+  await expect(page.getByTestId('seat-panel')).toHaveCount(0);
 }
 
 export const turnBar = (page: Page) => page.locator('[data-testid=action-bar][data-kind=turn]');

@@ -60,7 +60,7 @@ for (const [i, p] of config.players.entries()) {
   const page = await context.newPage();
   const videoStart = Date.now();
   page.on('pageerror', (e) => say(`${p.name} page error:`, e.message));
-  await page.addInitScript((s) => (window.__roninSettings = s), { name: p.name, avatar: p.avatar, network, rules, language: 'en' });
+  await page.addInitScript((s) => (window.__roninSettings = s), { name: p.name, avatar: p.avatar, network, rules, language: 'en', quickDiscard: true, music: false });
   await page.addInitScript({ path: path.join(here, 'page.js') });
   await page.goto(`${appUrl}/#/${i ? 'room' : 'host'}/${room}?test=1`);
   await page.getByTestId('lobby').waitFor({ timeout: 60_000 });
@@ -202,7 +202,11 @@ try {
         over = summary;
         break;
       }
-      for (const p of players) await p.page.getByTestId('result-ok').click({ timeout: 5000 }).catch(() => {});
+      // one page for each winner
+      const pages = await players[0].page.evaluate(() => Math.max(1, window.__ronin.state.hand.result.wins.length));
+      for (const p of players) {
+        for (let i = 0; i < pages; i++) await p.page.getByTestId('result-ok').click({ timeout: 5000 }).catch(() => {});
+      }
       await players[0].page.waitForFunction(() => window.__match.status() !== 'result', null, { timeout: 60_000 });
       continue;
     }

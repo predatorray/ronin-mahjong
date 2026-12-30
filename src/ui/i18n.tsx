@@ -6,6 +6,7 @@ const LangContext = createContext<Lang>('en');
 export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+    document.title = translate(lang, 'app.name');
   }, [lang]);
   return <LangContext.Provider value={lang}>{children}</LangContext.Provider>;
 }

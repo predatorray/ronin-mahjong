@@ -18,7 +18,7 @@ test.describe('rule scenarios through the UI (rigged wall, real protocol)', () =
     await expect(page.getByTestId('action-tsumo')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('action-tsumo').click();
     await expect(page.getByTestId('result-dialog')).toBeVisible();
-    await expect(page.getByTestId('result-title')).toContainText('Tsumo');
+    await expect(page.getByTestId('result-title')).toContainText('wins by self-draw');
     await expect(page.getByTestId('yaku-list')).toContainText('Tenhou');
     await expect(page.getByTestId('result-points')).toContainText('48,000');
   });
@@ -32,7 +32,7 @@ test.describe('rule scenarios through the UI (rigged wall, real protocol)', () =
     await page.locator('[data-testid=my-hand] [data-drawn=true] [data-testid=hand-tile]').click();
     await expect(page.getByTestId('action-ron')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('action-ron').click();
-    await expect(page.getByTestId('result-title')).toContainText('Ron');
+    await expect(page.getByTestId('result-title')).toContainText('wins off');
     const yaku = page.getByTestId('yaku-list');
     await expect(yaku).toContainText('Double Riichi');
     await expect(yaku).toContainText('Ippatsu');

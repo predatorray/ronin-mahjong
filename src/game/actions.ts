@@ -7,7 +7,8 @@ import { isTenpai, waits } from '../engine/hand';
 import { evaluateWin } from '../engine/yaku';
 import { buildWinContext, isFuriten, liveRemaining, nextSeat } from './helpers';
 import { kuikaeKinds, winFlags } from './reducer';
-import { HandState, MatchState, Seat, WinRecord } from './types';
+import type { RuleConfig } from '../engine/rules';
+import { CallWindow, HandState, MatchState, Seat, WinRecord } from './types';
 
 export type FaceLookup = (index: number) => TileId | undefined;
 
@@ -232,4 +233,25 @@ export function seatIsTenpai(h: HandState, seat: Seat, faces: FaceLookup): boole
   const hand = handTiles(h, seat, faces);
   if (!hand) return false;
   return isTenpai(idsToCounts(hand.map((t) => t.tile)), h.melds[seat].length);
+}
+
+/**
+ * What is left to choose after others have answered to the same tile: ron goes before pon and kan, and
+ * these before chi. Nobody has to think about a call that has already lost.
+ */
+export function openCallOptions(o: CallOptions, w: CallWindow, seat: Seat, rules: RuleConfig): CallOptions {
+  const order = [1, 2, 3].map((d) => ((w.from + d) % 4) as Seat);
+  const others = order.filter((s) => s !== seat);
+  const rons = others.filter((s) => w.responses[s] === 'ron');
+  const left = { ...o };
+  if (rons.length > 0) {
+    left.pon = [];
+    left.kan = [];
+    left.chi = [];
+  }
+  if (others.some((s) => w.responses[s] === 'pon' || w.responses[s] === 'kan')) left.chi = [];
+  // a third ron can still abort the hand
+  const canAbort = rules.tripleRonAbort && others.every((s) => w.responses[s] === null || w.responses[s] === 'ron');
+  if (!rules.doubleRon && !canAbort && order.slice(0, order.indexOf(seat)).some((s) => rons.includes(s))) left.ron = false;
+  return left;
 }

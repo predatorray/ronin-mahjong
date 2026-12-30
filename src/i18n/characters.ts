@@ -91,8 +91,53 @@ const ZH: Record<string, CharacterText> = {
 
 /** Character name, title and lines in the given language (English comes from the character itself). */
 export function localizeCharacter(c: Character, lang: Lang): Character {
-  const t = lang === 'ja' ? JA[c.id] : lang === 'zh' ? ZH[c.id] : undefined;
+  const t = TEXTS[lang]?.[c.id];
   return t ? { ...c, ...t } : c;
 }
 
-export const CHARACTER_TEXT = { ja: JA, zh: ZH };
+const ZH_HANT: Record<string, CharacterText> = {
+  sakura: {
+    name: '小櫻',
+    title: '東方之櫻',
+    lines: { riichi: '立直～♪', ron: '榮和！謝謝啦～', tsumo: '自摸！盛開啦！', pon: '碰！', chi: '吃！', kan: '槓！', win: '耶，我贏啦！', lose: '哼…下次一定！' },
+  },
+  yuki: {
+    name: '雪',
+    title: '雪之公主',
+    lines: { riichi: '立直。', ron: '榮和。不出所料。', tsumo: '自摸。', pon: '碰。', chi: '吃。', kan: '槓。', win: '乾淨利落的勝利。', lose: '哼，記住了。' },
+  },
+  rin: {
+    name: '凜',
+    title: '流浪的浪人',
+    lines: { riichi: '立直！拔刀吧！', ron: '榮和！一刀兩斷。', tsumo: '自摸！憑我自己。', pon: '碰！', chi: '吃！', kan: '槓！', win: '這場對決，我贏了。', lose: '還需繼續修行。' },
+  },
+  akane: {
+    name: '茜',
+    title: '舞台偶像',
+    lines: { riichi: '立直☆ 看我閃耀！', ron: '榮和！安可！', tsumo: '自摸☆！', pon: '碰碰！', chi: '吃～！', kan: '槓！', win: '謝謝大家！', lose: '演出還要繼續！' },
+  },
+  mei: {
+    name: '美',
+    title: '軍師',
+    lines: { riichi: '立直。你看得穿嗎？', ron: '榮和。你中計了。', tsumo: '自摸。證畢。', pon: '碰。', chi: '吃。', kan: '槓。', win: '一切盡在掌握。', lose: '有意思的數據。' },
+  },
+  hana: {
+    name: '花',
+    title: '咖啡店招牌娘',
+    lines: { riichi: '立直～ 要為我加油哦♡', ron: '榮和～ 抱歉啦♡', tsumo: '自摸～！', pon: '碰～', chi: '吃～', kan: '槓～', win: '我請客哦♡', lose: '哎呀，就差一點～' },
+  },
+  kaede: {
+    name: '楓',
+    title: '神社之狐',
+    lines: { riichi: '立直～ 呵呵。', ron: '榮和！被騙了吧～', tsumo: '自摸！神明保佑。', pon: '碰！', chi: '吃！', kan: '槓！', win: '供品我收下啦～', lose: '嗚…運氣不好。' },
+  },
+  aoi: {
+    name: '葵',
+    title: '海風',
+    lines: { riichi: '立直吧。', ron: '榮和～ 不錯。', tsumo: '自摸。悠哉悠哉。', pon: '碰。', chi: '吃。', kan: '槓。', win: '一帆風順。', lose: '嘛，算了。' },
+  },
+};
+
+export const CHARACTER_TEXT = { ja: JA, zh: ZH, 'zh-Hant': ZH_HANT };
+
+const TEXTS: Partial<Record<Lang, Record<string, CharacterText>>> = { ja: JA, zh: ZH, 'zh-Hant': ZH_HANT };

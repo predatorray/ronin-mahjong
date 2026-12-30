@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RULES } from '../engine/rules';
 import { createMatch, startHand } from './reducer';
-import { advanceAfterResult, computeFinal, rankSeats } from './settle';
+import { advanceAfterResult, computeFinal, isLastHand, rankSeats } from './settle';
 import { HandResult, MatchState, Seat } from './types';
 import { createSim, waitFor } from '../test-support/sim';
 
@@ -34,7 +34,10 @@ function finish(st: MatchState, r: Partial<HandResult>) {
     hands: [[], [], [], []],
     ...r,
   } as HandResult;
+  const last = isLastHand(st);
   advanceAfterResult(st);
+  // what the result screen announces is what happens
+  expect(st.phase).toBe(last ? 'ended' : 'playing');
 }
 
 const win = (seat: Seat) => ({ type: 'win' as const, wins: [{ seat } as HandResult['wins'][number]] });

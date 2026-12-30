@@ -1,31 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameSession } from './session';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings } from './settings';
+import { DEFAULT_SETTINGS, botPace, loadSettings, readSettings, saveSettings, Settings } from './settings';
 import { HumanDecider } from './human';
 import { defaultTurnAction, sanitizeCall, sanitizeTurn } from './decider';
 import { waitFor } from '../test-support/sim';
+import { MemStorage } from '../test-support/storage';
 import { buildDeck } from '../test-support/rig';
 import { applyEvent, createMatch } from '../game/reducer';
 import type { CallOptions, TurnOptions } from '../game/actions';
-
-class MemStorage {
-  m = new Map<string, string>();
-  getItem(k: string) {
-    return this.m.get(k) ?? null;
-  }
-  setItem(k: string, v: string) {
-    this.m.set(k, v);
-  }
-  removeItem(k: string) {
-    this.m.delete(k);
-  }
-  key(i: number) {
-    return [...this.m.keys()][i] ?? null;
-  }
-  get length() {
-    return this.m.size;
-  }
-}
 
 const settings = (p: Partial<Settings> = {}): Settings => ({
   ...DEFAULT_SETTINGS,
@@ -46,6 +28,20 @@ describe('settings', () => {
     expect(s.ai.anthropicModel).toBe('claude-opus-5-5');
     localStorage.setItem('ronin-settings-v1', '{broken');
     expect(loadSettings().name).toBe('');
+  });
+
+  it('reads the settings of earlier versions', () => {
+    // a slider for the delay of the bots became three speeds
+    expect(readSettings({ botDelayMs: 200 }).botSpeed).toBe('fast');
+    expect(readSettings({ botDelayMs: 900 }).botSpeed).toBe('normal');
+    expect(readSettings({ botDelayMs: 2000 }).botSpeed).toBe('slow');
+    expect(readSettings({ botDelayMs: 200, botSpeed: 'slow' })).toMatchObject({ botSpeed: 'slow' });
+    expect(readSettings({ botDelayMs: 200 }).botDelayMs).toBeUndefined();
+    const s = readSettings({ rules: { redFives: false } as never });
+    expect(s.rules).toEqual({ ...DEFAULT_SETTINGS.rules, redFives: false });
+    expect(s.calculatorRules).toEqual(DEFAULT_SETTINGS.rules);
+    expect(botPace({ ...s, botSpeed: 'fast' })).toBeLessThan(botPace({ ...s, botSpeed: 'slow' }));
+    expect(botPace({ ...s, botDelayMs: 0 })).toBe(0);
   });
 });
 
@@ -116,7 +112,7 @@ describe('GameSession (local)', () => {
     await s.replaceWithBot(2);
     await waitFor(() => s.state.hand?.step === 'result');
     expect(s.state.hand!.result!.draw).toBe('aborted');
-    expect(s.state.seats[2].name).toMatch(/\(bot\)/);
+    expect(s.state.seats[2]).toMatchObject({ kind: 'bot', name: 'Rin', controller: 'local' });
     s.close();
   });
 });
@@ -165,6 +161,30 @@ describe('HumanDecider', () => {
     expect(await h.decideCall(ctx, callOpts({ pon: [] }))).toEqual({ type: 'pass' });
     const o = { ...turnOpts(), discards: [2] };
     expect(await h.decideTurn(ctx, o)).toEqual({ type: 'discard', index: 2 });
+  });
+
+  it('wins by itself and leaves the tiles of others alone when it is told to', async () => {
+    const aids = { autoWin: true, noCalls: true };
+    const h = new HumanDecider(() => ({ turn: 0, call: 0, autoRiichiDiscard: true, ...aids }));
+    expect(await h.decideTurn(ctx, { ...turnOpts(), tsumo: true })).toEqual({ type: 'tsumo' });
+    expect(await h.decideCall(ctx, callOpts({ ron: true }))).toEqual({ type: 'ron' });
+    expect(await h.decideCall(ctx, callOpts())).toEqual({ type: 'pass' });
+    // without "auto win", a win is still offered
+    aids.autoWin = false;
+    void h.decideCall(ctx, callOpts({ ron: true }));
+    expect(h.prompt?.kind).toBe('call');
+    h.cancel();
+  });
+
+  it('withdraws calls that have lost to those of others', async () => {
+    const h = new HumanDecider(() => ({ turn: 0, call: 0, autoRiichiDiscard: true }));
+    const o = callOpts({ chi: [[3, 4]] });
+    const pending = h.decideCall(ctx, o);
+    h.update({ ...o, chi: [] });
+    expect(h.prompt!.options).toMatchObject({ chi: [], pon: [[1, 2]] });
+    h.update({ ...o, chi: [], pon: [] });
+    expect(await pending).toEqual({ type: 'pass' });
+    expect(h.prompt).toBeNull();
   });
 
   it('resolves from the UI and ignores stale resolves after cancel', async () => {

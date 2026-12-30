@@ -1,133 +1,91 @@
-/**
- * Full-table cut-in for the big calls (riichi, ron, tsumo): the caller's portrait slides in over a
- * coloured band with the call in large type. Purely decorative (pointer-events: none).
- */
+/** Riichi, ron and tsumo: the character rushes across the screen. */
 import { useEffect, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import type { Bubble } from '../../session/session';
-import type { Seat } from '../../game/types';
-import { characterById } from '../avatars/characters';
-import { bustUrl } from '../avatars/Avatar';
+import type { MessageKey } from '../../i18n/en';
+import { useT } from '../i18n';
+import { alpha } from '../kit/colors';
+import { useMetrics } from '../kit/metrics';
+import { Bust } from '../kit/scenery';
 
-const BIG: Record<string, { kana: string; en: string }> = {
-  riichi: { kana: 'リーチ', en: 'RIICHI' },
-  ron: { kana: 'ロン', en: 'RON' },
-  tsumo: { kana: 'ツモ', en: 'TSUMO' },
-};
-const SHOW_MS = 1700;
+export const BIG_CALLS: ReadonlySet<string> = new Set(['riichi', 'ron', 'tsumo']);
+const SHOW_MS = 1600;
 
-export function CallCutIn({ bubbles, order, S }: { bubbles: Bubble[]; order: Seat[]; S: number }) {
-  const [cur, setCur] = useState<Bubble | null>(null);
+/** The big calls one after the other, as several players can win on the same tile. */
+export function useCutIns(bubbles: Bubble[]): Bubble | null {
+  const [queue, setQueue] = useState<Bubble[]>([]);
   const last = useRef(0);
-  const newest = bubbles.filter((b) => b.line && BIG[b.line] && b.id > last.current).sort((a, b) => b.id - a.id)[0];
-
   useEffect(() => {
-    if (!newest) return;
-    last.current = newest.id;
-    setCur(newest);
-    const t = setTimeout(() => setCur((c) => (c?.id === newest.id ? null : c)), SHOW_MS);
-    return () => clearTimeout(t);
-  }, [newest?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    const fresh = bubbles.filter((b) => b.line && BIG_CALLS.has(b.line) && b.id > last.current).sort((a, b) => a.id - b.id);
+    if (fresh.length === 0) return;
+    last.current = fresh[fresh.length - 1].id;
+    setQueue((q) => [...q, ...fresh]);
+  }, [bubbles]);
+  const current = queue[0] ?? null;
+  useEffect(() => {
+    if (!current) return;
+    const timer = setTimeout(() => setQueue((q) => q.slice(1)), SHOW_MS);
+    return () => clearTimeout(timer);
+  }, [current]);
+  return current;
+}
 
-  if (!cur?.line) return null;
-  const c = characterById(cur.avatar);
-  const big = BIG[cur.line];
-  const rel = order.indexOf(cur.seat);
-  const fromRight = rel === 1 || rel === 2;
-  const dir = fromRight ? 1 : -1;
-  const portraitH = S * 0.62;
-
+export function CallCutIn({ call, fromLeft }: { call: Bubble; fromLeft: boolean }) {
+  const m = useMetrics();
+  const { t, character } = useT();
+  const c = character(call.avatar);
+  const band = m.portrait ? m.w * 0.42 : m.h * 0.46;
   return (
     <Box
-      key={cur.id}
+      key={call.id}
       data-testid="call-cutin"
-      data-call={cur.line}
+      data-call={call.line}
       aria-hidden
       sx={{
         position: 'absolute',
         inset: 0,
-        pointerEvents: 'none',
-        zIndex: 5,
+        zIndex: 6,
         overflow: 'hidden',
-        animation: `cutin-fade ${SHOW_MS}ms ease-in-out forwards`,
-        '@keyframes cutin-fade': { '0%': { opacity: 0 }, '8%': { opacity: 1 }, '82%': { opacity: 1 }, '100%': { opacity: 0 } },
-        '@keyframes cutin-band': { from: { transform: `translateX(${-dir * 100}%) skewY(-6deg)` }, to: { transform: 'translateX(0) skewY(-6deg)' } },
-        '@keyframes cutin-girl': {
-          '0%': { transform: `translateX(${dir * 40}%)`, opacity: 0 },
-          '25%': { transform: `translateX(${-dir * 3}%)`, opacity: 1 },
-          '100%': { transform: `translateX(${-dir * 6}%)`, opacity: 1 },
-        },
-        '@keyframes cutin-text': {
-          '0%': { transform: 'scale(2.2)', opacity: 0 },
-          '30%': { transform: 'scale(.95)', opacity: 1 },
-          '40%': { transform: 'scale(1)' },
-          '100%': { transform: 'scale(1.04)', opacity: 1 },
-        },
+        display: 'grid',
+        placeItems: 'center',
+        pointerEvents: 'none',
+        '@keyframes cutin-in': { from: { opacity: 0, transform: `translateX(${fromLeft ? '-' : ''}60%)` } },
+        '@keyframes cutin-out': { to: { opacity: 0 } },
+        animation: `cutin-in .32s cubic-bezier(.2,1.1,.4,1), cutin-out .2s ease-in ${SHOW_MS - 220}ms forwards`,
       }}
     >
       <Box
         sx={{
-          position: 'absolute',
-          left: '-10%',
-          right: '-10%',
-          top: '34%',
-          height: '32%',
-          background: `linear-gradient(90deg, ${c.accent}ee, ${c.bg[1]}dd 55%, ${c.accent}ee)`,
-          boxShadow: `0 0 ${S * 0.04}px ${c.accent}`,
-          borderTop: '3px solid rgba(255,255,255,.85)',
-          borderBottom: '3px solid rgba(255,255,255,.85)',
-          animation: 'cutin-band .28s cubic-bezier(.2,.9,.3,1.2) forwards',
-        }}
-      />
-      <Box
-        component="img"
-        src={bustUrl(c.id)}
-        alt=""
-        sx={{
-          position: 'absolute',
-          bottom: '22%',
-          [fromRight ? 'right' : 'left']: '-2%',
-          height: portraitH,
-          filter: 'drop-shadow(0 6px 14px rgba(0,0,0,.45))',
-          maskImage: 'linear-gradient(to bottom, #000 72%, transparent 100%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, #000 72%, transparent 100%)',
-          animation: `cutin-girl ${SHOW_MS}ms cubic-bezier(.2,.9,.3,1) forwards`,
-        }}
-      />
-      <Box
-        sx={{
-          position: 'absolute',
-          top: '36%',
-          height: '28%',
-          [fromRight ? 'left' : 'right']: '6%',
-          width: '52%',
+          width: '110vw',
+          height: band,
           display: 'flex',
-          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#fff',
-          textAlign: 'center',
-          animation: 'cutin-text .5s ease-out forwards',
+          gap: `${m(6)}px`,
+          transform: 'rotate(-3deg)',
+          borderBlock: `${m(3)}px solid rgba(255,255,255,.85)`,
+          background: `linear-gradient(90deg, ${alpha(c.accent, 0)}, ${c.accent} 18%, ${c.bg[1]} 60%, ${alpha(c.bg[1], 0)})`,
         }}
       >
-        <Box
-          sx={{
-            fontSize: S * 0.11,
-            fontWeight: 900,
-            lineHeight: 1,
-            fontFamily: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif',
-            letterSpacing: S * 0.004,
-            WebkitTextStroke: `${Math.max(2, S * 0.004)}px ${c.accent}`,
-            textShadow: `0 0 ${S * 0.02}px rgba(0,0,0,.5), 0 ${S * 0.006}px 0 rgba(0,0,0,.35)`,
-          }}
-        >
-          {big.kana}
+        <Box sx={{ height: '100%', overflow: 'hidden' }}>
+          <Bust character={c.id} height={band * (m.portrait ? 1.5 : 1.75)} />
         </Box>
-        <Box sx={{ fontSize: S * 0.026, fontWeight: 800, letterSpacing: S * 0.008, mt: 0.5, textShadow: '0 1px 4px rgba(0,0,0,.6)' }}>
-          {big.en}
-        </Box>
-        <Box sx={{ fontSize: S * 0.024, fontWeight: 700, mt: 0.5, opacity: 0.95, textShadow: '0 1px 4px rgba(0,0,0,.6)' }}>
-          {c.voice[cur.line]}
+        <Box sx={{ whiteSpace: 'nowrap', color: '#fff' }}>
+          <Box
+            sx={{
+              fontSize: m(m.portrait ? 37 : 58),
+              fontWeight: 900,
+              lineHeight: 1.05,
+              filter: `drop-shadow(${m(2.5)}px ${m(2.5)}px 0 ${c.accent}) drop-shadow(0 ${m(3)}px ${m(5)}px rgba(0,0,0,.35))`,
+              '& span': { background: 'linear-gradient(#fff 25%, #ffe49b)', backgroundClip: 'text', color: 'transparent' },
+            }}
+          >
+            <span>
+              {t(`action.${call.line}` as MessageKey)}
+              {call.line === 'riichi' && '!'}
+            </span>
+          </Box>
+          <Box sx={{ maxWidth: m(m.portrait ? 160 : 420), overflow: 'hidden', textOverflow: 'ellipsis', fontSize: m(m.portrait ? 14 : 17), fontWeight: 800, textShadow: '0 1px 4px rgba(0,0,0,.45)' }}>{call.text}</Box>
         </Box>
       </Box>
     </Box>

@@ -6,6 +6,7 @@ import { AiDecider } from '../ai/agent';
 import { builtinModel } from '../ai/builtinModel';
 import { AnthropicProvider, LanguageModelProvider, LlmProvider, OpenAIProvider } from '../ai/providers';
 import { BotDecider, BotLevel } from '../bots/bot';
+import { openCallOptions } from '../game/actions';
 import { GameEvent, MatchState, SEATS, Seat, SeatInfo } from '../game/types';
 import type { GameBus } from '../net/bus';
 import { LocalHub } from '../net/local';
@@ -15,7 +16,8 @@ import { Lang, character, resolveLang } from '../i18n';
 import { GameClient, SessionSecretStore } from './client';
 import { Decider } from './decider';
 import { HumanDecider } from './human';
-import { Settings } from './settings';
+import { GameRecorder, StoredGame, forgetRoom, rememberRoom } from './saved';
+import { Settings, botPace } from './settings';
 import type { TileId } from '../engine/tiles';
 import { ScriptDecider } from '../test-support/rig';
 
@@ -36,6 +38,9 @@ export interface TestHooks {
   bots?: 'tsumogiri';
 }
 
+/** Why the player is not in the game, and waiting does not help */
+export type RoomProblem = 'alreadyStarted' | 'removed';
+
 let bubbleId = 0;
 
 export class GameSession {
@@ -45,6 +50,8 @@ export class GameSession {
   readonly room: string | null;
   readonly isHost: boolean;
   readonly humans = new Map<Seat, HumanDecider>();
+  /** play aids of the person at this device, reset with every hand */
+  aids = { autoWin: false, noCalls: false };
   bubbles: Bubble[] = [];
   meshStatus: MeshStatus | null = null;
   errors: string[] = [];
@@ -56,23 +63,35 @@ export class GameSession {
   /** peers the host removed from the lobby: not seated again until they reconnect */
   private removed = new Set<string>();
   private readonly test?: TestHooks;
+  private readonly recorder?: GameRecorder;
+  private handSeq = 0;
+  /** this device has had a seat in the running game */
+  private played = false;
+  /** events of the past that are still to be applied */
+  private replaying = 0;
+  /** effects of the events that arrived together */
+  private effects: (() => void)[] = [];
 
   private constructor(
     private settings: Settings,
-    opts: { mode: 'local' | 'online'; room: string | null; isHost: boolean; bus: GameBus; test?: TestHooks },
+    opts: { mode: 'local' | 'online'; room: string | null; isHost: boolean; bus: GameBus; test?: TestHooks; recorder?: GameRecorder; stored?: StoredGame },
   ) {
     this.mode = opts.mode;
     this.room = opts.room;
     this.isHost = opts.isHost;
     this.bus = opts.bus;
     this.test = opts.test;
+    this.recorder = opts.recorder;
+    this.replaying = opts.stored?.events.length ?? 0;
+    this.handSeq = opts.stored?.base.handSeq ?? 0;
     const rig = opts.test?.rig;
     this.client = new GameClient({
       bus: this.bus,
       host: this.mode === 'local' ? this.bus.localPeer : `ronin-${opts.room}-host`,
       room: opts.room ?? 'local',
-      secretStore: opts.mode === 'online' ? new SessionSecretStore() : undefined,
-      autoReadyMs: settings.botDelayMs,
+      secretStore: opts.mode === 'online' ? new SessionSecretStore() : opts.recorder,
+      initial: opts.stored?.base,
+      autoReadyMs: Math.min(700, botPace(settings)),
       stallMs: this.mode === 'online' ? 6000 : 0,
       deciderFor: (seat, info) => this.makeDecider(seat, info),
       onApplied: (ev, _sender, st) => this.onApplied(ev, st),
@@ -91,19 +110,31 @@ export class GameSession {
     });
   }
 
-  static local(settings: Settings, test?: TestHooks): GameSession {
+  /** A game on this device. With `save`, it is stored and can be continued later. */
+  static local(settings: Settings, test?: TestHooks, save = false): GameSession {
     const hub = new LocalHub();
-    const s = new GameSession(settings, { mode: 'local', room: null, isHost: true, bus: hub.connect('local'), test });
+    const recorder = save ? new GameRecorder() : undefined;
+    const s = new GameSession(settings, { mode: 'local', room: null, isHost: true, bus: hub.connect('local'), test, recorder });
     s.client.start();
     void s.client.publish({ t: 'join', peer: 'local', name: s.myName(), avatar: settings.avatar });
     const used = new Set([settings.avatar]);
     const bots = CHARACTERS.filter((c) => !used.has(c.id));
     const seats: SeatInfo[] = [
       s.humanSeat('local'),
-      ...[0, 1, 2].map((i) => s.botSeat(bots[i].id, 'normal')),
+      ...[0, 1, 2].map((i) => s.botSeat(bots[i].id, settings.botLevel)),
     ];
     void s.client.publish({ t: 'seats', peer: 'local', seats });
     void s.client.publish({ t: 'rules', peer: 'local', rules: settings.rules });
+    return s;
+  }
+
+  /** Continue a stored game on this device. */
+  static resume(settings: Settings, stored: StoredGame, test?: TestHooks): GameSession {
+    const hub = new LocalHub();
+    hub.replay(stored.events, 'local');
+    const recorder = new GameRecorder(stored);
+    const s = new GameSession(settings, { mode: 'local', room: null, isHost: true, bus: hub.connect('local'), test, recorder, stored });
+    s.client.start();
     return s;
   }
 
@@ -147,7 +178,52 @@ export class GameSession {
     return () => this.listeners.delete(fn);
   }
 
+  /** Why this player is not in the game. */
+  get problem(): RoomProblem | null {
+    if (this.mode !== 'online' || this.state.phase === 'lobby' || this.mySeats().length > 0) return null;
+    return this.played ? 'removed' : 'alreadyStarted';
+  }
+
+  /** The connection to the room is gone (guests only: the host is the room). */
+  get lost(): boolean {
+    const st = this.meshStatus;
+    return this.mode === 'online' && !!st?.ready && this.state.version > 0 && !st.connected;
+  }
+
+  /** The player of a seat has lost the connection. Only the host can tell: guests are connected to nobody else. */
+  isOffline(seat: Seat): boolean {
+    const s = this.state.seats[seat];
+    if (this.mode !== 'online' || !this.isHost || s?.kind !== 'human' || s.controller === this.peer) return false;
+    return !this.meshStatus?.peers.includes(s.controller);
+  }
+
+  setAid(aid: 'autoWin' | 'noCalls', on: boolean) {
+    this.aids = { ...this.aids, [aid]: on };
+    this.notify();
+  }
+
+  /** Leave for good: free the seat in the lobby, and do not offer to come back. */
+  async leave(): Promise<void> {
+    this.recorder?.drop();
+    if (this.mode !== 'online') return;
+    forgetRoom();
+    if (this.state.phase !== 'lobby' || !this.meshStatus?.ready) return;
+    // the others would otherwise wait for somebody who has gone; but do not wait long for them
+    await new Promise<void>((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        off();
+        resolve();
+      };
+      const timer = setTimeout(done, 1200);
+      // it has arrived once it comes back: closing the connection earlier can lose it
+      const off = this.subscribe(() => !this.state.peers[this.peer]?.present && done());
+      void this.client.publish({ t: 'leave', peer: this.peer }).catch(done);
+    });
+  }
+
   close(): void {
+    this.recorder?.flush();
     this.closed = true;
     this.client.close();
   }
@@ -226,11 +302,12 @@ export class GameSession {
   /** Host: hand a seat over to a bot (e.g. the player disconnected). */
   replaceWithBot(seat: Seat) {
     const cur = this.state.seats[seat];
+    const name = cur ? character(this.lang, cur.avatar).name : 'Bot';
     return this.publish({
       t: 'replace',
       peer: this.peer,
       seat,
-      info: { controller: this.peer, name: `${cur?.name ?? 'Bot'} (bot)`, avatar: cur?.avatar ?? 'sakura', kind: 'bot', botLevel: 'normal' },
+      info: { controller: this.peer, name, avatar: cur?.avatar ?? 'sakura', kind: 'bot', botLevel: this.settings.botLevel },
     });
   }
 
@@ -316,6 +393,7 @@ export class GameSession {
         turn: this.state.rules.turnSeconds,
         call: this.state.rules.callSeconds,
         autoRiichiDiscard: this.settings.autoRiichiDiscard,
+        ...this.aids,
       }));
       h.subscribe(() => this.notify());
       this.humans.set(seat, h);
@@ -325,12 +403,17 @@ export class GameSession {
       const provider = this.providerFor(seat, info);
       const c = characterById(info.avatar);
       const persona = `${c.name}, ${c.personality}`;
-      return new AiDecider(provider, persona, {
-        error: (s, e) => this.reportError(`AI seat ${Number(s) + 1}: ${e instanceof Error ? e.message : String(e)}`),
-      });
+      const events = { error: (s: number, e: unknown) => this.reportError(`AI seat ${s + 1}: ${e instanceof Error ? e.message : String(e)}`) };
+      return new AiDecider(provider, persona, events, undefined, () => this.thinkingTime());
     }
     if (this.test?.bots === 'tsumogiri') return new ScriptDecider();
-    return new BotDecider((info.botLevel ?? 'normal') as BotLevel, undefined, this.settings.botDelayMs);
+    return new BotDecider((info.botLevel ?? 'normal') as BotLevel, undefined, () => this.thinkingTime());
+  }
+
+  /** How long a bot takes for the next decision (ms). Long enough for people to follow the game. */
+  private thinkingTime(): number {
+    const ms = botPace(this.settings) * (0.6 + Math.random() * 0.8);
+    return this.settings.botDelayMs === undefined ? Math.max(1000, ms) : ms;
   }
 
   private providerFor(seat: Seat, info: SeatInfo): LlmProvider {
@@ -355,6 +438,38 @@ export class GameSession {
   // --- UI effects --------------------------------------------------------------
 
   private onApplied(ev: GameEvent, st: MatchState) {
+    this.recorder?.record(ev, st);
+    if (st.handSeq !== this.handSeq) {
+      this.handSeq = st.handSeq;
+      this.aids = { autoWin: false, noCalls: false };
+    }
+    if (this.mode === 'online' && st.phase !== 'lobby') {
+      if (this.mySeats().length > 0) {
+        if (!this.played) rememberRoom(this.room!, this.isHost);
+        this.played = true;
+      }
+      if (st.phase === 'ended') forgetRoom();
+    }
+    const w = st.hand?.window;
+    if (w) {
+      for (const [seat, h] of this.humans) if (h.prompt?.kind === 'call') h.update(openCallOptions(h.prompt.options, w, seat, st.rules));
+    }
+    if (this.replaying > 0) {
+      this.replaying--;
+      return;
+    }
+    // after a reload the whole online game arrives at once: show only what happens from then on
+    if (this.effects.length === 0) {
+      setTimeout(() => {
+        const now = this.effects;
+        this.effects = [];
+        if ((this.mode === 'local' || now.length <= 4) && !this.closed) for (const show of now) show();
+      }, 0);
+    }
+    this.effects.push(() => this.show(ev, st));
+  }
+
+  private show(ev: GameEvent, st: MatchState) {
     const line = (seat: Seat, k: LineKey) => {
       const avatar = st.seats[seat]?.avatar;
       // In Japanese, show exactly what the voice clip says.

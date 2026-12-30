@@ -1,6 +1,6 @@
 import { TERMINAL_HONOR_KINDS, TileId, kindOf } from '../engine/tiles';
 import { computePayment, evaluateWin, limitFor, roundUp100 } from '../engine/yaku';
-import { buildWinContext, doraIndicatorPositions, nextSeat, uraIndicatorPositions } from './helpers';
+import { buildWinContext, doraIndicatorPositions, uraIndicatorPositions } from './helpers';
 import { startHand } from './reducer';
 import { FinalStanding, HandResult, HandState, HandWinResult, MatchState, SEATS, Seat } from './types';
 
@@ -136,51 +136,44 @@ export function computeFinal(state: MatchState): FinalStanding[] {
   }));
 }
 
+/** Whether the dealer stays for another hand after the result of the current one. */
+function dealerStays(h: HandState): boolean {
+  const r = h.result!;
+  if (r.type === 'draw') return r.draw !== 'exhaustive' || r.tenpai.includes(h.dealer);
+  return r.wins.some((w) => w.seat === h.dealer);
+}
+
+/** Whether the game ends with the current hand, which has a result. */
+export function isLastHand(state: MatchState): boolean {
+  const { rules, scores, roundWind, kyoku } = state;
+  const h = state.hand!;
+  if (rules.bust && scores.some((s) => s < 0)) return true;
+  const winds = totalWinds(state);
+  const lastScheduled = roundWind === winds - 1 && kyoku === 4;
+  const extension = roundWind >= winds;
+  const someoneReached = scores.some((s) => s >= rules.targetPoints);
+  if (extension && someoneReached) return true;
+  if (dealerStays(h)) return lastScheduled && rules.agariYame && rankSeats(scores)[0] === h.dealer && scores[h.dealer] >= rules.targetPoints;
+  // the last West hand is the hard limit
+  return (lastScheduled && someoneReached) || (extension && kyoku === 4);
+}
+
 /** Called when every seat is ready after a hand result: next hand or game end. */
 export function advanceAfterResult(state: MatchState): void {
   const h = state.hand!;
   const r = h.result!;
+  const last = isLastHand(state);
+  const renchan = dealerStays(h);
   state.history.push(r);
-  const dealer = h.dealer;
-  const dealerWon = r.wins.some((w) => w.seat === dealer);
-  const isDraw = r.type === 'draw';
-  const renchan = dealerWon || (isDraw && (r.draw !== 'exhaustive' || r.tenpai.includes(dealer)));
-
-  state.honba = renchan || isDraw ? state.honba + 1 : 0;
-
-  const end = () => {
+  state.honba = renchan || r.type === 'draw' ? state.honba + 1 : 0;
+  if (last) {
     state.final = computeFinal(state);
     state.phase = 'ended';
-  };
-
-  if (state.rules.bust && state.scores.some((s) => s < 0)) return end();
-
-  const winds = totalWinds(state);
-  const lastScheduled = state.roundWind === winds - 1 && state.kyoku === 4;
-  const extension = state.roundWind >= winds;
-  const target = state.rules.targetPoints;
-  const someoneReached = state.scores.some((s) => s >= target);
-
-  if (extension && someoneReached) return end();
-
-  if (renchan) {
-    if (lastScheduled && state.rules.agariYame) {
-      const top = rankSeats(state.scores)[0];
-      if (top === dealer && state.scores[dealer] >= target) return end();
-    }
-    startHand(state);
     return;
   }
-
-  if (lastScheduled && someoneReached) return end();
-  if (extension && state.kyoku === 4) return end(); // last West hand is the hard limit
-  if (state.kyoku === 4) {
-    state.kyoku = 1;
-    state.roundWind++;
-    if (state.roundWind > winds) return end(); // safety: never go past West
-  } else {
-    state.kyoku++;
+  if (!renchan) {
+    if (state.kyoku === 4) state.roundWind++;
+    state.kyoku = (state.kyoku % 4) + 1;
   }
-  void nextSeat;
   startHand(state);
 }

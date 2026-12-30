@@ -9,14 +9,14 @@ test.describe('Chinese and Japanese UI', () => {
   test('switching the language on the home screen persists', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByTestId('play-local-title')).toHaveText('Play vs bots');
-    await page.getByTestId('language-select').locator('..').getByRole('combobox').click();
-    await page.getByRole('option', { name: '日本語' }).click();
+    await page.getByTestId('language-select').click();
+    await page.getByRole('menuitemradio', { name: '日本語' }).click();
     await expect(page.getByTestId('play-local-title')).toHaveText('ボットと対局');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
     await page.reload();
     await expect(page.getByTestId('play-local-title')).toHaveText('ボットと対局');
-    await page.getByTestId('language-select').locator('..').getByRole('combobox').click();
-    await page.getByRole('option', { name: '中文（简体）' }).click();
+    await page.getByTestId('language-select').click();
+    await page.getByRole('menuitemradio', { name: '简体中文' }).click();
     await expect(page.getByTestId('play-local-title')).toHaveText('与机器人对局');
     await expect(page.getByTestId('host-room-title')).toHaveText('创建房间');
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
@@ -42,13 +42,12 @@ test.describe('Chinese and Japanese UI', () => {
     await expect(page.getByTestId('lobby-start')).toHaveText('対局開始');
     await page.getByTestId('lobby-start').click();
     await expect(page.getByTestId('action-tsumo')).toHaveText('ツモ！', { timeout: 30_000 });
-    await expect(page.getByTestId('action-hint')).toContainText('あなたの番です');
     await page.getByTestId('action-tsumo').click();
     await expect(page.getByTestId('result-title')).toContainText('ツモ');
     await expect(page.getByTestId('yaku-list')).toContainText('天和');
     await expect(page.getByTestId('yaku-list')).toContainText('役満');
     await expect(page.getByTestId('result-points')).toContainText('48,000 点');
-    await expect(page.getByTestId('result-ok')).toHaveText('OK');
+    await expect(page.getByTestId('result-ok')).toHaveText('次の局へ');
   });
 
   test('Chinese: riichi and ron with Chinese yaku names', async ({ page }) => {

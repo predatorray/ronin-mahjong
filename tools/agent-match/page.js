@@ -71,6 +71,8 @@
     const names = (idx) => idx.map((i) => tile(faceOf.get(i))).join(' ');
     const handTile = (i) => `[data-testid=my-hand] [data-index="${i}"]`;
     const button = (id) => `[data-testid=action-${id}]`;
+    // several sets for the same call are behind one button
+    const oneOf = (call, count, id) => (count > 1 ? [button(call), button(id)] : [button(id)]);
     const byLook = (indices) => {
       const seen = new Map();
       for (const i of indices) {
@@ -83,17 +85,18 @@
     if (o.kind === 'turn') {
       if (o.tsumo) add('TSUMO (win now)', 'tsumo', button('tsumo'));
       for (const [t, i] of byLook(o.riichi)) add(`RIICHI, discarding ${t}`, 'riichi', button('riichi'), handTile(i));
-      o.ankan.forEach((g, i) => add(`closed KAN of ${names([g[0]])}`, 'ankan', button(`ankan-${i}`)));
-      o.kakan.forEach((x, i) => add(`added KAN with ${names([x])}`, 'kakan', button(`kakan-${i}`)));
+      const kans = o.ankan.length + o.kakan.length;
+      o.ankan.forEach((g, i) => add(`closed KAN of ${names([g[0]])}`, 'ankan', ...oneOf('kan', kans, `ankan-${i}`)));
+      o.kakan.forEach((x, i) => add(`added KAN with ${names([x])}`, 'kakan', ...oneOf('kan', kans, `kakan-${i}`)));
       if (o.kyuushu) add('abort the hand (nine different terminals/honors)', 'kyuushu', button('kyuushu'));
       for (const [t, i] of byLook(o.discards)) add(`discard ${t}`, 'discard', handTile(i));
     } else {
       lines.push(`${st.seats[o.from].name} discarded ${tile(o.tile)}. You may claim it.`);
       if (o.ron) add(`RON (win now) on ${tile(o.tile)}`, 'ron', button('ron'));
       add('pass', 'pass', button('pass'));
-      o.pon.forEach((p, i) => add(`PON with ${names(p)}`, 'pon', button(`pon-${i}`)));
-      o.chi.forEach((c, i) => add(`CHI with ${names(c)}`, 'chi', button(`chi-${i}`)));
-      o.kan.forEach((k, i) => add(`open KAN with ${names(k)}`, 'kan', button(`kan-${i}`)));
+      o.pon.forEach((p, i) => add(`PON with ${names(p)}`, 'pon', ...oneOf('pon', o.pon.length, `pon-${i}`)));
+      o.chi.forEach((c, i) => add(`CHI with ${names(c)}`, 'chi', ...oneOf('chi', o.chi.length, `chi-${i}`)));
+      o.kan.forEach((k, i) => add(`open KAN with ${names(k)}`, 'kan', ...oneOf('kan', o.kan.length, `kan-${i}`)));
     }
     // what the game itself does when a timer runs out: pass, or discard the drawn tile
     const drawnAt = choices.findIndex((c) => c.action === 'discard' && c.click[0] === handTile(drawn));

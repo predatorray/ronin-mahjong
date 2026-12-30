@@ -29,7 +29,7 @@ test.describe('tile artwork (FluffyStuff, CC0)', () => {
     const opp = await page.locator('[data-testid=hand-2] [data-face]').evaluateAll((els) => els.map((e) => e.getAttribute('data-face')));
     expect(opp.length).toBe(13);
     expect(new Set(opp)).toEqual(new Set(['Back']));
-    await expect(page.locator('[data-testid=hand-2] img').first()).toHaveAttribute('src', /tiles\/regular\/Back/);
+    await expect(page.locator('[data-testid=hand-2] img').first()).toHaveAttribute('src', /tile_back/);
   });
 
   test('dora tiles shine; the indicators and red fives that are not dora do not', async ({ page }) => {
@@ -52,12 +52,14 @@ test.describe('tile artwork (FluffyStuff, CC0)', () => {
   test('the black tile style can be chosen in Settings', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('open-settings').click();
-    await page.getByTestId('tile-style').locator('..').getByRole('combobox').click();
-    await page.getByRole('option', { name: 'Black' }).click();
-    await page.getByTestId('settings-save').click();
-    const tile = page.locator('[data-tile-style]').first();
+    await page.getByTestId('tile-style-black').click();
+    await expect(page.getByTestId('tile-style-black')).toHaveAttribute('aria-checked', 'true');
+    await page.getByTestId('panel-close').click();
+    await startLocal(page, { bots: 'tsumogiri' });
+    await expect(page.getByTestId('action-bar')).toBeVisible({ timeout: 30_000 });
+    const tile = page.locator('[data-testid=my-hand] [data-tile-style]').first();
     await expect(tile).toHaveAttribute('data-tile-style', 'black');
     await expect(tile.locator('img').first()).toHaveAttribute('src', /black/);
-    await expect.poll(() => allLoaded(page, '[data-tile-style=black]')).toBe(true);
+    await expect.poll(() => allLoaded(page, '[data-testid=my-hand]')).toBe(true);
   });
 });

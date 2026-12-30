@@ -5,27 +5,37 @@
 import { en, MessageKey, Messages } from './en';
 import { ja } from './ja';
 import { zh } from './zh';
+import { zhHant } from './zh-Hant';
 import { characterById } from '../ui/avatars/characters';
 import { localizeCharacter } from './characters';
 
-export type Lang = 'en' | 'zh' | 'ja';
+/** 'zh' is simplified Chinese */
+export type Lang = 'en' | 'zh' | 'zh-Hant' | 'ja';
 export type LangPreference = Lang | 'auto';
 export type { MessageKey };
 
 export const LANGUAGES: { id: Lang; label: string }[] = [
   { id: 'en', label: 'English' },
-  { id: 'zh', label: '中文（简体）' },
+  { id: 'zh', label: '简体中文' },
+  { id: 'zh-Hant', label: '繁體中文' },
   { id: 'ja', label: '日本語' },
 ];
 
-export const MESSAGES: Record<Lang, Messages> = { en, zh, ja };
+export const MESSAGES: Record<Lang, Messages> = { en, zh, 'zh-Hant': zhHant, ja };
+
+/** The script that a Chinese tag names, or else the one that is usual in its region */
+function chinese(tag: string): Lang {
+  if (tag.includes('hans')) return 'zh';
+  if (tag.includes('hant') || tag.startsWith('yue')) return 'zh-Hant';
+  return /-(tw|hk|mo)\b/.test(tag) ? 'zh-Hant' : 'zh';
+}
 
 /** Pick a supported language from a list of BCP-47 tags (e.g. navigator.languages). */
 export function detectLang(tags: readonly string[] | undefined): Lang {
   for (const tag of tags ?? []) {
     const t = tag.toLowerCase();
     if (t.startsWith('ja')) return 'ja';
-    if (t.startsWith('zh')) return 'zh';
+    if (/^(zh|yue)\b/.test(t)) return chinese(t);
     if (t.startsWith('en')) return 'en';
   }
   return 'en';

@@ -25,7 +25,7 @@ test.describe('online multiplayer over WebRTC (local PeerJS server)', () => {
     const room = code();
     const host = await openPlayer(browser, `/#/host/${room}?test=1&botDelay=0`, 'Host');
     await expect(host.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
-    await expect(host.getByTestId('room-code-label')).toHaveText(room);
+    await expect(host.getByTestId('room-code-label')).toHaveText(`Room ${room.toUpperCase()}`);
     const guests: Page[] = [];
     for (const n of ['Ann', 'Ben', 'Cy']) {
       const p = await openPlayer(browser, `/#/room/${room}?test=1&botDelay=0`, n);
@@ -104,7 +104,7 @@ test.describe('online lobby', () => {
     // the guest sees their own seat at the bottom of the table but cannot edit seats
     await expect(guest.getByTestId('waiting-host')).toHaveText(/Waiting for the host/);
     await expect(guest.getByRole('button', { name: /Change seat/ })).toHaveCount(0);
-    await host.getByTestId('seat-card-1').click();
+    await host.getByTestId('seat-edit-1').click();
     await host.getByTestId('remove-player').click();
     await expect(host.getByTestId('seat-name-1')).toHaveText('Open seat');
     await expect(guest.getByTestId('waiting-host')).toHaveText(/don't have a seat/);
@@ -114,6 +114,68 @@ test.describe('online lobby', () => {
     await expect(host.getByTestId('seat-name-1')).toHaveText('Open seat');
     await host.getByTestId('fill-bots').click();
     await expect(host.getByTestId('lobby-start')).toBeEnabled();
+  });
+
+  test('the QR code and the link lead to the room', async ({ browser }) => {
+    const room = code();
+    const host = await openPlayer(browser, `/#/host/${room}`, 'Host');
+    await expect(host.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
+    await host.getByTestId('seat-qr').click();
+    const qr = host.getByTestId('invite-panel').locator('[data-qr]');
+    const link = (await qr.getAttribute('data-qr'))!;
+    expect(link).toMatch(new RegExp(`/#/room/${room}$`));
+    const guest = await openPlayer(browser, link, 'Guest');
+    await expect(guest.getByTestId('waiting-host')).toBeVisible({ timeout: 60_000 });
+    await expect(host.getByTestId('seat-name-1')).toHaveText('Guest', { timeout: 60_000 });
+    // a guest who leaves frees the seat
+    await guest.getByTestId('lobby-leave').click();
+    await expect(guest.getByTestId('home')).toBeVisible();
+    await expect(host.getByTestId('seat-name-1')).toHaveText('Open seat', { timeout: 30_000 });
+  });
+
+  test('a guest is told when the host is gone', async ({ browser }) => {
+    const room = code();
+    const host = await openPlayer(browser, `/#/host/${room}`, 'Host');
+    await expect(host.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
+    const guest = await openPlayer(browser, `/#/room/${room}`, 'Guest');
+    await expect(host.getByTestId('seat-name-1')).toHaveText('Guest', { timeout: 60_000 });
+    await expect(guest.getByTestId('waiting-host')).toBeVisible({ timeout: 60_000 });
+    await expect(guest.getByTestId('connection-lost')).toHaveCount(0);
+    await host.context().close();
+    await expect(guest.getByTestId('connection-lost')).toBeVisible({ timeout: 60_000 });
+    await expect(guest.getByTestId('reconnect')).toBeVisible();
+  });
+
+  test('a game that has started: late guests, lost players, and the way back', async ({ browser }) => {
+    test.setTimeout(180_000);
+    const room = code();
+    const host = await openPlayer(browser, `/#/host/${room}`, 'Host');
+    await expect(host.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
+    const guest = await openPlayer(browser, `/#/room/${room}`, 'Guest');
+    await expect(host.getByTestId('seat-name-1')).toHaveText('Guest', { timeout: 60_000 });
+    await host.getByTestId('fill-bots').click();
+    await host.getByTestId('lobby-start').click();
+    await expect(guest.getByTestId('table')).toBeVisible({ timeout: 60_000 });
+
+    const late = await openPlayer(browser, `/#/room/${room}`, 'Late');
+    await expect(late.getByTestId('room-problem')).toContainText('started without you', { timeout: 60_000 });
+    await late.getByTestId('problem-home').click();
+    await expect(late.getByTestId('home')).toBeVisible();
+
+    // the guest goes back to the home page, and the host sees that they are gone
+    await guest.getByTestId('open-menu').click();
+    await guest.getByTestId('menu-pause').click();
+    await expect(host.getByTestId('offline-1')).toBeVisible({ timeout: 60_000 });
+    // they come back
+    await guest.getByTestId('continue-game').click();
+    await expect(guest.getByTestId('table')).toBeVisible({ timeout: 60_000 });
+    await expect(host.getByTestId('offline-1')).toHaveCount(0, { timeout: 60_000 });
+    // the next time, a bot takes over for them
+    await guest.context().close();
+    await host.getByTestId('offline-1').click({ timeout: 60_000 });
+    await host.getByTestId('use-bot').click();
+    await expect(host.getByTestId('offline-1')).toHaveCount(0);
+    await expect(host.getByTestId('result-title')).toContainText('a bot has taken over', { timeout: 30_000 });
   });
 });
 
@@ -127,7 +189,7 @@ test.describe('resilience', () => {
     await expect(host.getByTestId('seat-name-1')).toHaveText('Guest', { timeout: 60_000 });
     await expect(host.getByTestId('lobby-start')).toBeDisabled();
     await host.getByTestId('fill-bots').click();
-    for (const i of [2, 3]) await expect(host.getByTestId(`seat-card-${i}`)).toContainText('Bot · normal');
+    for (const i of [2, 3]) await expect(host.getByTestId(`seat-card-${i}`)).toContainText('Bot · Normal');
     await host.getByTestId('lobby-start').click();
     await expect(guest.getByTestId('table')).toBeVisible({ timeout: 60_000 });
     // play a few turns

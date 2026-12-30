@@ -29,19 +29,23 @@
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/solo.webp" alt="与机器人对局前的牌桌"><br><sub>与机器人对局前的牌桌</sub></td>
-    <td width="50%" align="center"><img src="docs/screenshots/online.webp" alt="带房间号的联机房间"><br><sub>带房间号的联机房间</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/table.webp" alt="牌桌"><br><sub>牌桌</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/cut-in.webp" alt="立直特写"><br><sub>立直特写</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/result.webp" alt="和牌结算"><br><sub>和牌结算</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/online.webp" alt="空位上显示二维码的房间"><br><sub>空位上显示二维码的房间</sub></td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="docs/screenshots/profile.webp" alt="选择角色"><br><sub>选择角色</sub></td>
-    <td width="50%" align="center"><img src="docs/screenshots/rules.webp" alt="思考时间与可选规则"><br><sub>思考时间与可选规则</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/calculator.webp" alt="线下打牌可用的点数计算器"><br><sub>线下打牌可用的点数计算器</sub></td>
   </tr>
 </table>
 
 <p align="center">
   <img src="docs/screenshots/home-phone.webp" alt="手机版主菜单（日语界面）" width="250">
   &nbsp;&nbsp;
-  <img src="docs/screenshots/solo-phone.webp" alt="手机版牌桌" width="250">
+  <img src="docs/screenshots/table-phone.webp" alt="手机版牌桌" width="250">
 </p>
 
 ## 特色
@@ -50,19 +54,30 @@
 * **没有游戏服务器**：玩家之间直接通信，只需要一个 PeerJS 信令服务器，以及可选的 TURN 服务器。
 * **没有发牌人**：洗牌和发牌都经过加密，由所有玩家共同完成，每局结束后还会进行审计。
 * **主流线上规则**（天凤／雀魂风格）：赤宝牌、食断、一炮双响、杠宝牌、里宝牌、途中流局、流局满贯、包牌、振听、西入等。详见 [docs/RULES.md](docs/RULES.md)（英文）。
-* **八位原创动漫风格角色**：每位角色都有会变换表情的立绘，立直、碰、吃、杠、荣和、自摸、获胜和落败时都有专属日语语音，重要的宣言还会播放特写动画。
+* **八位原创动漫风格角色**：每位角色都有会变换表情的立绘，立直、碰、吃、杠、荣和、自摸、获胜和落败时都有专属日语语音，重要的宣言还会播放特写动画。你选择的角色会在主菜单迎接你，点击还会回应。
+* **点数计算器**：线下打牌时，输入和了的牌，即可看到役种、番数、符数以及各家应支付的点数。
+* **对局会等你回来**：与机器人的对局可以随时离开，之后再继续，关闭浏览器也不受影响。联机对局中也可以先回主菜单，再返回房间。
+* **鼠标、触屏和键盘都能玩**：窗口大小不限，手机横屏、竖屏均可。
+* **日式背景音乐**：对局中播放，可在五首曲子里选择，也可以关闭（设置 → 声音）。
 * **经典立直麻将牌面**：有象牙白和黑色两种（设置 → 游戏）。
-* **支持 English、中文和日本語**：默认跟随浏览器语言，可在主界面或设置中切换。役种、满贯等级、角色名和台词均已翻译。
+* **支持 English、简体中文、繁體中文和日本語**：默认跟随浏览器语言，可在主界面或设置中切换。役种、满贯等级、角色名和台词均已翻译。
 
 ## 怎么玩
 
 打开 **[www.predatorray.me/ronin-mahjong](https://www.predatorray.me/ronin-mahjong/)**，然后任选一项：
 
 * **与机器人对局**：和三位机器人同桌。选好对局长度和机器人强度即可开始。
-* **创建房间**：生成房间号和邀请链接，好友用其中任意一个就能加入。房主可以一键用机器人补满空位。
-* **加入房间**：输入房间号，或粘贴邀请链接。
+* **创建房间**：生成房间号、邀请链接和二维码，好友用其中任意一个就能加入。房主可以一键用机器人补满空位。
+* **加入房间**：输入房间号、粘贴邀请链接，或扫描房主屏幕上的二维码。
 
-点击主菜单上的角色立绘，可以更换名字或角色。在牌桌上，房主点击座位即可安排好友、机器人或 AI 代理入座。**规则**里可以设置思考时间和各项可选规则，每项都附有简短说明。
+点击主菜单上的名牌，可以更换名字或角色。在房间里，房主点击座位即可安排好友、机器人或 AI 代理入座。**规则**里可以设置思考时间和各项可选规则，每项都附有简短说明。
+
+### 牌桌操作
+
+* **出牌**：点击一张牌，或将它向上滑动。在触屏上，第一次点按会抬起牌，第二次才打出，可在“设置 → 游戏”中更改。用键盘时，按方向键选牌，按回车键打出。
+* **听牌提示**：听牌时，或打出所指的牌后会听牌时，牌桌上会显示待牌及其剩余张数。
+* **自动和牌**会替你和下每一次能和的牌，**不鸣牌**会跳过碰、吃、杠。两个开关都在手牌旁边，每局结束后自动关闭。
+* **玩家离线**：有人掉线时，对局会等待。房主可以点击其头像下方的**已断线**，让机器人接手。由于缺少该玩家的密钥，当前这一局会作废。
 
 ### AI 代理
 
@@ -70,7 +85,7 @@ AI 代理可以使用浏览器内置的 `LanguageModel`（Chrome Prompt API，�
 
 ### 设置
 
-点击齿轮图标，可以调整牌面标签、机器人速度、角色语音（开关和音量），也可以填写自己的 PeerJS 和 TURN 服务器，以及 AI 的 API 密钥和模型。密钥只保存在你的浏览器中，仅在*你的* AI 座位调用服务商时使用。
+点击齿轮图标，可以调整牌面样式和标签、单击出牌、机器人速度、音乐、角色语音、音效和振动，也可以填写自己的 PeerJS 和 TURN 服务器，以及 AI 的 API 密钥和模型。密钥只保存在你的浏览器中，仅在*你的* AI 座位调用服务商时使用。
 
 ## 工作原理
 
@@ -113,7 +128,7 @@ npm run peer-server
 | `src/net` | `GameBus`：进程内的 `LocalHub`、WebRTC 的 `MeshBus`、分块传输 |
 | `src/session` | `GameClient`（每个节点的运行时）、决策器、供 UI 使用的 `GameSession` |
 | `src/bots`、`src/ai` | 规则机器人；LLM 代理及其服务商 |
-| `src/ui` | React + MUI 界面、牌面渲染、角色立绘和语音 |
+| `src/ui` | React + MUI 界面、透视效果的牌桌、角色立绘、语音、音效和音乐 |
 | `src/i18n` | 英文、中文和日文文本 |
 | `src/assets/tiles` | 牌面素材 |
 | `src/test-support` | 预设牌山、脚本化决策器、无界面模拟 |
@@ -126,6 +141,14 @@ npm run peer-server
 ## 致谢
 
 牌面素材来自 [FluffyStuff/riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles)（公有领域，CC0）。角色立绘和语音由 AI 生成，详见 [tools/character-art](tools/character-art/README.md)（英文）。
+
+背景音乐同样属于公有领域（CC0）：
+
+* [Hot Springs Town](https://opengameart.org/content/hot-springs-town)（Kistol）
+* [Asianoriental1](https://opengameart.org/content/asianoriental1)（Tozan）
+* [Oriental flute](https://freesound.org/s/553217/)（t-man95）
+* [Self Discipline](https://opengameart.org/content/self-discipline)（Tsorthan Grove）
+* [Tokyo - Festival Drums and Flute](https://freesound.org/s/315888/)（manuke）
 
 ## 许可证
 

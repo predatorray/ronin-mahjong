@@ -24,6 +24,8 @@ export class AiDecider implements Decider {
     private readonly persona: string,
     private readonly events: AiEvents = {},
     private readonly timeoutMs = 25_000,
+    /** as for a bot (ms): the model can take longer, but is never faster */
+    private readonly pace: () => number = () => 0,
   ) {
     this.fallback = new BotDecider('hard');
   }
@@ -47,7 +49,22 @@ export class AiDecider implements Decider {
     }
   }
 
-  async decideTurn(ctx: DecisionContext, o: TurnOptions): Promise<TurnAction> {
+  private async paced<T>(choice: Promise<T>): Promise<T> {
+    const ms = this.pace();
+    if (ms > 0) await new Promise((r) => setTimeout(r, ms));
+    return choice;
+  }
+
+  decideTurn(ctx: DecisionContext, o: TurnOptions): Promise<TurnAction> {
+    return this.paced(this.chooseTurn(ctx, o));
+  }
+
+  decideCall(ctx: DecisionContext, o: CallOptions): Promise<CallAction> {
+    if (!hasCallChoice(o)) return Promise.resolve({ type: 'pass' });
+    return this.paced(this.chooseCall(ctx, o));
+  }
+
+  private async chooseTurn(ctx: DecisionContext, o: TurnOptions): Promise<TurnAction> {
     // trivial decisions do not need the model
     if (o.discards.length === 1 && !o.tsumo && o.ankan.length === 0 && o.riichi.length === 0) {
       return { type: 'discard', index: o.discards[0] };
@@ -64,8 +81,7 @@ export class AiDecider implements Decider {
     }
   }
 
-  async decideCall(ctx: DecisionContext, o: CallOptions): Promise<CallAction> {
-    if (!hasCallChoice(o)) return { type: 'pass' };
+  private async chooseCall(ctx: DecisionContext, o: CallOptions): Promise<CallAction> {
     if (o.ron) return { type: 'ron' }; // never miss a win
     if (await this.provider.preparing?.()) return this.fallback.chooseCall(ctx, o);
     const p = buildCallPrompt(ctx.state, ctx.seat, o, this.persona);
