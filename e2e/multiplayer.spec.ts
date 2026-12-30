@@ -133,6 +133,19 @@ test.describe('online lobby', () => {
     await expect(host.getByTestId('seat-name-1')).toHaveText('Open seat', { timeout: 30_000 });
   });
 
+  test('a guest is told when the host is gone', async ({ browser }) => {
+    const room = code();
+    const host = await openPlayer(browser, `/#/host/${room}`, 'Host');
+    await expect(host.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
+    const guest = await openPlayer(browser, `/#/room/${room}`, 'Guest');
+    await expect(host.getByTestId('seat-name-1')).toHaveText('Guest', { timeout: 60_000 });
+    await expect(guest.getByTestId('waiting-host')).toBeVisible({ timeout: 60_000 });
+    await expect(guest.getByTestId('connection-lost')).toHaveCount(0);
+    await host.context().close();
+    await expect(guest.getByTestId('connection-lost')).toBeVisible({ timeout: 60_000 });
+    await expect(guest.getByTestId('reconnect')).toBeVisible();
+  });
+
   test('a game that has started: late guests, lost players, and the way back', async ({ browser }) => {
     test.setTimeout(180_000);
     const room = code();
