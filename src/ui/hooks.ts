@@ -1,6 +1,5 @@
 import { useEffect, useReducer, useState } from 'react';
 import type { GameSession } from '../session/session';
-import { loadSettings, saveSettings, Settings } from '../session/settings';
 
 /** Re-render whenever the session (state, prompts, bubbles) changes. */
 export function useSession(session: GameSession | null): number {
@@ -27,22 +26,12 @@ export function navigate(path: string) {
   window.location.hash = path;
 }
 
-export function useSettings(): [Settings, (s: Settings) => void] {
-  const [s, set] = useState(loadSettings);
-  return [
-    s,
-    (next) => {
-      saveSettings(next);
-      set(next);
-    },
-  ];
-}
-
 /** Ticks every `ms` while `active` (for countdowns). */
 export function useNow(active: boolean, ms = 250): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!active) return;
+    setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), ms);
     return () => clearInterval(t);
   }, [active, ms]);
@@ -53,4 +42,31 @@ export function useNow(active: boolean, ms = 250): number {
 export function hashParams(): URLSearchParams {
   const q = window.location.hash.split('?')[1] ?? '';
   return new URLSearchParams(q);
+}
+
+/** Keeps the screen on, so that a phone does not go dark while others are thinking. */
+export function useWakeLock(active: boolean): void {
+  useEffect(() => {
+    if (!active || !('wakeLock' in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let done = false;
+    const request = () => {
+      // the browser takes the lock away while the page is hidden
+      if (document.hidden) return;
+      navigator.wakeLock.request('screen').then(
+        (l) => {
+          if (done) void l.release();
+          else lock = l;
+        },
+        () => undefined, // e.g. to save battery
+      );
+    };
+    request();
+    document.addEventListener('visibilitychange', request);
+    return () => {
+      done = true;
+      document.removeEventListener('visibilitychange', request);
+      void lock?.release();
+    };
+  }, [active]);
 }

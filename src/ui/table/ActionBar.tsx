@@ -1,180 +1,144 @@
-import { Box, Button, LinearProgress, Stack, Typography } from '@mui/material';
-import { GameSession } from '../../session/session';
-import { HumanPrompt } from '../../session/human';
-import { Seat } from '../../game/types';
-import { TileId } from '../../engine/tiles';
+/** The decisions other than discarding: win, riichi, calls, pass. */
+import { useEffect, useState } from 'react';
+import { Box } from '@mui/material';
+import type { TileId } from '../../engine/tiles';
+import type { MessageKey } from '../../i18n/en';
+import type { HumanPrompt } from '../../session/human';
+import { useApp } from '../AppContext';
 import { useNow } from '../hooks';
-import { Tile } from './Tile';
-import { tileLabel } from '../tiles/TileFace';
 import { useT } from '../i18n';
+import { CandyButton, CandySurface } from '../kit/candy';
+import { BLUSH, CREAM, CandyName, PLUM, ROSE } from '../kit/colors';
+import { useMetrics } from '../kit/metrics';
+import { FlatTile } from '../tiles/FlatTile';
+import { tileLabel } from '../tiles/TileFace';
 
-function TileRow({ tiles, w }: { tiles: TileId[]; w: number }) {
+interface Option {
+  id: string;
+  /** the tiles that the player puts in */
+  tiles: TileId[];
+  act: () => void;
+}
+
+export function ActionBar({ prompt, tileOf, riichi, setRiichi }: { prompt: HumanPrompt; tileOf: (index: number) => TileId; riichi: boolean; setRiichi: (on: boolean) => void }) {
+  const m = useMetrics();
+  const { t } = useT();
+  const { play } = useApp();
+  /** a call with several possible sets, being chosen from */
+  const [choosing, setChoosing] = useState<string | null>(null);
+  useEffect(() => setChoosing(null), [prompt.options]);
+
+  const calls: { name: string; candy: CandyName; options: Option[] }[] = [];
+  if (prompt.kind === 'turn') {
+    const { ankan, kakan } = prompt.options;
+    calls.push({
+      name: 'kan',
+      candy: 'grape',
+      options: [
+        ...ankan.map((indices, i) => ({ id: `ankan-${i}`, tiles: indices.map(tileOf), act: () => prompt.resolve({ type: 'ankan', indices }) })),
+        ...kakan.map((index, i) => ({ id: `kakan-${i}`, tiles: [tileOf(index)], act: () => prompt.resolve({ type: 'kakan', index }) })),
+      ],
+    });
+  } else {
+    for (const [name, candy] of [['pon', 'sky'], ['chi', 'mint'], ['kan', 'grape']] as const) {
+      calls.push({
+        name,
+        candy,
+        options: prompt.options[name].map((indices, i) => ({ id: `${name}-${i}`, tiles: indices.map(tileOf), act: () => prompt.resolve({ type: name, indices }) })),
+      });
+    }
+  }
+  const button = (id: string, candy: CandyName, title: MessageKey, act: () => void, size = 19) => (
+    <CandyButton key={id} candy={candy} size={size} onClick={act} data-testid={`action-${id}`}>
+      {t(title)}
+    </CandyButton>
+  );
+  const chosen = calls.find((c) => c.name === choosing)?.options ?? [];
+  const called = prompt.kind === 'call' ? prompt.options.tile : undefined;
+  const { options } = prompt;
+
   return (
-    <Box sx={{ display: 'inline-flex', gap: '1px', ml: 0.5, verticalAlign: 'middle' }}>
-      {tiles.map((t, i) => (
-        <Tile key={i} tile={t} w={w} />
-      ))}
+    <Box sx={{ display: 'grid', justifyItems: 'end', gap: `${m(8)}px` }}>
+      {chosen.length > 0 && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: `${m(10)}px` }}>
+          {chosen.map((o) => (
+            <CandySurface
+              key={o.id}
+              candy="milk"
+              radius={m(12)}
+              depth={m(3)}
+              onClick={o.act}
+              data-testid={`action-${o.id}`}
+              aria-label={`${t(`action.${choosing}` as 'action.kan')}: ${o.tiles.map(tileLabel).join(' ')}`}
+              sx={{ p: `${m(7)}px`, gap: '1px' }}
+            >
+              {o.tiles.map((tile) => (
+                <FlatTile key={tile} tile={tile} w={m(27)} />
+              ))}
+              {called !== undefined && <FlatTile tile={called} w={m(27)} outlined style={{ marginLeft: m(5) }} />}
+            </CandySurface>
+          ))}
+        </Box>
+      )}
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: `${m(10)}px` }}>
+        {prompt.kind === 'turn' && prompt.options.tsumo && button('tsumo', 'cherry', 'action.tsumo', () => prompt.resolve({ type: 'tsumo' }), 23)}
+        {prompt.kind === 'call' && prompt.options.ron && button('ron', 'cherry', 'action.ron', () => prompt.resolve({ type: 'ron' }), 23)}
+        {prompt.kind === 'turn' &&
+          prompt.options.riichi.length > 0 &&
+          button('riichi', riichi ? 'milk' : 'honey', riichi ? 'action.cancelRiichi' : 'action.riichi', () => {
+            play('tap');
+            setRiichi(!riichi);
+          })}
+        {!riichi &&
+          calls.map(({ name, candy, options }) => {
+            if (options.length === 0) return null;
+            const title = `action.${name}` as MessageKey;
+            if (options.length === 1) return button(options[0].id, candy, title, options[0].act);
+            return button(name, candy, title, () => {
+              play('tap');
+              setChoosing(choosing === name ? null : name);
+            });
+          })}
+        {!riichi && prompt.kind === 'turn' && 'kyuushu' in options && options.kyuushu && button('kyuushu', 'milk', 'action.kyuushu', () => prompt.resolve({ type: 'kyuushu' }))}
+        {prompt.kind === 'call' && button('pass', 'milk', 'action.pass', () => prompt.resolve({ type: 'pass' }))}
+      </Box>
     </Box>
   );
 }
 
-export function ActionBar({
-  session,
-  seat,
-  prompt,
-  riichiMode,
-  setRiichiMode,
-  S,
-  bottom,
-}: {
-  session: GameSession;
-  seat: Seat;
-  prompt: HumanPrompt | null;
-  riichiMode: boolean;
-  setRiichiMode: (b: boolean) => void;
-  S: number;
-  /** distance from the bottom of the screen (px) */
-  bottom?: number;
-}) {
-  const now = useNow(!!prompt?.deadline);
-  const { t } = useT();
-  if (!prompt) return null;
-  const h = session.state.hand!;
-  const faces = session.client.facesFor(seat);
-  const tw = Math.max(16, S * 0.026);
-  const tileOf = (i: number) => (h.faces[i] ?? faces(i)) as TileId;
-  const total = prompt.deadline ? (prompt.kind === 'turn' ? session.state.rules.turnSeconds : session.state.rules.callSeconds) * 1000 : 0;
-  const left = prompt.deadline ? Math.max(0, prompt.deadline - now) : 0;
-
-  const buttons: React.ReactNode[] = [];
-  let hint = '';
-  if (prompt.kind === 'turn') {
-    const o = prompt.options;
-    hint = riichiMode ? t('action.hintRiichi') : t('action.hintTurn');
-    if (o.tsumo)
-      buttons.push(
-        <Button key="tsumo" color="success" variant="contained" onClick={() => prompt.resolve({ type: 'tsumo' })} data-testid="action-tsumo">
-          {t('action.tsumo')}
-        </Button>,
-      );
-    if (o.riichi.length > 0)
-      buttons.push(
-        <Button key="riichi" color="secondary" variant={riichiMode ? 'outlined' : 'contained'} onClick={() => setRiichiMode(!riichiMode)} data-testid="action-riichi">
-          {riichiMode ? t('action.cancelRiichi') : t('action.riichi')}
-        </Button>,
-      );
-    o.ankan.forEach((g, i) =>
-      buttons.push(
-        <Button key={`ankan${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'ankan', indices: g })} data-testid={`action-ankan-${i}`}>
-          {t('action.kan')} <TileRow tiles={[tileOf(g[0])]} w={tw} />
-        </Button>,
-      ),
-    );
-    o.kakan.forEach((idx, i) =>
-      buttons.push(
-        <Button key={`kakan${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'kakan', index: idx })} data-testid={`action-kakan-${i}`}>
-          {t('action.kan')} <TileRow tiles={[tileOf(idx)]} w={tw} />
-        </Button>,
-      ),
-    );
-    if (o.kyuushu)
-      buttons.push(
-        <Button key="kyuushu" variant="outlined" color="warning" onClick={() => prompt.resolve({ type: 'kyuushu' })} data-testid="action-kyuushu">
-          {t('action.kyuushu')}
-        </Button>,
-      );
-  } else {
-    const o = prompt.options;
-    hint = t('action.hintCall', { tile: tileLabel(o.tile) });
-    if (o.ron)
-      buttons.push(
-        <Button key="ron" color="success" variant="contained" onClick={() => prompt.resolve({ type: 'ron' })} data-testid="action-ron">
-          {t('action.ron')}
-        </Button>,
-      );
-    o.pon.forEach((p, i) =>
-      buttons.push(
-        <Button key={`pon${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'pon', indices: p })} data-testid={`action-pon-${i}`}>
-          {t('action.pon')} <TileRow tiles={p.map(tileOf)} w={tw} />
-        </Button>,
-      ),
-    );
-    o.kan.forEach((k, i) =>
-      buttons.push(
-        <Button key={`kan${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'kan', indices: k })} data-testid={`action-kan-${i}`}>
-          {t('action.kan')} <TileRow tiles={k.map(tileOf)} w={tw} />
-        </Button>,
-      ),
-    );
-    o.chi.forEach((c, i) =>
-      buttons.push(
-        <Button key={`chi${i}`} variant="contained" onClick={() => prompt.resolve({ type: 'chi', indices: c })} data-testid={`action-chi-${i}`}>
-          {t('action.chi')} <TileRow tiles={c.map(tileOf)} w={tw} />
-        </Button>,
-      ),
-    );
-    buttons.push(
-      <Button key="pass" variant="outlined" onClick={() => prompt.resolve({ type: 'pass' })} data-testid="action-pass" sx={{ bgcolor: 'rgba(0,0,0,.35)' }}>
-        {t('action.pass')}
-      </Button>,
-    );
-  }
-
+/** Seconds left for a decision. */
+export function Countdown({ deadline, total }: { deadline: number; /** seconds */ total: number }) {
+  const m = useMetrics();
+  const now = useNow(true);
+  const left = Math.max(0, (deadline - now) / 1000);
+  const share = Math.min(1, left / Math.max(1, total));
+  const color = left <= 5 ? '#e5283f' : ROSE;
   return (
     <Box
-      data-testid="action-bar"
-      data-kind={prompt.kind}
+      role="timer"
+      data-testid="countdown"
       sx={{
-        position: 'absolute',
-        left: '50%',
-        bottom: bottom ?? Math.min(S * 0.054, 58) * 1.33 + (S < 560 ? 40 : 24),
-        transform: 'translateX(-50%)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 0.75,
-        zIndex: 5,
-        maxWidth: S * 0.9,
+        position: 'relative',
+        flexShrink: 0,
+        width: m(36),
+        height: m(36),
+        display: 'grid',
+        placeItems: 'center',
+        borderRadius: '50%',
+        background: CREAM,
+        boxShadow: '0 2px 5px rgba(0,0,0,.25)',
+        color: left <= 5 ? color : PLUM,
+        fontSize: m(16),
+        fontWeight: 800,
+        fontVariantNumeric: 'tabular-nums',
+        '& svg': { position: 'absolute', inset: 0, transform: 'rotate(-90deg)' },
       }}
     >
-      <Typography
-        sx={{ fontSize: Math.max(12, S * 0.017), color: '#fbe9c8', background: 'linear-gradient(#3b3440, #211d26)', border: '1px solid #8c7350', px: 1.5, py: 0.25, borderRadius: 999 }}
-        data-testid="action-hint"
-      >
-        {hint}
-      </Typography>
-      {buttons.length > 0 && (
-        <Stack
-          direction="row"
-          spacing={1}
-          useFlexGap
-          sx={{
-            justifyContent: 'center',
-            flexWrap: 'wrap',
-            '& .MuiButton-root': {
-              borderRadius: 999,
-              px: 2.2,
-              py: 0.7,
-              minWidth: 72,
-              fontWeight: 900,
-              fontSize: Math.max(14, S * 0.02),
-              color: '#fff',
-              border: '2px solid #f6d58a',
-              boxShadow: '0 4px 10px rgba(80,20,40,.35)',
-              textShadow: '0 1px 0 rgba(0,0,0,.35)',
-            },
-            '& .MuiButton-containedPrimary': { background: 'linear-gradient(#ff7b98, #d6284f)' },
-            '& .MuiButton-containedSecondary': { background: 'linear-gradient(#ffd56b, #e08a1c)' },
-            '& .MuiButton-containedSuccess': { background: 'linear-gradient(#ffa04d, #e0382c)', fontSize: Math.max(16, S * 0.024), px: 3 },
-            '& .MuiButton-outlined': { background: 'linear-gradient(#4a4150, #211d26)', color: '#f3e3c3', borderColor: '#8c7350' },
-          }}
-        >
-          {buttons}
-        </Stack>
-      )}
-      {prompt.deadline && (
-        <LinearProgress variant="determinate" value={Math.min(100, Math.max(0, (left / total) * 100))} color={left < 3000 ? 'error' : 'secondary'} sx={{ width: 180, height: 5, borderRadius: 3 }} />
-      )}
+      <svg viewBox="0 0 36 36" fill="none" strokeWidth="4" strokeLinecap="round">
+        <circle cx="18" cy="18" r="16" stroke={BLUSH} />
+        <circle cx="18" cy="18" r="16" stroke={color} pathLength="1" strokeDasharray={`${share} 2`} />
+      </svg>
+      <span style={{ position: 'relative' }}>{Math.ceil(left)}</span>
     </Box>
   );
 }

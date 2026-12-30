@@ -1,9 +1,13 @@
 /** Status and download progress of the browser's built-in AI model. */
 import { useEffect, useSyncExternalStore } from 'react';
-import { Alert, Box, Button, LinearProgress, Typography } from '@mui/material';
+import { Box, LinearProgress } from '@mui/material';
+import DownloadRounded from '@mui/icons-material/DownloadRounded';
 import { BuiltinModelState, builtinModel } from '../ai/builtinModel';
 import type { MessageKey } from '../i18n/en';
 import { useT } from './i18n';
+import { CandyButton } from './kit/candy';
+import { BLUSH, JADE, PLUM, PLUM_SOFT } from './kit/colors';
+import { useMetrics } from './kit/metrics';
 
 const POLL_MS = 5000;
 
@@ -35,41 +39,49 @@ const OFFER = {
 
 /** Offers the download and shows how far along it is; empty when there is nothing to download. */
 export function ModelDownload({ verbose }: { /** also say when the model is ready or cannot run */ verbose?: boolean }) {
+  const m = useMetrics();
   const { t } = useT();
   const { status, percent } = useBuiltinModel();
+  const card = {
+    p: `${m(10)}px ${m(14)}px`,
+    borderRadius: `${m(14)}px`,
+    background: '#fff',
+    border: `1.5px solid ${BLUSH}`,
+    color: PLUM,
+    fontSize: m(13),
+    fontWeight: 700,
+    lineHeight: 1.3,
+  } as const;
+  const meanwhile = <Box sx={{ mt: `${m(6)}px`, fontSize: m(11), fontWeight: 500, color: PLUM_SOFT }}>{t('lm.meanwhile')}</Box>;
 
   if (status === 'downloading' || status === 'preparing') {
     const text = status === 'preparing' ? t('lm.preparing') : percent === null ? t('lm.starting') : t('lm.downloading', { percent });
     return (
-      <Box data-testid="model-download" data-status={status}>
-        <Typography sx={{ fontSize: 14, fontWeight: 700, mb: 0.75, fontVariantNumeric: 'tabular-nums' }}>{text}</Typography>
-        <LinearProgress
-          color="secondary"
-          aria-label={text}
-          variant={percent === null ? 'indeterminate' : 'determinate'}
-          value={percent ?? undefined}
-          sx={{ height: 8, borderRadius: 4 }}
-        />
-        <Typography sx={{ fontSize: 12, mt: 0.75, opacity: 0.85 }}>{t('lm.meanwhile')}</Typography>
+      <Box data-testid="model-download" data-status={status} sx={card}>
+        <Box sx={{ mb: `${m(6)}px`, fontVariantNumeric: 'tabular-nums' }}>{text}</Box>
+        <LinearProgress aria-label={text} variant={percent === null ? 'indeterminate' : 'determinate'} value={percent ?? undefined} sx={{ height: 8, borderRadius: 4 }} />
+        {meanwhile}
       </Box>
     );
   }
   if (status === 'downloadable' || status === 'downloadingElsewhere' || status === 'failed') {
     const { text, button } = OFFER[status];
     return (
-      <Box data-testid="model-download" data-status={status}>
-        <Typography sx={{ fontSize: 14, fontWeight: 700 }}>{t(text)}</Typography>
-        <Typography sx={{ fontSize: 12, my: 0.75, opacity: 0.85 }}>{t('lm.meanwhile')}</Typography>
-        <Button size="small" variant="outlined" color="secondary" onClick={() => void builtinModel.download()} data-testid="model-download-start">
-          {t(button)}
-        </Button>
+      <Box data-testid="model-download" data-status={status} sx={card}>
+        {t(text)}
+        {meanwhile}
+        <Box sx={{ mt: `${m(8)}px` }}>
+          <CandyButton candy="grape" size={13} icon={DownloadRounded} onClick={() => void builtinModel.download()} data-testid="model-download-start">
+            {t(button)}
+          </CandyButton>
+        </Box>
       </Box>
     );
   }
   if (!verbose || status === 'checking') return null;
   return (
-    <Alert severity={status === 'available' ? 'success' : 'warning'} data-testid="model-download" data-status={status}>
+    <Box data-testid="model-download" data-status={status} sx={{ ...card, color: status === 'available' ? JADE : PLUM }}>
       {t(status === 'available' ? 'lm.ready' : 'lm.unusable')}
-    </Alert>
+    </Box>
   );
 }

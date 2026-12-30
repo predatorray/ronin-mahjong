@@ -11,6 +11,7 @@ import {
   SessionStorageRaftLog,
   generateKeyBundle,
 } from 'dandelion-mesh';
+import { DataConnection, Peer } from 'peerjs';
 import type { GameEvent } from '../game/types';
 import type { BusHandlers, GameBus, PrivateMsg } from './bus';
 
@@ -71,6 +72,28 @@ function peerOptions(n: NetworkSettings | undefined) {
 }
 
 /**
+ * A PeerJS peer whose connections close when they are lost. PeerJS waits for the ICE connection to fail,
+ * but some browsers leave that at "disconnected" for good and only report the failure of the whole
+ * connection. Once closed, the player is known to be offline, and the transport tries to connect again.
+ */
+function createPeer(id: string, options: ReturnType<typeof peerOptions>): Peer {
+  const peer = new Peer(id, options as never);
+  const watch = (conn: DataConnection) => {
+    conn.on('open', () => {
+      const pc = conn.peerConnection;
+      pc?.addEventListener('connectionstatechange', () => {
+        if (pc.connectionState === 'failed') conn.close();
+      });
+    });
+    return conn;
+  };
+  peer.on('connection', watch);
+  const connect = peer.connect.bind(peer);
+  peer.connect = (...args) => watch(connect(...args));
+  return peer;
+}
+
+/**
  * The RSA key pair used for private messages. Persisted per tab (sessionStorage) so that after a
  * page refresh this peer can still decrypt the private messages in the replayed Raft log, and other
  * peers (which cache public keys by peer id) keep encrypting to a key we hold.
@@ -107,19 +130,25 @@ export interface MeshStatus {
   peers: string[];
   leader: string | null;
   error: string | null;
+  /** the host can be reached; the host itself is always in its own room */
+  connected: boolean;
 }
 
 export class MeshBus implements GameBus {
   readonly localPeer: string;
+  private readonly isHost: boolean;
+  private readonly host: string;
   private readonly mesh: DandelionMesh<Wire>;
   private readonly entries: Entry[] = [];
   private readonly subs = new Set<{ h: BusHandlers; cursor: number }>();
   private readonly statusListeners = new Set<(s: MeshStatus) => void>();
   private closed = false;
-  status: MeshStatus = { ready: false, peerId: null, peers: [], leader: null, error: null };
+  status: MeshStatus = { ready: false, peerId: null, peers: [], leader: null, error: null, connected: false };
 
   constructor(opts: MeshBusOptions) {
     const room = normalizeRoom(opts.room);
+    this.isHost = opts.isHost;
+    this.host = hostPeerId(room);
     const storageKey = `ronin-peer-${room}`;
     let peerId = opts.isHost ? hostPeerId(room) : sessionStorage.getItem(storageKey);
     if (!peerId) {
@@ -129,9 +158,7 @@ export class MeshBus implements GameBus {
     this.localPeer = peerId;
 
     // dandelion-mesh >= 1.0.2 splits messages over the PeerJS JSON size limit into chunks
-    const transport = new PeerJSTransport({
-      peerId,
-      peerOptions: peerOptions(opts.network) as never,
+    const transport = new PeerJSTransport(createPeer(peerId, peerOptions(opts.network)) as never, {
       connectionRetry: { maxRetries: 8, initialDelayMs: 800, maxDelayMs: 8000 },
     });
     this.mesh = new DandelionMesh<Wire>(transport, {
@@ -168,6 +195,7 @@ export class MeshBus implements GameBus {
 
   private setStatus(p: Partial<MeshStatus>) {
     this.status = { ...this.status, ...p };
+    this.status.connected = this.isHost ? this.status.ready : this.status.peers.includes(this.host);
     for (const fn of this.statusListeners) fn(this.status);
   }
 

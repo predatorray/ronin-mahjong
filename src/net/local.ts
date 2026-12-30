@@ -17,6 +17,11 @@ export class LocalHub {
   /** Optional artificial delivery delay (ms) */
   constructor(private readonly delayMs = 0) {}
 
+  /** Events of an earlier session, which every subscriber sees first. */
+  replay(events: GameEvent[], sender: string) {
+    for (const ev of events) this.append({ kind: 'event', ev, sender });
+  }
+
   connect(peer: string): GameBus {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const hub = this;

@@ -132,7 +132,8 @@ export class BotDecider implements Decider {
   constructor(
     private readonly level: BotLevel = 'normal',
     seed = Math.floor(Math.random() * 1e9),
-    private readonly delayMs = 0,
+    /** how long to think (ms), asked for every decision */
+    private readonly pace: () => number = () => 0,
   ) {
     this.seed = seed;
   }
@@ -143,7 +144,8 @@ export class BotDecider implements Decider {
   };
 
   private async pause() {
-    if (this.delayMs > 0) await new Promise((r) => setTimeout(r, this.delayMs * (0.6 + this.rand() * 0.8)));
+    const ms = this.pace();
+    if (ms > 0) await new Promise((r) => setTimeout(r, ms));
   }
 
   async decideTurn(ctx: DecisionContext, o: TurnOptions): Promise<TurnAction> {

@@ -24,7 +24,7 @@ test.describe('home, profile and settings', () => {
     await page.getByTestId('settings-ai-tab').click();
     await expect(page.getByTestId('lm-status')).toContainText(/LanguageModel \/ Prompt API\): (not supported by this browser|not available on this device|not downloaded yet|downloading|ready)/);
     await page.getByTestId('anthropic-key').fill('sk-ant-test');
-    await page.getByTestId('settings-save').click();
+    await page.getByTestId('panel-close').click();
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('ronin-settings-v1') ?? '{}'));
     expect(stored.ai.anthropicKey).toBe('sk-ant-test');
     expect(stored.ai.anthropicModel).toBe('claude-opus-5-5');
@@ -37,13 +37,13 @@ test.describe('home, profile and settings', () => {
     for (const i of [1, 2, 3]) await expect(page.getByTestId(`seat-card-${i}`)).toContainText('Bot');
     // one control sets every bot; a single seat can still differ
     await page.getByTestId('bot-level-easy').click();
-    for (const i of [1, 2, 3]) await expect(page.getByTestId(`seat-card-${i}`)).toContainText('Bot · easy');
+    for (const i of [1, 2, 3]) await expect(page.getByTestId(`seat-card-${i}`)).toContainText('Bot · Easy');
     await setSeat(page, 2, 'bot', 'hard');
-    await expect(page.getByTestId('seat-card-2')).toContainText('Bot · hard');
-    await expect(page.getByTestId('seat-card-1')).toContainText('Bot · easy');
+    await expect(page.getByTestId('seat-card-2')).toContainText('Bot · Hard');
+    await expect(page.getByTestId('seat-card-1')).toContainText('Bot · Easy');
     await setSeat(page, 3, 'ai');
     await expect(page.getByTestId('seat-card-3')).toContainText('AI · Built-in');
-    // optional rules live in a dialog
+    // the other rules live in a panel
     await expect(page.getByRole('switch')).toHaveCount(0);
     await page.getByTestId('open-rules').click();
     await page.getByRole('switch', { name: 'Red fives' }).click();
