@@ -54,9 +54,15 @@ export function MetricsProvider({ children }: { children: ReactNode }) {
   const read = () => metricsFor(window.innerWidth, window.innerHeight, readInsets());
   const [value, setValue] = useState(read);
   useEffect(() => {
-    const on = () => setValue(read);
-    window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
+    // Phones hide the address bar while the page is scrolled down. The game above keeps its size.
+    const resized = () => setValue((v: Metrics) => (window.scrollY > 0 && window.innerWidth === v.w ? v : read()));
+    const scrolled = () => setValue((v: Metrics) => (window.scrollY > 0 || window.innerHeight === v.h ? v : read()));
+    window.addEventListener('resize', resized);
+    window.addEventListener('scroll', scrolled, { passive: true });
+    return () => {
+      window.removeEventListener('resize', resized);
+      window.removeEventListener('scroll', scrolled);
+    };
   }, []);
   return <MetricsContext.Provider value={value}>{children}</MetricsContext.Provider>;
 }

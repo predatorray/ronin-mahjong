@@ -41,8 +41,13 @@ export function detectLang(tags: readonly string[] | undefined): Lang {
   return 'en';
 }
 
+/** The language that this page was written in (see site/). The app changes `<html lang>` later. */
+export const PAGE_LANG: Lang = detectLang([globalThis.document?.documentElement.lang || 'en']);
+
 export function resolveLang(pref: LangPreference | undefined): Lang {
   if (pref && pref !== 'auto') return pref;
+  // the pages in English are for everybody, and the others for those who read that language
+  if (PAGE_LANG !== 'en') return PAGE_LANG;
   const nav = globalThis.navigator;
   return detectLang(nav ? (nav.languages?.length ? nav.languages : [nav.language]) : undefined);
 }

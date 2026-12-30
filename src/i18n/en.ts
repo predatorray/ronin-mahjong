@@ -3,6 +3,7 @@ export const en = {
   // common
   'app.connecting': 'Connecting to room {code}…',
   'app.name': 'Ronin Mahjong',
+  'app.tagline': 'Free riichi mahjong in your browser',
   'common.settings': 'Settings',
   'common.cancel': 'Cancel',
   'common.back': 'Back',
@@ -23,6 +24,7 @@ export const en = {
   'home.joinRoomText': 'With a code or QR code',
   'home.joinHelp': 'Type the room code, paste an invitation, or scan the QR code on the host’s screen.',
   'home.about': 'About',
+  'home.guides': 'Guides and rules',
   'home.paste': 'Paste',
   'home.continue': 'Continue your game',
   'home.continueRoom': 'Return to room {code}',

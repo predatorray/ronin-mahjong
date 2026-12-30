@@ -66,7 +66,7 @@
 * **Eight original anime-style characters** to play as. Each has painted portraits with changing
   expressions and her own Japanese voice for riichi, pon, chi, kan, ron, tsumo, winning and losing.
   Big calls get a cut-in. The one you choose welcomes you on the main menu and answers a click.
-* **A score calculator** for games at a real table: enter the winning hand and see its yaku, han, fu and
+* **A [score calculator](https://www.predatorray.me/ronin-mahjong/calculator/)** for games at a real table: enter the winning hand and see its yaku, han, fu and
   who pays how much.
 * **Your game waits for you.** Leave a game against bots and continue it later, also after closing the
   browser. In an online game you can go to the main menu and return to the room.
@@ -189,10 +189,22 @@ Then set the PeerJS host to `localhost`, port `9000`, TLS off in Settings → Ne
 | `src/bots`, `src/ai` | Rule-based bot; LLM agents and providers |
 | `src/ui` | React + MUI screens, the table in perspective, character portraits, voices, sounds and music |
 | `pwa` | Service worker for playing offline, and the Vite plugin that lists the files it stores |
+| `site` | The pages around the game: a home page for each language, the calculator, the guides, the sitemap, and the Vite plugin that writes them |
 | `src/i18n` | English, Chinese (Simplified and Traditional) and Japanese text |
 | `src/assets/tiles` | Tile artwork |
 | `src/test-support` | Rigged walls, scripted deciders, headless simulations |
-| `e2e` | Playwright specs (rigged-wall scenarios, table controls, calculator, 4-browser multiplayer, AI, refresh, installing, offline) |
+| `e2e` | Playwright specs (rigged-wall scenarios, table controls, calculator, 4-browser multiplayer, AI, refresh, installing, offline, pages of the site) |
+
+### Pages for search engines
+
+The build writes 24 pages: the game, the calculator and four guides (how to play, yaku, scoring, rules),
+each in English (`/`), Japanese (`/ja/`), Simplified Chinese (`/zh-hans/`) and Traditional Chinese
+(`/zh-hant/`). Their text is in `site/text`, one file per language. The unit tests score every hand in
+the guides with the engine of the game, so an example with the wrong han fails the build.
+
+These pages contain their full address. It is `SITE_URL` in `vite.config.ts`. **Set it to your own address
+in a fork**, or search engines take your site for a copy of this one. The environment variable
+`SITE_URL` overrides it.
 
 ### Deployment
 

@@ -4,7 +4,7 @@ import type { Lang } from '../../i18n';
 const base = () => import.meta.env.BASE_URL ?? './';
 export const artUrl = (file: string) => `${base()}art/${file}`;
 
-const LOGO: Record<Lang, string> = { en: 'logo_en.png', ja: 'logo_ja.png', zh: 'logo_zh-Hans.png', 'zh-Hant': 'logo_zh-Hant.png' };
+const LOGO: Record<Lang, string> = { en: 'logo_en.webp', ja: 'logo_ja.webp', zh: 'logo_zh-Hans.webp', 'zh-Hant': 'logo_zh-Hant.webp' };
 export const logoUrl = (lang: Lang) => artUrl(LOGO[lang]);
 
 /** Resolves when all pictures are decoded, or could not be loaded. */

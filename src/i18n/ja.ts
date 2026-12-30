@@ -5,6 +5,7 @@ export const ja: Messages = {
   // common
   'app.connecting': 'ルーム {code} に接続中…',
   'app.name': '浪人麻雀',
+  'app.tagline': 'ブラウザで遊べる無料のリーチ麻雀',
   'common.settings': '設定',
   'common.cancel': 'キャンセル',
   'common.back': '戻る',
@@ -25,6 +26,7 @@ export const ja: Messages = {
   'home.joinRoomText': 'コードか QR コードで参加',
   'home.joinHelp': 'ルームコードを入力するか、招待を貼り付けるか、ホストの画面の QR コードをスキャンしてください。',
   'home.about': 'このゲームについて',
+  'home.guides': '遊び方とルール',
   'home.paste': 'ペースト',
   'home.continue': '対局の続きから',
   'home.continueRoom': 'ルーム {code} に戻る',

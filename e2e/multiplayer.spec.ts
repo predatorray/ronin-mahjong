@@ -118,19 +118,20 @@ test.describe('online lobby', () => {
 
   test('the QR code and the link lead to the room', async ({ browser }) => {
     const room = code();
-    const host = await openPlayer(browser, `/#/host/${room}`, 'Host');
+    // from any page, the link leads to the one that is in the language of the guest
+    const host = await openPlayer(browser, `/ja/#/host/${room}`, 'Host');
     await expect(host.getByTestId('lobby')).toBeVisible({ timeout: 60_000 });
     await host.getByTestId('seat-qr').click();
     const qr = host.getByTestId('invite-panel').locator('[data-qr]');
     const link = (await qr.getAttribute('data-qr'))!;
-    expect(link).toMatch(new RegExp(`/#/room/${room}$`));
+    expect(link).toMatch(new RegExp(`^http://[^/]+/#/room/${room}$`));
     const guest = await openPlayer(browser, link, 'Guest');
     await expect(guest.getByTestId('waiting-host')).toBeVisible({ timeout: 60_000 });
     await expect(host.getByTestId('seat-name-1')).toHaveText('Guest', { timeout: 60_000 });
     // a guest who leaves frees the seat
     await guest.getByTestId('lobby-leave').click();
     await expect(guest.getByTestId('home')).toBeVisible();
-    await expect(host.getByTestId('seat-name-1')).toHaveText('Open seat', { timeout: 30_000 });
+    await expect(host.getByTestId('seat-name-1')).toHaveText('空席', { timeout: 30_000 });
   });
 
   test('a guest is told when the host is gone', async ({ browser }) => {

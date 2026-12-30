@@ -91,6 +91,19 @@ test('after one visit, the whole game works without a network', async ({ page, s
   expect(errors).toEqual([]);
 });
 
+test('the pages in other languages and the calculator work offline as well', async ({ page, site }) => {
+  await page.goto(`${site.url}ja/`);
+  await home(page);
+  await saved(page);
+  const files = await storedFiles(page);
+  expect(files.some((u) => u.includes('/yaku/'))).toBe(false);
+  await site.stop();
+  await page.reload();
+  await expect(page.getByTestId('play-local')).toContainText('ボットと対局');
+  await page.goto(`${site.url}calculator/`);
+  await expect(page.getByTestId('calculator-page')).toBeVisible();
+});
+
 test('a network that does not answer does not keep the player waiting', async ({ page, site }) => {
   await page.goto(site.url);
   await home(page);
