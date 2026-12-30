@@ -45,6 +45,8 @@
 <p align="center">
   <img src="docs/screenshots/home-phone.webp" alt="スマートフォンのメインメニュー" width="250">
   &nbsp;&nbsp;
+  <img src="docs/screenshots/solo-phone.webp" alt="スマートフォンの新規対局" width="250">
+  &nbsp;&nbsp;
   <img src="docs/screenshots/table-phone.webp" alt="スマートフォンの卓" width="250">
 </p>
 
@@ -71,6 +73,17 @@
 * **ルームに参加**：コードを入力するか、招待リンクを貼り付けるか、ホストの画面の QR コードを読み取ります。
 
 名前やキャラクターは、メインメニューの名札をクリックすると変更できます。ルームでは、ホストが席をクリックして友だち、ボット、AI エージェントを割り当てます。**ルール**では持ち時間とオプションルールを設定でき、それぞれに短い説明が付いています。
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/solo.webp" alt="ボット戦の対局前の席とルール"><br><sub>ボット戦の対局前の席とルール</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/join.webp" alt="コード、リンク、QR コードで参加"><br><sub>コード、リンク、QR コードで参加</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/seat-ai.webp" alt="席に AI エージェントを割り当てる"><br><sub>席に AI エージェントを割り当てる</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/rules.webp" alt="持ち時間とオプションルール"><br><sub>持ち時間とオプションルール</sub></td>
+  </tr>
+</table>
 
 ### 卓での操作
 
@@ -129,10 +142,10 @@ npm run peer-server
 | `src/session` | `GameClient`（ピアごとのランタイム）、意思決定、UI が使う `GameSession` |
 | `src/bots`、`src/ai` | ルールベースのボット、LLM エージェントとプロバイダー |
 | `src/ui` | React + MUI の画面、遠近感のある卓、キャラクターの立ち絵、ボイス、効果音、BGM |
-| `src/i18n` | 英語、中国語、日本語のテキスト |
+| `src/i18n` | 英語、中国語（簡体字・繁体字）、日本語のテキスト |
 | `src/assets/tiles` | 牌の画像 |
 | `src/test-support` | 積み込み済みの牌山、スクリプト化した打ち手、ヘッドレスシミュレーション |
-| `e2e` | Playwright テスト（固定牌山のシナリオ、4ブラウザ対戦、AI、再読み込み） |
+| `e2e` | Playwright テスト（固定牌山のシナリオ、卓の操作、点数計算、4ブラウザ対戦、AI、再読み込み） |
 
 ### デプロイ
 

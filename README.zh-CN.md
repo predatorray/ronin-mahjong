@@ -45,6 +45,8 @@
 <p align="center">
   <img src="docs/screenshots/home-phone.webp" alt="手机版主菜单（日语界面）" width="250">
   &nbsp;&nbsp;
+  <img src="docs/screenshots/solo-phone.webp" alt="手机版新对局" width="250">
+  &nbsp;&nbsp;
   <img src="docs/screenshots/table-phone.webp" alt="手机版牌桌" width="250">
 </p>
 
@@ -71,6 +73,17 @@
 * **加入房间**：输入房间号、粘贴邀请链接，或扫描房主屏幕上的二维码。
 
 点击主菜单上的名牌，可以更换名字或角色。在房间里，房主点击座位即可安排好友、机器人或 AI 代理入座。**规则**里可以设置思考时间和各项可选规则，每项都附有简短说明。
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/solo.webp" alt="与机器人对局前的座位和规则"><br><sub>与机器人对局前的座位和规则</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/join.webp" alt="用房间号、链接或二维码加入"><br><sub>用房间号、链接或二维码加入</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/seat-ai.webp" alt="为座位安排 AI 代理"><br><sub>为座位安排 AI 代理</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/rules.webp" alt="思考时间与可选规则"><br><sub>思考时间与可选规则</sub></td>
+  </tr>
+</table>
 
 ### 牌桌操作
 
@@ -129,10 +142,10 @@ npm run peer-server
 | `src/session` | `GameClient`（每个节点的运行时）、决策器、供 UI 使用的 `GameSession` |
 | `src/bots`、`src/ai` | 规则机器人；LLM 代理及其服务商 |
 | `src/ui` | React + MUI 界面、透视效果的牌桌、角色立绘、语音、音效和音乐 |
-| `src/i18n` | 英文、中文和日文文本 |
+| `src/i18n` | 英文、简体中文、繁体中文和日文文本 |
 | `src/assets/tiles` | 牌面素材 |
 | `src/test-support` | 预设牌山、脚本化决策器、无界面模拟 |
-| `e2e` | Playwright 测试（预设牌山场景、四浏览器联机、AI、刷新） |
+| `e2e` | Playwright 测试（预设牌山场景、牌桌操作、点数计算器、四浏览器联机、AI、刷新） |
 
 ### 部署
 
