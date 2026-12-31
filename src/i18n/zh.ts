@@ -5,6 +5,7 @@ export const zh: Messages = {
   // common
   'app.connecting': '正在连接房间 {code}…',
   'app.name': '浪人麻将',
+  'app.tagline': '免费的网页版日本麻将',
   'common.settings': '设置',
   'common.cancel': '取消',
   'common.back': '返回',
@@ -25,6 +26,7 @@ export const zh: Messages = {
   'home.joinRoomText': '输入房间号或扫码',
   'home.joinHelp': '输入房间号、粘贴邀请，或扫描房主屏幕上的二维码。',
   'home.about': '关于',
+  'home.guides': '教程与规则',
   'home.paste': '粘贴',
   'home.continue': '继续上次的对局',
   'home.continueRoom': '返回房间 {code}',

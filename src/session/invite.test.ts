@@ -13,7 +13,7 @@ describe('invitations', () => {
   });
 
   it('only accepts links from a camera', () => {
-    vi.stubGlobal('location', { origin: 'https://example.com', pathname: '/ronin/' });
+    vi.stubGlobal('document', { baseURI: 'https://example.com/ronin/index.html#/host/abc234' });
     expect(inviteLink('abc234')).toBe('https://example.com/ronin/#/room/abc234');
     expect(roomFromScan(inviteLink('abc234'))).toBe('abc234');
     expect(roomFromScan('https://example.com/menu')).toBeNull();

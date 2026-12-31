@@ -7,6 +7,7 @@ import { createContext, memo, useContext } from 'react';
 import { TileId, isRed, kindOf, numberOf, suitOf } from '../../engine/tiles';
 import { artUrl } from '../kit/art';
 import { PLUM_SOFT } from '../kit/colors';
+import { tileAssetName } from './assetName';
 import { DoraGlint, DoraGloss, useIsDora } from './dora';
 
 export type TileStyle = 'regular' | 'black';
@@ -31,21 +32,10 @@ export function useTileStyle(): TileStyle {
   return useContext(TileStyleContext);
 }
 
-const HONOR_FILES = ['Ton', 'Nan', 'Shaa', 'Pei', 'Haku', 'Hatsu', 'Chun'];
-const SUIT_FILES: Record<string, string> = { m: 'Man', p: 'Pin', s: 'Sou' };
-
 /** The picture of a tile, without its body */
 export const tileArtUrl = (style: TileStyle, tile: TileId) => assetUrl(style, tileAssetName(tile));
 /** The empty body of a tile */
 export const tileBodyUrl = (style: TileStyle) => assetUrl(style, 'Front');
-
-/** Artwork file name for a tile, e.g. "Man3", "Pin5-Dora", "Chun" */
-export function tileAssetName(tile: TileId): string {
-  const kind = kindOf(tile);
-  if (kind >= 27) return HONOR_FILES[kind - 27];
-  const base = `${SUIT_FILES[suitOf(kind)]}${numberOf(kind)}`;
-  return isRed(tile) ? `${base}-Dora` : base;
-}
 
 const LABELS = ['E', 'S', 'W', 'N', 'Wh', 'G', 'R'];
 

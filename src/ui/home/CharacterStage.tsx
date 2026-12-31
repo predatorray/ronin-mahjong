@@ -41,41 +41,43 @@ export function CharacterStage({ character, centre }: { character: string; /** s
   const height = m.portrait ? Math.min(m.h * 0.66, m.w * 1.35) : m.h * (m.roomy ? 0.98 : 1.1);
   const top = m.portrait ? m(96) : m.roomy ? m.h - height : 0;
   return (
-    <Box sx={{ position: 'absolute', top, left: `${centre * 100}%`, '@keyframes appear': { from: { opacity: 0 } }, animation: 'appear .35s' }}>
-      <Box
-        component="button"
-        onClick={talk}
-        aria-label={c.name}
-        data-testid="character"
-        sx={{
-          all: 'unset',
-          display: 'block',
-          cursor: 'pointer',
-          transform: 'translateX(-50%)',
-          WebkitTapHighlightColor: 'transparent',
-          '& .breathing': { transformOrigin: '50% 100%', animation: 'breathe 2.6s ease-in-out infinite alternate' },
-          '& .hop': { transformOrigin: '50% 100%' },
-          '& img': { filter: `drop-shadow(0 ${m(6)}px ${m(14)}px ${alpha(c.accent, 0.35)})` },
-          '@keyframes breathe': {
-            from: { transform: `translateY(${m(1.5)}px) rotate(-.4deg) scaleY(1)` },
-            to: { transform: `translateY(${-m(1.5)}px) rotate(.4deg) scaleY(1.012)` },
-          },
-          '@keyframes hop': { '35%': { transform: 'scale(1.03)' }, '100%': { transform: 'scale(1)' } },
-          '&:focus-visible .hop': { filter: 'drop-shadow(0 0 6px #fff)' },
-          '@media (prefers-reduced-motion: reduce)': { '& .breathing': { animation: 'none' } },
-        }}
-      >
-        <div className="hop" key={hops} style={hops ? { animation: 'hop .5s' } : undefined}>
-          <div className="breathing">
-            <Bust character={character} height={height} softBottom={m.portrait} />
+    <>
+      <Box sx={{ position: 'absolute', top, left: `${centre * 100}%`, '@keyframes appear': { from: { opacity: 0 } }, animation: 'appear .35s' }}>
+        <Box
+          component="button"
+          onClick={talk}
+          aria-label={c.name}
+          data-testid="character"
+          sx={{
+            all: 'unset',
+            display: 'block',
+            cursor: 'pointer',
+            transform: 'translateX(-50%)',
+            WebkitTapHighlightColor: 'transparent',
+            '& .breathing': { transformOrigin: '50% 100%', animation: 'breathe 2.6s ease-in-out infinite alternate' },
+            '& .hop': { transformOrigin: '50% 100%' },
+            '& img': { filter: `drop-shadow(0 ${m(6)}px ${m(14)}px ${alpha(c.accent, 0.35)})` },
+            '@keyframes breathe': {
+              from: { transform: `translateY(${m(1.5)}px) rotate(-.4deg) scaleY(1)` },
+              to: { transform: `translateY(${-m(1.5)}px) rotate(.4deg) scaleY(1.012)` },
+            },
+            '@keyframes hop': { '35%': { transform: 'scale(1.03)' }, '100%': { transform: 'scale(1)' } },
+            '&:focus-visible .hop': { filter: 'drop-shadow(0 0 6px #fff)' },
+            '@media (prefers-reduced-motion: reduce)': { '& .breathing': { animation: 'none' } },
+          }}
+        >
+          <div className="hop" key={hops} style={hops ? { animation: 'hop .5s' } : undefined}>
+            <div className="breathing">
+              <Bust character={character} height={height} softBottom={m.portrait} />
+            </div>
           </div>
-        </div>
+        </Box>
       </Box>
       {said && (
         <Box
           aria-live="polite"
           sx={{
-            position: 'fixed',
+            position: 'absolute',
             left: `${centre * 100}%`,
             transform: 'translateX(-50%)',
             width: 'max-content',
@@ -88,6 +90,6 @@ export function CharacterStage({ character, centre }: { character: string; /** s
           <SpeechBubble key={said + hops}>{said === 'hello' ? t(HELLOS[hello], { name: settings.name || c.name }) : c.lines[said]}</SpeechBubble>
         </Box>
       )}
-    </Box>
+    </>
   );
 }

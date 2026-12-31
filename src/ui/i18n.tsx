@@ -1,12 +1,12 @@
 import { createContext, ReactNode, useContext, useEffect, useMemo } from 'react';
+import { HTML_LANG } from '../../site/pages';
 import { character, Lang, limitName, MessageKey, translate, yakuName } from '../i18n';
 
 const LangContext = createContext<Lang>('en');
 
 export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
   useEffect(() => {
-    document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
-    document.title = translate(lang, 'app.name');
+    document.documentElement.lang = HTML_LANG[lang];
   }, [lang]);
   return <LangContext.Provider value={lang}>{children}</LangContext.Provider>;
 }

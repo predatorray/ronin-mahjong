@@ -57,7 +57,7 @@
 * **没有发牌人**：洗牌和发牌都经过加密，由所有玩家共同完成，每局结束后还会进行审计。
 * **主流线上规则**（天凤／雀魂风格）：赤宝牌、食断、一炮双响、杠宝牌、里宝牌、途中流局、流局满贯、包牌、振听、西入等。详见 [docs/RULES.md](docs/RULES.md)（英文）。
 * **八位原创动漫风格角色**：每位角色都有会变换表情的立绘，立直、碰、吃、杠、荣和、自摸、获胜和落败时都有专属日语语音，重要的宣言还会播放特写动画。你选择的角色会在主菜单迎接你，点击还会回应。
-* **点数计算器**：线下打牌时，输入和了的牌，即可看到役种、番数、符数以及各家应支付的点数。
+* **[点数计算器](https://www.predatorray.me/ronin-mahjong/zh-hans/calculator/)**：线下打牌时，输入和了的牌，即可看到役种、番数、符数以及各家应支付的点数。
 * **对局会等你回来**：与机器人的对局可以随时离开，之后再继续，关闭浏览器也不受影响。联机对局中也可以先回主菜单，再返回房间。
 * **鼠标、触屏和键盘都能玩**：窗口大小不限，手机横屏、竖屏均可。
 * **可以安装到手机**：直接从浏览器安装，无需应用商店。像应用一样打开，离线时也能与机器人对局。在手机上点击主菜单右上角的按钮即可查看步骤；不安装也能照常在浏览器中玩。
@@ -143,6 +143,7 @@ npm run peer-server
 | `src/session` | `GameClient`（每个节点的运行时）、决策器、供 UI 使用的 `GameSession` |
 | `src/bots`、`src/ai` | 规则机器人；LLM 代理及其服务商 |
 | `src/ui` | React + MUI 界面、透视效果的牌桌、角色立绘、语音、音效和音乐 |
+| `site` | 游戏之外的页面：各语言首页、点数计算器、指南、站点地图，以及生成它们的 Vite 插件 |
 | `src/i18n` | 英文、简体中文、繁体中文和日文文本 |
 | `src/assets/tiles` | 牌面素材 |
 | `src/test-support` | 预设牌山、脚本化决策器、无界面模拟 |
@@ -150,7 +151,7 @@ npm run peer-server
 
 ### 部署
 
-推送到 `main` 会触发 `.github/workflows/deploy.yml`，依次测试、构建，并将 `dist/` 发布到 [GitHub Pages](https://www.predatorray.me/ronin-mahjong/)。如果是 fork 的仓库，请先在仓库设置中启用 Pages，并将来源设为 **GitHub Actions**。构建产物使用 hash 路由和相对资源路径，因此可以部署在任意子路径下。CI（`ci.yml`）会运行类型检查、带覆盖率的单元测试和 Playwright 测试。
+推送到 `main` 会触发 `.github/workflows/deploy.yml`，依次测试、构建，并将 `dist/` 发布到 [GitHub Pages](https://www.predatorray.me/ronin-mahjong/)。如果是 fork 的仓库，请先在仓库设置中启用 Pages，并将来源设为 **GitHub Actions**。构建产物使用 hash 路由和相对资源路径，因此可以部署在任意子路径下。供搜索引擎读取的页面包含网站的完整地址，fork 后请把 `vite.config.ts` 里的 `SITE_URL` 改成自己的地址。CI（`ci.yml`）会运行类型检查、带覆盖率的单元测试和 Playwright 测试。
 
 ## 致谢
 

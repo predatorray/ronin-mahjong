@@ -8,7 +8,7 @@
  *   has changed, and the copies of the old and the new version do not get in each other's way.
  * - A new version waits until no page uses the old one. Nothing ever reloads a running game.
  */
-const { core: CORE, music: MUSIC } = __FILES__; // path in the scope -> hash; '' is the page
+const { core: CORE, music: MUSIC } = __FILES__; // path in the scope -> hash; '' and 'ja/' are pages
 const FILES = { ...CORE, ...MUSIC };
 
 const SCOPE = self.registration.scope;
@@ -68,18 +68,19 @@ self.addEventListener('fetch', (e) => {
   if (request.method !== 'GET' || !(url.origin + url.pathname).startsWith(SCOPE)) return;
   const path = (url.origin + url.pathname).slice(SCOPE.length);
   if (request.mode === 'navigate') {
-    if (path === '' || path === 'index.html') e.respondWith(page(request));
+    const name = path.replace(/(^|\/)index\.html$/, '$1');
+    if (Object.hasOwn(FILES, name)) e.respondWith(page(request, name));
   } else if (path && Object.hasOwn(FILES, path)) {
     e.respondWith(file(request, path));
   }
 });
 
-async function page(request) {
+async function page(request, name) {
   const network = fetch(request);
   const late = new Promise((resolve) => setTimeout(resolve, PATIENCE));
   const response = await Promise.race([network, late]).catch(() => undefined);
   if (response && response.status < 500) return response;
-  return (await stored('')) ?? response ?? network;
+  return (await stored(name)) ?? response ?? network;
 }
 
 async function file(request, path) {

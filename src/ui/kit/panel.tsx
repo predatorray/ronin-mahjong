@@ -1,11 +1,14 @@
 /** Cards in the middle of the screen, and the rows and controls of the forms in them. */
-import { KeyboardEvent, ReactNode, useId, useRef } from 'react';
+import { KeyboardEvent, ReactNode, createContext, useContext, useId, useRef } from 'react';
 import { Box, ButtonBase, Dialog, InputBase, InputBaseProps, Typography } from '@mui/material';
 import CloseRounded from '@mui/icons-material/CloseRounded';
 import { BLUSH, CANDY, CREAM, CandyName, PETAL, PLUM, PLUM_SOFT, ROSE, alpha } from './colors';
 import { CandyButton, RoundButton } from './candy';
 import { useMetrics } from './metrics';
 import { useT } from '../i18n';
+
+/** Whether panels are a part of the page instead of lying over it */
+export const PanelInPage = createContext(false);
 
 /** A card over a dimmed background. A click outside, Escape and the ✕ close it. */
 export function Panel({
@@ -30,35 +33,24 @@ export function Panel({
   const m = useMetrics();
   const { t } = useT();
   const id = useId();
-  return (
-    <Dialog
-      open
-      onClose={close}
-      aria-labelledby={id}
-      transitionDuration={{ enter: 200, exit: 0 }}
-      maxWidth={false}
-      slotProps={{
-        backdrop: { sx: { background: alpha(PLUM, 0.45) } },
-        paper: {
-          ...rest,
-          sx: {
-            width: `min(${m(width)}px, 100vw - 20px)`,
-            height: height ? `min(${m(height)}px, 100dvh - 20px)` : undefined,
-            maxWidth: 'none',
-            maxHeight: 'calc(100dvh - 20px)',
-            m: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            background: CREAM,
-            color: PLUM,
-            borderRadius: `${m(24)}px`,
-            border: `${m(3)}px solid #fff`,
-            boxShadow: `0 ${m(8)}px ${m(36)}px ${alpha(PLUM, 0.4)}`,
-            overflow: 'hidden',
-          },
-        },
-      }}
-    >
+  const inPage = useContext(PanelInPage);
+  const card = {
+    width: `min(${m(width)}px, 100vw - 20px)`,
+    height: height ? `min(${m(height)}px, 100dvh - 20px)` : undefined,
+    maxWidth: 'none',
+    maxHeight: 'calc(100dvh - 20px)',
+    m: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    background: CREAM,
+    color: PLUM,
+    borderRadius: `${m(24)}px`,
+    border: `${m(3)}px solid #fff`,
+    boxShadow: `0 ${m(8)}px ${m(36)}px ${alpha(PLUM, 0.4)}`,
+    overflow: 'hidden',
+  } as const;
+  const content = (
+    <>
       <Box
         sx={{
           flexShrink: 0,
@@ -81,6 +73,28 @@ export function Panel({
         {close && <RoundButton icon={CloseRounded} label={t('common.close')} size={28} onClick={close} data-testid={closeTestId ?? 'panel-close'} />}
       </Box>
       <Box sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden' }}>{children}</Box>
+    </>
+  );
+  if (inPage) {
+    return (
+      <Box component="section" aria-labelledby={id} {...rest} sx={{ ...card, boxSizing: 'border-box' }}>
+        {content}
+      </Box>
+    );
+  }
+  return (
+    <Dialog
+      open
+      onClose={close}
+      aria-labelledby={id}
+      transitionDuration={{ enter: 200, exit: 0 }}
+      maxWidth={false}
+      slotProps={{
+        backdrop: { sx: { background: alpha(PLUM, 0.45) } },
+        paper: { ...rest, sx: card },
+      }}
+    >
+      {content}
     </Dialog>
   );
 }

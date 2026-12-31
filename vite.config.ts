@@ -2,11 +2,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { serviceWorker } from './pwa/plugin.ts';
+import { site } from './site/plugin.ts';
+
+/** Where the site is: search engines and link previews need the whole address. */
+const SITE_URL = process.env.SITE_URL ?? 'https://www.predatorray.me/ronin-mahjong/';
 
 // GitHub Pages serves the app from /<repo>/; override with BASE_PATH for other hosts.
 export default defineConfig({
   base: process.env.BASE_PATH ?? './',
-  plugins: [react(), serviceWorker()],
+  plugins: [react(), site({ url: SITE_URL }), serviceWorker()],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 2000,
@@ -15,7 +19,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'site/**/*.test.ts'],
     testTimeout: 60_000,
     coverage: {
       provider: 'v8',

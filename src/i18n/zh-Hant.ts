@@ -5,6 +5,7 @@ export const zhHant: Messages = {
   // common
   'app.connecting': '正在連線房間 {code}…',
   'app.name': '浪人麻將',
+  'app.tagline': '免費的網頁版日本麻將',
   'common.settings': '設定',
   'common.cancel': '取消',
   'common.back': '返回',
@@ -25,6 +26,7 @@ export const zhHant: Messages = {
   'home.joinRoomText': '輸入房號或掃碼',
   'home.joinHelp': '輸入房號、貼上邀請，或掃描房主螢幕上的 QR Code。',
   'home.about': '關於',
+  'home.guides': '教學與規則',
   'home.paste': '貼上',
   'home.continue': '繼續上次的對局',
   'home.continueRoom': '返回房間 {code}',
