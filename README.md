@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://www.predatorray.me/ronin-mahjong/"><img alt="Play now" src="https://img.shields.io/badge/play-online-c8242b"></a>
+  <a href="https://zetaplusae.itch.io/ronin-mahjong"><img alt="Play on itch.io" src="https://img.shields.io/badge/play-itch.io-fa5c5c?logo=itchdotio&logoColor=white"></a>
   <a href="https://github.com/predatorray/ronin-mahjong/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/predatorray/ronin-mahjong/ci.yml?branch=main&label=CI"></a>
   <a href="https://github.com/predatorray/ronin-mahjong/actions/workflows/deploy.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/predatorray/ronin-mahjong/deploy.yml?branch=main&label=deploy"></a>
   <a href="#license"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
@@ -21,7 +22,7 @@
   <b>English</b> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
-<h3 align="center"><a href="https://www.predatorray.me/ronin-mahjong/">▶ Play now</a></h3>
+<h3 align="center"><a href="https://www.predatorray.me/ronin-mahjong/">▶ Play now</a> &nbsp;·&nbsp; <a href="https://zetaplusae.itch.io/ronin-mahjong">Play on itch.io</a></h3>
 
 ---
 
@@ -80,7 +81,7 @@
 
 ## How to play
 
-Open **[www.predatorray.me/ronin-mahjong](https://www.predatorray.me/ronin-mahjong/)** and pick one:
+Open **[www.predatorray.me/ronin-mahjong](https://www.predatorray.me/ronin-mahjong/)**, or play on **[itch.io](https://zetaplusae.itch.io/ronin-mahjong)**, and pick one:
 
 * **Play vs bots:** seats you with three bots. Pick the game length and bot strength, then start.
 * **Host a room:** creates a room code, an invite link and a QR code. Friends join with any of them.
@@ -217,7 +218,7 @@ the game. CI (`ci.yml`) runs type checks, unit tests with coverage and the
 Playwright suite.
 
 The same push runs `.github/workflows/itch.yml`, which makes `ronin-mahjong-itch.zip` for
-[itch.io](https://itch.io). Download it from **Artifacts** on the page of the run and upload it on the
+[itch.io](https://zetaplusae.itch.io/ronin-mahjong). Download it from **Artifacts** on the page of the run and upload it on the
 game's edit page as a file that is played in the browser. It is made with `npm run build:itch` and holds
 the game alone, without the other pages and the service worker. Inside itch.io the game has no lasting
 address of its own, so invitations and the guides button lead to `SITE_URL`.
