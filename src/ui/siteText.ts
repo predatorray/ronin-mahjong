@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { type PageId, pagePath } from '../../site/pages';
+import { siteElsewhere } from '../embedded';
 import { Lang, PAGE_LANG, translate } from '../i18n';
 
 /** What this page shows when no game is open */
@@ -24,7 +25,7 @@ export function useSiteText(lang: Lang, visible: boolean): void {
   }, [visible]);
 
   useEffect(() => {
-    if (lang === shown) return;
+    if (lang === shown || !section()) return;
     let live = true;
     const load = async () => {
       const response = await fetch(`./${pagePath(PAGE, lang)}`);
@@ -48,7 +49,9 @@ export function useSiteText(lang: Lang, visible: boolean): void {
   }, [visible, title, lang]);
 }
 
-export function showSiteText(): void {
+export function showSiteText(lang: Lang): void {
+  const site = siteElsewhere();
+  if (site) return void window.open(site + pagePath('how-to-play', lang), '_blank', 'noopener');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   section()?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
 }

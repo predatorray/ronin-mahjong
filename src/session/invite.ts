@@ -1,9 +1,10 @@
 /** The link that invites to a room. It opens this page, which then joins the room. */
+import { siteElsewhere } from '../embedded';
 import { normalizeRoom } from '../net/mesh';
 
 export function inviteLink(room: string): string {
   // the home page in the language of the guest, also if this page is in another one: `<base>` leads there
-  return `${new URL('./', document.baseURI)}#/room/${room}`;
+  return `${siteElsewhere() ?? new URL('./', document.baseURI)}#/room/${room}`;
 }
 
 /** The room code in what somebody typed or pasted: a bare code, a link, or a message with a link. */

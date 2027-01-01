@@ -153,6 +153,8 @@ npm run peer-server
 
 推送到 `main` 会触发 `.github/workflows/deploy.yml`，依次测试、构建，并将 `dist/` 发布到 [GitHub Pages](https://www.predatorray.me/ronin-mahjong/)。如果是 fork 的仓库，请先在仓库设置中启用 Pages，并将来源设为 **GitHub Actions**。构建产物使用 hash 路由和相对资源路径，因此可以部署在任意子路径下。供搜索引擎读取的页面包含网站的完整地址，fork 后请把 `vite.config.ts` 里的 `SITE_URL` 改成自己的地址。CI（`ci.yml`）会运行类型检查、带覆盖率的单元测试和 Playwright 测试。
 
+同一次推送还会触发 `.github/workflows/itch.yml`，生成用于 [itch.io](https://itch.io) 的 `ronin-mahjong-itch.zip`。在该次运行页面的 **Artifacts** 中下载，然后在 itch.io 的游戏编辑页面上传，并设为在浏览器中运行。它由 `npm run build:itch` 构建，只包含游戏本身，不含其他页面和 Service Worker。游戏在 itch.io 内没有固定的网址，因此邀请链接和指南按钮会指向 `SITE_URL`。
+
 ## 致谢
 
 牌面素材来自 [FluffyStuff/riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles)（公有领域，CC0）。角色立绘和语音由 AI 生成，详见 [tools/character-art](tools/character-art/README.md)（英文）。

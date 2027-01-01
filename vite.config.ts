@@ -8,9 +8,11 @@ import { site } from './site/plugin.ts';
 const SITE_URL = process.env.SITE_URL ?? 'https://www.predatorray.me/ronin-mahjong/';
 
 // GitHub Pages serves the app from /<repo>/; override with BASE_PATH for other hosts.
-export default defineConfig({
+// The mode `itch` makes the game alone, for the frame on itch.io (src/embedded.ts).
+export default defineConfig(({ mode }) => ({
   base: process.env.BASE_PATH ?? './',
-  plugins: [react(), site({ url: SITE_URL }), serviceWorker()],
+  plugins: mode === 'itch' ? [react(), site({ url: SITE_URL, gameOnly: true })] : [react(), site({ url: SITE_URL }), serviceWorker()],
+  define: mode === 'itch' ? { 'import.meta.env.VITE_SITE_URL': JSON.stringify(SITE_URL) } : {},
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 2000,
@@ -29,4 +31,4 @@ export default defineConfig({
       reporter: ['text-summary', 'html'],
     },
   },
-});
+}));

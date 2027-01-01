@@ -193,7 +193,7 @@ Then set the PeerJS host to `localhost`, port `9000`, TLS off in Settings → Ne
 | `src/i18n` | English, Chinese (Simplified and Traditional) and Japanese text |
 | `src/assets/tiles` | Tile artwork |
 | `src/test-support` | Rigged walls, scripted deciders, headless simulations |
-| `e2e` | Playwright specs (rigged-wall scenarios, table controls, calculator, 4-browser multiplayer, AI, refresh, installing, offline, pages of the site) |
+| `e2e` | Playwright specs (rigged-wall scenarios, table controls, calculator, 4-browser multiplayer, AI, refresh, installing, offline, pages of the site, the itch.io build) |
 
 ### Pages for search engines
 
@@ -215,6 +215,12 @@ so it works under any sub-path. The service worker is part of the build only, no
 loads the page from the network first, so players get a new version the next time they open or reload
 the game. CI (`ci.yml`) runs type checks, unit tests with coverage and the
 Playwright suite.
+
+The same push runs `.github/workflows/itch.yml`, which makes `ronin-mahjong-itch.zip` for
+[itch.io](https://itch.io). Download it from **Artifacts** on the page of the run and upload it on the
+game's edit page as a file that is played in the browser. It is made with `npm run build:itch` and holds
+the game alone, without the other pages and the service worker. Inside itch.io the game has no lasting
+address of its own, so invitations and the guides button lead to `SITE_URL`.
 
 ## Credits
 

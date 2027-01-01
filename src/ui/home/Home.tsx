@@ -58,7 +58,7 @@ export function Home() {
 
 function Corner() {
   const m = useMetrics();
-  const { t } = useT();
+  const { t, lang } = useT();
   const { settings, update, open } = useApp();
   const [languages, setLanguages] = useState<HTMLElement | null>(null);
   return (
@@ -76,7 +76,7 @@ function Corner() {
         data-testid="language-select"
       />
       <RoundButton icon={CalculateRounded} label={t('calc.title')} onClick={() => open({ kind: 'calculator' })} data-testid="open-calculator" />
-      {!isStandalone() && <RoundButton icon={MenuBookRounded} label={t('home.guides')} onClick={showSiteText} data-testid="open-guides" />}
+      {!isStandalone() && <RoundButton icon={MenuBookRounded} label={t('home.guides')} onClick={() => showSiteText(lang)} data-testid="open-guides" />}
       <Menu open={!!languages} anchorEl={languages} onClose={() => setLanguages(null)} slotProps={{ list: { 'aria-label': t('settings.language') } }}>
         {[{ id: 'auto' as LangPreference, label: t('lang.auto') }, ...LANGUAGES].map((l) => (
           <MenuItem

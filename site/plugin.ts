@@ -10,7 +10,14 @@ import { LANGS, PAGES, isApp, pagePath } from './pages';
 
 const TILES = 'src/assets/tiles/regular';
 
-export function site({ url }: { /** where the site is, with a slash at the end */ url: string }): Plugin {
+interface Options {
+  /** where the site is, with a slash at the end */
+  url: string;
+  /** no pages around the game and no text below it, for a build that is not the site */
+  gameOnly?: boolean;
+}
+
+export function site({ url, gameOnly }: Options): Plugin {
   let root = '';
   let outDir = '';
   if (!url.endsWith('/')) throw new Error(`the address of the site has to end with a slash: ${url}`);
@@ -22,9 +29,9 @@ export function site({ url }: { /** where the site is, with a slash at the end *
     const analytics = /<!-- Google Tag Manager -->[^]*<!-- End Google Tag Manager -->/.exec(index);
     if (!analytics) throw new Error('index.html has no tag manager');
     // the pages with the game have a <base>
-    return { url, css: css.replace('%FRONT%', (app ? './' : upFrom(path)) + tile('Front')), analytics: analytics[0], tile };
+    return { url, css: css.replace('%FRONT%', (app ? './' : upFrom(path)) + tile('Front')), analytics: analytics[0], tile, gameOnly };
   };
-  const all = PAGES.flatMap((page) => LANGS.map((lang) => ({ page, lang, path: pagePath(page, lang) })));
+  const all = PAGES.flatMap((page) => LANGS.map((lang) => ({ page, lang, path: pagePath(page, lang) }))).filter((p) => !gameOnly || !p.path);
 
   return {
     name: 'ronin-site',
@@ -64,7 +71,7 @@ export function site({ url }: { /** where the site is, with a slash at the end *
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, sitePage(siteFor(path, index, tile), index, page, lang));
       }
-      writeFileSync(join(outDir, 'sitemap.xml'), sitemap(siteFor('', index, tile)));
+      if (!gameOnly) writeFileSync(join(outDir, 'sitemap.xml'), sitemap(siteFor('', index, tile)));
     },
   };
 }

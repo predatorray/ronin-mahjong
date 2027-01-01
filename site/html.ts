@@ -17,6 +17,8 @@ export interface Site {
   analytics: string;
   /** the path of a tile picture in the site */
   tile(name: string): string;
+  /** leaves out the text below the game, because the pages it links to are not there */
+  gameOnly?: boolean;
 }
 
 const NAME = 'Ronin Mahjong';
@@ -228,7 +230,8 @@ export function appPage(site: Site, index: string, page: PageId, lang: Lang): st
   let html = fill(index, '<!-- site:head -->', head(site, page, lang));
   html = fill(html, '<!-- site:shell -->', shell(lang));
   // the page has a <base>, so everything in it starts from the home page
-  html = fill(html, '<!-- site:about -->', about(site, page, lang, './'));
+  if (site.gameOnly) html = fill(html, '<section id="about" class="site"><!-- site:about --></section>', '');
+  else html = fill(html, '<!-- site:about -->', about(site, page, lang, './'));
   if (up === './') return html;
   html = fill(html, '<html lang="en">', `<html lang="${HTML_LANG[lang]}">`);
   html = fill(html, '<body data-page="home">', `<body data-page="${page}">`);

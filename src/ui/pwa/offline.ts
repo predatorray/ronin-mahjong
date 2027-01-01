@@ -1,11 +1,12 @@
 /** Starts the service worker (pwa/sw.js), which keeps the game on the device for playing offline. */
 import { useEffect, useState } from 'react';
+import { siteElsewhere } from '../../embedded';
 import { isStandalone } from './install';
 
 /** Best effort: without a service worker the game runs as an ordinary page. */
 export function keepOffline(): void {
   // there is none in development, where it would hide changes
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  if (!import.meta.env.PROD || siteElsewhere() || !('serviceWorker' in navigator)) return;
   const installed = isStandalone();
   const { connection } = navigator as { connection?: { saveData?: boolean } };
   if (connection?.saveData && !installed) return;

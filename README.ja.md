@@ -153,6 +153,8 @@ npm run peer-server
 
 `main` にプッシュすると `.github/workflows/deploy.yml` が動き、テストとビルドのあと `dist/` を [GitHub Pages](https://www.predatorray.me/ronin-mahjong/) に公開します。フォークした場合は、リポジトリの設定で Pages を有効にし、ソースを **GitHub Actions** にしてください。ハッシュルーティングと相対パスを使っているため、どのサブパスでも動作します。検索エンジン向けのページにはサイトの完全な URL が入るため、フォークでは `vite.config.ts` の `SITE_URL` を自分の URL に変更してください。CI（`ci.yml`）では型チェック、カバレッジ付きの単体テスト、Playwright テストを実行します。
 
+同じプッシュで `.github/workflows/itch.yml` も動き、[itch.io](https://itch.io) 用の `ronin-mahjong-itch.zip` を作ります。実行ページの **Artifacts** からダウンロードし、itch.io のゲーム編集ページで、ブラウザで遊ぶファイルとしてアップロードしてください。ビルドには `npm run build:itch` を使い、ほかのページと Service Worker を除いたゲーム本体だけが入ります。itch.io 内のページには固定の URL がないため、招待リンクとガイドのボタンは `SITE_URL` を指します。
+
 ## クレジット
 
 牌の画像は [FluffyStuff/riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles)（パブリックドメイン、CC0）のものです。キャラクターの絵とボイスは AI で生成しました。詳しくは [tools/character-art](tools/character-art/README.md)（英語）をご覧ください。

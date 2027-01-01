@@ -4,6 +4,7 @@
  * share sheet.
  */
 import { useSyncExternalStore } from 'react';
+import { siteElsewhere } from '../../embedded';
 
 export type Phone = 'ios' | 'android';
 
@@ -71,6 +72,7 @@ function change(patch: Partial<InstallState>) {
 
 /** Call before the first render: the browser may offer its dialog at any time. */
 export function watchInstall(): void {
+  if (siteElsewhere()) return;
   const standalone = isStandalone();
   state = { ...detectPhone(navigator.userAgent, navigator.maxTouchPoints), installed: standalone || progress() === 'installed', canPrompt: false };
   if (!state.phone) return;
