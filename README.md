@@ -66,11 +66,13 @@
 * **Eight original anime-style characters** to play as. Each has painted portraits with changing
   expressions and her own Japanese voice for riichi, pon, chi, kan, ron, tsumo, winning and losing.
   Big calls get a cut-in. The one you choose welcomes you on the main menu and answers a click.
-* **A score calculator** for games at a real table: enter the winning hand and see its yaku, han, fu and
+* **A [score calculator](https://www.predatorray.me/ronin-mahjong/calculator/)** for games at a real table: enter the winning hand and see its yaku, han, fu and
   who pays how much.
 * **Your game waits for you.** Leave a game against bots and continue it later, also after closing the
   browser. In an online game you can go to the main menu and return to the room.
 * **For mouse, touch and keyboard,** in a window of any size and on a phone held either way.
+* **Install it on your phone** from the browser, without an app store. It opens like an app, and games
+  against bots also work offline.
 * **Japanese background music** during a game: five pieces to choose from, or none (Settings → Sound).
 * **Classic riichi tiles** in ivory or black (Settings → Gameplay).
 * **English, 简体中文, 繁體中文 and 日本語.** The language follows your browser and can be changed on the
@@ -99,6 +101,19 @@ rules, each with a short explanation.
     <td width="50%" align="center"><img src="docs/screenshots/rules.webp" alt="Turn timer and optional rules"><br><sub>Turn timer and optional rules</sub></td>
   </tr>
 </table>
+
+### On your home screen
+
+Installing is optional; the game plays the same in a browser. On a phone, the button in the top right
+corner of the main menu shows how:
+
+* **iPhone and iPad:** Share → **Add to Home Screen**. Open the app once while you are online, so that it
+  can save the game. The app has its own profile and saved game, and invite links open in the browser:
+  join a room in the app with the code or the QR code.
+* **Android:** tap **Install**, or choose **Install app** or **Add to Home screen** in the menu of the
+  browser.
+
+Online rooms and the OpenAI and Anthropic agents need a connection.
 
 ### At the table
 
@@ -173,25 +188,39 @@ Then set the PeerJS host to `localhost`, port `9000`, TLS off in Settings → Ne
 | `src/session` | `GameClient` (per-peer runtime), deciders, `GameSession` used by the UI |
 | `src/bots`, `src/ai` | Rule-based bot; LLM agents and providers |
 | `src/ui` | React + MUI screens, the table in perspective, character portraits, voices, sounds and music |
+| `pwa` | Service worker for playing offline, and the Vite plugin that lists the files it stores |
+| `site` | The pages around the game: a home page for each language, the calculator, the guides, the sitemap, and the Vite plugin that writes them |
 | `src/i18n` | English, Chinese (Simplified and Traditional) and Japanese text |
 | `src/assets/tiles` | Tile artwork |
 | `src/test-support` | Rigged walls, scripted deciders, headless simulations |
-| `e2e` | Playwright specs (rigged-wall scenarios, table controls, calculator, 4-browser multiplayer, AI, refresh) |
+| `e2e` | Playwright specs (rigged-wall scenarios, table controls, calculator, 4-browser multiplayer, AI, refresh, installing, offline, pages of the site, the itch.io build) |
+
+### Pages for search engines
+
+The build writes 24 pages: the game, the calculator and four guides (how to play, yaku, scoring, rules),
+each in English (`/`), Japanese (`/ja/`), Simplified Chinese (`/zh-hans/`) and Traditional Chinese
+(`/zh-hant/`). Their text is in `site/text`, one file per language. The unit tests score every hand in
+the guides with the engine of the game, so an example with the wrong han fails the build.
+
+These pages contain their full address. It is `SITE_URL` in `vite.config.ts`. **Set it to your own address
+in a fork**, or search engines take your site for a copy of this one. The environment variable
+`SITE_URL` overrides it.
 
 ### Deployment
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `dist/` to
 [GitHub Pages](https://www.predatorray.me/ronin-mahjong/). In a fork, enable Pages with source
 **GitHub Actions** in the repository settings. The build uses hash routing and relative asset paths,
-so it works under any sub-path. CI (`ci.yml`) runs type checks, unit tests with coverage and the
+so it works under any sub-path. The service worker is part of the build only, not of `npm run dev`. It
+loads the page from the network first, so players get a new version the next time they open or reload
+the game. CI (`ci.yml`) runs type checks, unit tests with coverage and the
 Playwright suite.
 
 The same push runs `.github/workflows/itch.yml`, which makes `ronin-mahjong-itch.zip` for
 [itch.io](https://itch.io). Download it from **Artifacts** on the page of the run and upload it on the
-game's edit page as a file that is played in the browser. It is made with `npm run build:itch`, where
-invitations lead to the site, because the page inside itch.io has no lasting address of its own.
-
-In a fork, set the address of your site in `.env`. Link previews and the invitations from itch.io use it.
+game's edit page as a file that is played in the browser. It is made with `npm run build:itch` and holds
+the game alone, without the other pages and the service worker. Inside itch.io the game has no lasting
+address of its own, so invitations and the guides button lead to `SITE_URL`.
 
 ## Credits
 

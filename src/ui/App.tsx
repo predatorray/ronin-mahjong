@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Snackbar } from '@mui/material';
 import { ScoreSheet } from '../engine/scoreSheet';
-import { resolveLang } from '../i18n';
+import { Lang, resolveLang } from '../i18n';
 import { randomRoomCode, normalizeRoom } from '../net/mesh';
 import { SavedGame, clearGame, forgetRoom, loadGame, savedGame, savedRoom } from '../session/saved';
 import { GameSession, TestHooks } from '../session/session';
@@ -11,6 +11,7 @@ import { AppContext, AppState, PanelState, useApp } from './AppContext';
 import { configureEffects, playEffect } from './audio/effects';
 import { pauseMusic, playMusic } from './audio/music';
 import { configureVoice } from './audio/voice';
+import { CalculatorPage } from './home/CalculatorPage';
 import { CalculatorPanel } from './home/CalculatorPanel';
 import { CharacterPanel } from './home/CharacterPanel';
 import { Connecting } from './home/Connecting';
@@ -28,8 +29,10 @@ import { InvitePanel } from './lobby/Invite';
 import { Lobby } from './lobby/Lobby';
 import { RulesPanel } from './lobby/RulesPanel';
 import { SeatPanel } from './lobby/SeatPanel';
+import { InstallPanel } from './pwa/InstallPanel';
 import { AboutPanel } from './settings/AboutPanel';
 import { SettingsPanel } from './settings/SettingsPanel';
+import { PAGE, useSiteText } from './siteText';
 import { Table } from './table/Table';
 import { EndGamePanel, MenuPanel, OfflinePanel } from './table/TablePanels';
 import { TileStyleProvider } from './tiles/TileFace';
@@ -81,7 +84,7 @@ export function App() {
   const [session, setSession] = useState<GameSession | null>(null);
   const [saved, setSaved] = useState<SavedGame | null>(savedGame);
   const [panel, setPanel] = useState<PanelState | null>(null);
-  const [splash, setSplash] = useState(() => !place);
+  const [splash, setSplash] = useState(() => !place && PAGE === 'home');
   const [sheet, setSheet] = useState(() => ScoreSheet.empty(stored.calculatorRules));
   const [musicPreview, setMusicPreview] = useState(false);
   /** counts up to connect to the same place again */
@@ -89,6 +92,8 @@ export function App() {
   /** the way to this room would end another game */
   const [conflict, setConflict] = useState<string | null>(null);
   useSession(session);
+  const lang = resolveLang(stored.language);
+  useSiteText(lang, !place);
 
   const pace = hashParams().get('botDelay');
   const settings = useMemo(() => (pace === null ? stored : { ...stored, botDelayMs: Number(pace) }), [stored, pace]);
@@ -120,6 +125,15 @@ export function App() {
   const heard = settings.music && (musicPreview || phase === 'playing');
   useEffect(() => (heard ? playMusic(settings.musicTrack, settings.musicVolume) : pauseMusic()), [heard, settings.musicTrack, settings.musicVolume]);
   useWakeLock(!!session && phase !== 'ended');
+  // the links to the other languages below the game choose the language of the game as well
+  useEffect(() => {
+    const choose = (e: Event) => {
+      const language = (e.target as Element).closest<HTMLElement>('#about a[data-lang]')?.dataset.lang as Lang | undefined;
+      if (language) saveSettings({ ...stored, language });
+    };
+    document.addEventListener('click', choose);
+    return () => document.removeEventListener('click', choose);
+  }, [stored]);
   // the lobby and the table have different panels
   useEffect(() => setPanel(null), [phase]);
 
@@ -169,7 +183,7 @@ export function App() {
   }, [settings, stored, session, saved, panel, sheet]);
 
   return (
-    <LangProvider lang={resolveLang(settings.language)}>
+    <LangProvider lang={lang}>
       <TileStyleProvider value={settings.tileStyle}>
         <MetricsProvider>
           <AppContext.Provider value={app}>
@@ -185,6 +199,8 @@ export function App() {
               <Game session={session} />
             ) : place ? null : splash ? (
               <Splash done={() => setSplash(false)} />
+            ) : PAGE === 'calculator' ? (
+              <CalculatorPage />
             ) : (
               <Home />
             )}
@@ -264,6 +280,8 @@ function Panels() {
       return <ScanPanel />;
     case 'about':
       return <AboutPanel />;
+    case 'install':
+      return <InstallPanel />;
     case 'calculator':
       return <CalculatorPanel />;
     case 'settings':

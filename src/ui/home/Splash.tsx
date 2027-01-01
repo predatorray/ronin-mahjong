@@ -4,6 +4,7 @@ import { Box } from '@mui/material';
 import { useApp } from '../AppContext';
 import { useT } from '../i18n';
 import { artUrl, logoUrl, preloadArt } from '../kit/art';
+import { PLUM } from '../kit/colors';
 import { useMetrics } from '../kit/metrics';
 import { homeArt } from './Home';
 
@@ -15,8 +16,10 @@ export function Splash({ done }: { done: () => void }) {
   const m = useMetrics();
   const { t, lang } = useT();
   const { settings } = useApp();
-  const [open, setOpen] = useState(false);
-  const size = Math.min(m.h, m.w * 1.2) * 1.05;
+  // the page has shown the same logo while the game was loading
+  const [open, setOpen] = useState(() => !!document.querySelector<HTMLImageElement>('#shell-logo')?.complete);
+  // as large as in the scenery of the home page, and in the page before the game has loaded (site/site.css)
+  const size = Math.min(m.h, m.w * 1.25) * 1.16;
 
   useEffect(() => {
     let live = true;
@@ -34,8 +37,9 @@ export function Splash({ done }: { done: () => void }) {
       aria-label={t('app.name')}
       data-testid="splash"
       sx={{
-        position: 'fixed',
-        inset: 0,
+        // in the page, because somebody may already read the text below
+        position: 'relative',
+        height: '100svh',
         overflow: 'hidden',
         background: '#ffd9e6',
         '& img': { position: 'absolute', opacity: open ? 1 : 0, transition: 'opacity .3s, scale .5s cubic-bezier(.3,1.5,.6,1)' },
@@ -58,6 +62,7 @@ export function Splash({ done }: { done: () => void }) {
           filter: `drop-shadow(0 ${m(4)}px ${m(6)}px rgba(91,34,69,.25))`,
         }}
       />
+      <Box sx={{ position: 'absolute', left: 0, right: 0, top: m.portrait ? '66%' : '70%', px: 2, textAlign: 'center', fontSize: 18, lineHeight: 1.3, fontWeight: 800, color: PLUM }}>{t('app.tagline')}</Box>
       <img src={artUrl('art_blossom.png')} alt="" style={{ width: m(46), left: (m.w - m(46)) / 2, top: m.h * 0.79 - m(23), animation: 'splash-turn 2.4s linear infinite' }} />
     </Box>
   );

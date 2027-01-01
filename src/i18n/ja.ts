@@ -5,6 +5,7 @@ export const ja: Messages = {
   // common
   'app.connecting': 'ルーム {code} に接続中…',
   'app.name': '浪人麻雀',
+  'app.tagline': 'ブラウザで遊べる無料のリーチ麻雀',
   'common.settings': '設定',
   'common.cancel': 'キャンセル',
   'common.back': '戻る',
@@ -25,6 +26,7 @@ export const ja: Messages = {
   'home.joinRoomText': 'コードか QR コードで参加',
   'home.joinHelp': 'ルームコードを入力するか、招待を貼り付けるか、ホストの画面の QR コードをスキャンしてください。',
   'home.about': 'このゲームについて',
+  'home.guides': '遊び方とルール',
   'home.paste': 'ペースト',
   'home.continue': '対局の続きから',
   'home.continueRoom': 'ルーム {code} に戻る',
@@ -47,6 +49,21 @@ export const ja: Messages = {
   'about.version': 'バージョン {v}',
   'about.tech': '通信: dandelion-mesh による WebRTC（Raft）　公平な配牌: mental-poker-toolkit（SRA）',
   'about.source': 'ソースコード',
+  'about.offline': 'この端末に保存済みです。ボットとの対局はオフラインでも遊べます。',
+
+  // putting the game on the home screen of a phone
+  'install.button': 'アプリを追加',
+  'install.title': 'ホーム画面に追加',
+  'install.text': 'ホーム画面に置くと、ブラウザのバーなしで普通のアプリのように開き、ボットとの対局はオフラインでも遊べます。無料で、アプリストアも不要です。',
+  'install.now': '追加する',
+  'install.later': 'あとで',
+  'install.iosShare': 'ブラウザの共有ボタンをタップします。「•••」ボタンの中にある場合もあります。',
+  'install.iosAdd': '「ホーム画面に追加」を選びます。下へスクロールが必要な場合もあります。',
+  'install.iosConfirm': '「追加」をタップします。Web アプリとして開くかどうかの項目があれば、オンのままにします。',
+  'install.iosNote': 'ゲームを保存するため、オンラインのときに一度アプリを開いてください。プロフィールと対局の続きは、ブラウザとは別に保存されます。招待リンクはブラウザで開くので、アプリでルームに入るにはコードを入力するか QR コードを読み取ってください。',
+  'install.androidMenu': 'ブラウザのメニュー（⋮）を開きます。',
+  'install.androidAdd': '「アプリをインストール」または「ホーム画面に追加」を選んで確定します。',
+  'install.inApp': 'このページは別のアプリの中で開かれているため、追加できません。先に {browser} で開いてから「アプリを追加」をタップしてください。',
 
   // settings
   'settings.tabGameplay': 'ゲーム',

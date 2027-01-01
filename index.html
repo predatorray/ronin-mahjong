@@ -12,24 +12,19 @@
     <!-- End Google Tag Manager -->
     <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <!-- On the home screen of a phone: opens like an app -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#ffd9e6" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ronin Mahjong" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Ronin Mahjong: fair, serverless, peer-to-peer Japanese Riichi Mahjong" />
-    <title>Ronin Mahjong</title>
-    <!-- Link previews: crawlers need absolute URLs -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Ronin Mahjong" />
-    <meta property="og:title" content="Ronin Mahjong 浪人麻雀" />
-    <meta property="og:description" content="Fair, serverless riichi mahjong, peer to peer in your browser" />
-    <meta property="og:url" content="%VITE_SITE_URL%" />
-    <meta property="og:image" content="%VITE_SITE_URL%social-preview.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1280" />
-    <meta property="og:image:height" content="640" />
-    <meta property="og:image:alt" content="Ronin Mahjong: Sakura, a pink-haired girl in a red kimono, behind a row of mahjong tiles" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <!-- site:head -->
   </head>
-  <body>
-    <div id="root"></div>
+  <!-- the plugin in site/ fills in the text and makes the other pages out of this one -->
+  <body data-page="home">
+    <div id="root"><!-- site:shell --></div>
+    <section id="about" class="site"><!-- site:about --></section>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

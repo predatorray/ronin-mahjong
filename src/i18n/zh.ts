@@ -5,6 +5,7 @@ export const zh: Messages = {
   // common
   'app.connecting': '正在连接房间 {code}…',
   'app.name': '浪人麻将',
+  'app.tagline': '免费的网页版日本麻将',
   'common.settings': '设置',
   'common.cancel': '取消',
   'common.back': '返回',
@@ -25,6 +26,7 @@ export const zh: Messages = {
   'home.joinRoomText': '输入房间号或扫码',
   'home.joinHelp': '输入房间号、粘贴邀请，或扫描房主屏幕上的二维码。',
   'home.about': '关于',
+  'home.guides': '教程与规则',
   'home.paste': '粘贴',
   'home.continue': '继续上次的对局',
   'home.continueRoom': '返回房间 {code}',
@@ -47,6 +49,21 @@ export const zh: Messages = {
   'about.version': '版本 {v}',
   'about.tech': '网络：基于 dandelion-mesh 的 WebRTC（Raft）　公平发牌：mental-poker-toolkit（SRA）',
   'about.source': '源代码',
+  'about.offline': '已保存到本设备，离线时也能与机器人对局。',
+
+  // putting the game on the home screen of a phone
+  'install.button': '安装应用',
+  'install.title': '安装游戏',
+  'install.text': '把游戏放到主屏幕：像普通应用一样打开，没有浏览器的工具栏，离线时也能与机器人对局。免费，无需应用商店。',
+  'install.now': '安装',
+  'install.later': '以后再说',
+  'install.iosShare': '点按浏览器的“共享”按钮，它可能收在“•••”按钮里。',
+  'install.iosAdd': '选择“添加到主屏幕”，可能需要向下滚动。',
+  'install.iosConfirm': '点按“添加”。如果出现作为网页 App 打开的选项，请保持开启。',
+  'install.iosNote': '请在联网时先打开一次应用，以便保存游戏文件。应用中的个人资料和对局存档与浏览器分开。邀请链接会在浏览器中打开；要在应用中加入房间，请输入房间号或扫描二维码。',
+  'install.androidMenu': '打开浏览器的菜单（⋮）。',
+  'install.androidAdd': '选择“安装应用”或“添加到主屏幕”，然后确认。',
+  'install.inApp': '此页面是在其他应用中打开的，无法安装。请先用 {browser} 打开，再点按“安装应用”。',
 
   // settings
   'settings.tabGameplay': '游戏',

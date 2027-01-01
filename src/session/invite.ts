@@ -1,10 +1,10 @@
-/** The link that invites to a room. It opens the game, which then joins the room. */
+/** The link that invites to a room. It opens this page, which then joins the room. */
+import { siteElsewhere } from '../embedded';
 import { normalizeRoom } from '../net/mesh';
 
-/** This page, unless the build names another one because its own address is of no use to a friend (see .env.itch). */
 export function inviteLink(room: string): string {
-  const page = import.meta.env.VITE_INVITE_URL || `${location.origin}${location.pathname}`;
-  return `${page}#/room/${room}`;
+  // the home page in the language of the guest, also if this page is in another one: `<base>` leads there
+  return `${siteElsewhere() ?? new URL('./', document.baseURI)}#/room/${room}`;
 }
 
 /** The room code in what somebody typed or pasted: a bare code, a link, or a message with a link. */

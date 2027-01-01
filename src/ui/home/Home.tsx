@@ -1,10 +1,12 @@
 /** The home page: the player's character in front of a landscape, and the ways into a game. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, Menu, MenuItem } from '@mui/material';
 import AutorenewRounded from '@mui/icons-material/AutorenewRounded';
 import CalculateRounded from '@mui/icons-material/CalculateRounded';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import InstallMobileRounded from '@mui/icons-material/InstallMobileRounded';
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
+import MenuBookRounded from '@mui/icons-material/MenuBookRounded';
 import LanguageRounded from '@mui/icons-material/LanguageRounded';
 import PlayCircleFilledRounded from '@mui/icons-material/PlayCircleFilledRounded';
 import SettingsRounded from '@mui/icons-material/SettingsRounded';
@@ -13,10 +15,12 @@ import { useApp } from '../AppContext';
 import { bustUrl } from '../avatars/Avatar';
 import { useT } from '../i18n';
 import { artUrl, logoUrl } from '../kit/art';
-import { CandySurface, RoundButton } from '../kit/candy';
+import { CandyButton, CandySurface, RoundButton } from '../kit/candy';
 import { CANDY, CandyName, PLUM_SOFT, alpha } from '../kit/colors';
 import { safe, useMetrics } from '../kit/metrics';
 import { Scenery } from '../kit/scenery';
+import { showSiteText } from '../siteText';
+import { hasAsked, isStandalone, timeToAsk, useInstall } from '../pwa/install';
 import { tileArtUrl, tileBodyUrl } from '../tiles/TileFace';
 import { CharacterStage } from './CharacterStage';
 
@@ -41,10 +45,12 @@ export function Home() {
   const { settings } = useApp();
   const focus = m.portrait ? { x: 0.5, y: 0.36 } : { x: m.roomy ? 0.29 : 0.3, y: 0.45 };
   return (
-    <Box component="main" data-testid="home" sx={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
+    // as high as the window; the text of the site is below it
+    <Box component="main" data-testid="home" sx={{ position: 'relative', height: '100svh', overflow: 'hidden' }}>
       <Scenery character={settings.avatar} focus={focus} />
       <CharacterStage key={settings.avatar} character={settings.avatar} centre={focus.x} />
       <Corner />
+      <Install />
       <Ways />
     </Box>
   );
@@ -52,7 +58,7 @@ export function Home() {
 
 function Corner() {
   const m = useMetrics();
-  const { t } = useT();
+  const { t, lang } = useT();
   const { settings, update, open } = useApp();
   const [languages, setLanguages] = useState<HTMLElement | null>(null);
   return (
@@ -70,6 +76,7 @@ function Corner() {
         data-testid="language-select"
       />
       <RoundButton icon={CalculateRounded} label={t('calc.title')} onClick={() => open({ kind: 'calculator' })} data-testid="open-calculator" />
+      {!isStandalone() && <RoundButton icon={MenuBookRounded} label={t('home.guides')} onClick={() => showSiteText(lang)} data-testid="open-guides" />}
       <Menu open={!!languages} anchorEl={languages} onClose={() => setLanguages(null)} slotProps={{ list: { 'aria-label': t('settings.language') } }}>
         {[{ id: 'auto' as LangPreference, label: t('lang.auto') }, ...LANGUAGES].map((l) => (
           <MenuItem
@@ -87,6 +94,44 @@ function Corner() {
           </MenuItem>
         ))}
       </Menu>
+    </Box>
+  );
+}
+
+/** how long the home page is shown before it suggests the installation (ms) */
+const ASK_AFTER = 1500;
+
+/** On a phone, until the game is on the home screen: opens the way to put it there. */
+function Install() {
+  const m = useMetrics();
+  const { t } = useT();
+  const { panel, open } = useApp();
+  const { phone, installed } = useInstall();
+  const latest = useRef({ panel, open });
+  latest.current = { panel, open };
+
+  useEffect(() => {
+    if (!timeToAsk()) return;
+    const timer = setTimeout(() => {
+      // not in the way of what the player is doing; there is another visit
+      if (latest.current.panel) return;
+      hasAsked();
+      latest.current.open({ kind: 'install' });
+    }, ASK_AFTER);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!phone || installed) return null;
+  return (
+    <Box sx={{ position: 'absolute', zIndex: 2, top: safe.top(m(14)), right: safe.right(m(14)) }}>
+      {m.portrait ? (
+        // the logo leaves no room for a text
+        <RoundButton candy="honey" icon={InstallMobileRounded} label={t('install.button')} onClick={() => open({ kind: 'install' })} data-testid="open-install" />
+      ) : (
+        <CandyButton candy="honey" size={13} icon={InstallMobileRounded} onClick={() => open({ kind: 'install' })} data-testid="open-install">
+          {t('install.button')}
+        </CandyButton>
+      )}
     </Box>
   );
 }
@@ -129,7 +174,7 @@ function Ways() {
   const { saved, playLocal, host, resume, open } = useApp();
   const width = m.portrait ? Math.min(m(372), m.w - m(28)) : Math.min(m(372), m.w * 0.46);
   const logo = (
-    <Box component="h1" sx={{ m: 0, lineHeight: 0, fontSize: 0 }}>
+    <Box sx={{ lineHeight: 0, fontSize: 0 }}>
       <img
         src={logoUrl(lang)}
         alt={t('app.name')}

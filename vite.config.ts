@@ -1,11 +1,18 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { serviceWorker } from './pwa/plugin.ts';
+import { site } from './site/plugin.ts';
+
+/** Where the site is: search engines and link previews need the whole address. */
+const SITE_URL = process.env.SITE_URL ?? 'https://www.predatorray.me/ronin-mahjong/';
 
 // GitHub Pages serves the app from /<repo>/; override with BASE_PATH for other hosts.
-export default defineConfig({
+// The mode `itch` makes the game alone, for the frame on itch.io (src/embedded.ts).
+export default defineConfig(({ mode }) => ({
   base: process.env.BASE_PATH ?? './',
-  plugins: [react()],
+  plugins: mode === 'itch' ? [react(), site({ url: SITE_URL, gameOnly: true })] : [react(), site({ url: SITE_URL }), serviceWorker()],
+  define: mode === 'itch' ? { 'import.meta.env.VITE_SITE_URL': JSON.stringify(SITE_URL) } : {},
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 2000,
@@ -14,7 +21,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'site/**/*.test.ts'],
     testTimeout: 60_000,
     coverage: {
       provider: 'v8',
@@ -24,4 +31,4 @@ export default defineConfig({
       reporter: ['text-summary', 'html'],
     },
   },
-});
+}));
