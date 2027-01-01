@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://www.predatorray.me/ronin-mahjong/"><img alt="今すぐ遊ぶ" src="https://img.shields.io/badge/play-online-c8242b"></a>
+  <a href="https://zetaplusae.itch.io/ronin-mahjong"><img alt="itch.io で遊ぶ" src="https://img.shields.io/badge/play-itch.io-fa5c5c?logo=itchdotio&logoColor=white"></a>
   <a href="https://github.com/predatorray/ronin-mahjong/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/predatorray/ronin-mahjong/ci.yml?branch=main&label=CI"></a>
   <a href="https://github.com/predatorray/ronin-mahjong/actions/workflows/deploy.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/predatorray/ronin-mahjong/deploy.yml?branch=main&label=deploy"></a>
   <a href="#ライセンス"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
@@ -19,7 +20,7 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <b>日本語</b>
 </p>
 
-<h3 align="center"><a href="https://www.predatorray.me/ronin-mahjong/">▶ 今すぐ遊ぶ</a></h3>
+<h3 align="center"><a href="https://www.predatorray.me/ronin-mahjong/">▶ 今すぐ遊ぶ</a> &nbsp;·&nbsp; <a href="https://zetaplusae.itch.io/ronin-mahjong">itch.io で遊ぶ</a></h3>
 
 ---
 
@@ -67,7 +68,7 @@
 
 ## 遊び方
 
-**[www.predatorray.me/ronin-mahjong](https://www.predatorray.me/ronin-mahjong/)** を開いて、次のどれかを選びます。
+**[www.predatorray.me/ronin-mahjong](https://www.predatorray.me/ronin-mahjong/)** または **[itch.io](https://zetaplusae.itch.io/ronin-mahjong)** を開いて、次のどれかを選びます。
 
 * **ボットと対局**：3人のボットと同じ卓につきます。対局の長さとボットの強さを選んで開始します。
 * **ルームを作成**：ルームコード、招待リンク、QR コードを発行します。友だちはどれを使っても参加できます。ホストはワンクリックで空席をボットで埋められます。
@@ -153,7 +154,7 @@ npm run peer-server
 
 `main` にプッシュすると `.github/workflows/deploy.yml` が動き、テストとビルドのあと `dist/` を [GitHub Pages](https://www.predatorray.me/ronin-mahjong/) に公開します。フォークした場合は、リポジトリの設定で Pages を有効にし、ソースを **GitHub Actions** にしてください。ハッシュルーティングと相対パスを使っているため、どのサブパスでも動作します。検索エンジン向けのページにはサイトの完全な URL が入るため、フォークでは `vite.config.ts` の `SITE_URL` を自分の URL に変更してください。CI（`ci.yml`）では型チェック、カバレッジ付きの単体テスト、Playwright テストを実行します。
 
-同じプッシュで `.github/workflows/itch.yml` も動き、[itch.io](https://itch.io) 用の `ronin-mahjong-itch.zip` を作ります。実行ページの **Artifacts** からダウンロードし、itch.io のゲーム編集ページで、ブラウザで遊ぶファイルとしてアップロードしてください。ビルドには `npm run build:itch` を使い、ほかのページと Service Worker を除いたゲーム本体だけが入ります。itch.io 内のページには固定の URL がないため、招待リンクとガイドのボタンは `SITE_URL` を指します。
+同じプッシュで `.github/workflows/itch.yml` も動き、[itch.io](https://zetaplusae.itch.io/ronin-mahjong) 用の `ronin-mahjong-itch.zip` を作ります。実行ページの **Artifacts** からダウンロードし、itch.io のゲーム編集ページで、ブラウザで遊ぶファイルとしてアップロードしてください。ビルドには `npm run build:itch` を使い、ほかのページと Service Worker を除いたゲーム本体だけが入ります。itch.io 内のページには固定の URL がないため、招待リンクとガイドのボタンは `SITE_URL` を指します。
 
 ## クレジット
 

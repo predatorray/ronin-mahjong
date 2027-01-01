@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://www.predatorray.me/ronin-mahjong/"><img alt="立即开玩" src="https://img.shields.io/badge/play-online-c8242b"></a>
+  <a href="https://zetaplusae.itch.io/ronin-mahjong"><img alt="在 itch.io 上玩" src="https://img.shields.io/badge/play-itch.io-fa5c5c?logo=itchdotio&logoColor=white"></a>
   <a href="https://github.com/predatorray/ronin-mahjong/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/predatorray/ronin-mahjong/ci.yml?branch=main&label=CI"></a>
   <a href="https://github.com/predatorray/ronin-mahjong/actions/workflows/deploy.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/predatorray/ronin-mahjong/deploy.yml?branch=main&label=deploy"></a>
   <a href="#许可证"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
@@ -19,7 +20,7 @@
   <a href="README.md">English</a> | <b>简体中文</b> | <a href="README.ja.md">日本語</a>
 </p>
 
-<h3 align="center"><a href="https://www.predatorray.me/ronin-mahjong/">▶ 立即开玩</a></h3>
+<h3 align="center"><a href="https://www.predatorray.me/ronin-mahjong/">▶ 立即开玩</a> &nbsp;·&nbsp; <a href="https://zetaplusae.itch.io/ronin-mahjong">在 itch.io 上玩</a></h3>
 
 ---
 
@@ -67,7 +68,7 @@
 
 ## 怎么玩
 
-打开 **[www.predatorray.me/ronin-mahjong](https://www.predatorray.me/ronin-mahjong/)**，然后任选一项：
+打开 **[www.predatorray.me/ronin-mahjong](https://www.predatorray.me/ronin-mahjong/)**，或前往 **[itch.io](https://zetaplusae.itch.io/ronin-mahjong)**，然后任选一项：
 
 * **与机器人对局**：和三位机器人同桌。选好对局长度和机器人强度即可开始。
 * **创建房间**：生成房间号、邀请链接和二维码，好友用其中任意一个就能加入。房主可以一键用机器人补满空位。
@@ -153,7 +154,7 @@ npm run peer-server
 
 推送到 `main` 会触发 `.github/workflows/deploy.yml`，依次测试、构建，并将 `dist/` 发布到 [GitHub Pages](https://www.predatorray.me/ronin-mahjong/)。如果是 fork 的仓库，请先在仓库设置中启用 Pages，并将来源设为 **GitHub Actions**。构建产物使用 hash 路由和相对资源路径，因此可以部署在任意子路径下。供搜索引擎读取的页面包含网站的完整地址，fork 后请把 `vite.config.ts` 里的 `SITE_URL` 改成自己的地址。CI（`ci.yml`）会运行类型检查、带覆盖率的单元测试和 Playwright 测试。
 
-同一次推送还会触发 `.github/workflows/itch.yml`，生成用于 [itch.io](https://itch.io) 的 `ronin-mahjong-itch.zip`。在该次运行页面的 **Artifacts** 中下载，然后在 itch.io 的游戏编辑页面上传，并设为在浏览器中运行。它由 `npm run build:itch` 构建，只包含游戏本身，不含其他页面和 Service Worker。游戏在 itch.io 内没有固定的网址，因此邀请链接和指南按钮会指向 `SITE_URL`。
+同一次推送还会触发 `.github/workflows/itch.yml`，生成用于 [itch.io](https://zetaplusae.itch.io/ronin-mahjong) 的 `ronin-mahjong-itch.zip`。在该次运行页面的 **Artifacts** 中下载，然后在 itch.io 的游戏编辑页面上传，并设为在浏览器中运行。它由 `npm run build:itch` 构建，只包含游戏本身，不含其他页面和 Service Worker。游戏在 itch.io 内没有固定的网址，因此邀请链接和指南按钮会指向 `SITE_URL`。
 
 ## 致谢
 
