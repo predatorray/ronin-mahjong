@@ -1,5 +1,7 @@
 node_modules
 dist
+dist-itch
+ronin-mahjong-itch.zip
 coverage
 test-results
 playwright-report

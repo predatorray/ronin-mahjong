@@ -186,6 +186,13 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and p
 so it works under any sub-path. CI (`ci.yml`) runs type checks, unit tests with coverage and the
 Playwright suite.
 
+The same push runs `.github/workflows/itch.yml`, which makes `ronin-mahjong-itch.zip` for
+[itch.io](https://itch.io). Download it from **Artifacts** on the page of the run and upload it on the
+game's edit page as a file that is played in the browser. It is made with `npm run build:itch`, where
+invitations lead to the site, because the page inside itch.io has no lasting address of its own.
+
+In a fork, set the address of your site in `.env`. Link previews and the invitations from itch.io use it.
+
 ## Credits
 
 The tile artwork is from [FluffyStuff/riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles)

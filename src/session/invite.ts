@@ -1,8 +1,10 @@
-/** The link that invites to a room. It opens this page, which then joins the room. */
+/** The link that invites to a room. It opens the game, which then joins the room. */
 import { normalizeRoom } from '../net/mesh';
 
+/** This page, unless the build names another one because its own address is of no use to a friend (see .env.itch). */
 export function inviteLink(room: string): string {
-  return `${location.origin}${location.pathname}#/room/${room}`;
+  const page = import.meta.env.VITE_INVITE_URL || `${location.origin}${location.pathname}`;
+  return `${page}#/room/${room}`;
 }
 
 /** The room code in what somebody typed or pasted: a bare code, a link, or a message with a link. */

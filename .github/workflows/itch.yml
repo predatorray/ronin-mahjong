@@ -1,0 +1,51 @@
+name: Build for itch.io
+
+# Makes the zip to upload on the game's edit page on itch.io. It is under "Artifacts" on the page of the run.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:itch
+      # itch.io starts a browser game from the index.html at the top of the zip. `butler mkzip` cannot make
+      # such a zip: it puts everything into a folder.
+      - name: Zip
+        run: cd dist-itch && zip -qrX ../ronin-mahjong-itch.zip .
+      # butler is itch.io's command-line tool; this is its download address for CI.
+      - name: Install butler
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/butler.zip" https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+      - name: Check the zip
+        run: |
+          butler version
+          butler auditzip ronin-mahjong-itch.zip
+          unzip -l ronin-mahjong-itch.zip index.html
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ronin-mahjong-itch.zip
+          # already a zip: without this, GitHub would put it in another one, which itch.io cannot run
+          archive: false
+          if-no-files-found: error
